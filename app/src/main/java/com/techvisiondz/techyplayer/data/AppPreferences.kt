@@ -5,6 +5,7 @@ import android.content.res.Resources
 import android.content.res.Configuration
 import android.os.Build
 import com.techvisiondz.techyplayer.media.model.VideoAspectRatio
+import com.techvisiondz.techyplayer.update.UpdateStore
 import java.util.Locale
 
 enum class ThemeMode {
@@ -15,8 +16,10 @@ enum class ThemeMode {
 
 enum class LanguageMode {
     SYSTEM,
+    ENGLISH,
     ARABIC,
-    ENGLISH
+    FRENCH,
+    RUSSIAN
 }
 
 enum class RepeatMode {
@@ -47,6 +50,12 @@ class AppPreferences(context: Context) {
             ?.let { value -> LanguageMode.entries.firstOrNull { it.name == value } }
             ?: LanguageMode.SYSTEM
         set(value) = preferences.edit().putString(KEY_LANGUAGE, value.name).apply()
+
+    var preferredUpdateStore: UpdateStore
+        get() = preferences.getString(KEY_PREFERRED_UPDATE_STORE, null)
+            ?.let { value -> UpdateStore.entries.firstOrNull { it.name == value } }
+            ?: UpdateStore.AUTOMATIC
+        set(value) = preferences.edit().putString(KEY_PREFERRED_UPDATE_STORE, value.name).apply()
 
     var shuffleEnabled: Boolean
         get() = preferences.getBoolean(KEY_SHUFFLE, false)
@@ -128,6 +137,7 @@ class AppPreferences(context: Context) {
         private const val PREFERENCES_NAME = "techy_player_preferences"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_LANGUAGE = "language_mode"
+        private const val KEY_PREFERRED_UPDATE_STORE = "preferred_update_store"
         private const val KEY_SHUFFLE = "shuffle_enabled"
         private const val KEY_REPEAT = "repeat_mode"
         private const val KEY_FAVORITES = "favorite_track_ids"
@@ -154,9 +164,13 @@ class AppPreferences(context: Context) {
                 return context
             }
 
-            val locale = Locale.forLanguageTag(
-                if (mode == LanguageMode.ARABIC) "ar" else "en"
-            )
+            val tag = when (mode) {
+                LanguageMode.ARABIC -> "ar"
+                LanguageMode.FRENCH -> "fr"
+                LanguageMode.RUSSIAN -> "ru"
+                else -> "en"
+            }
+            val locale = Locale.forLanguageTag(tag)
             Locale.setDefault(locale)
             val configuration = Configuration(context.resources.configuration).apply {
                 setLocale(locale)

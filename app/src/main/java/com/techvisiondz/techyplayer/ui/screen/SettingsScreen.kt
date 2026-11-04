@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,7 +35,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,12 +52,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
+import com.techvisiondz.techyplayer.data.AppPreferences
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.RepeatMode
 import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.ui.component.ScreenHeader
+import com.techvisiondz.techyplayer.ui.util.findActivity
 import com.techvisiondz.techyplayer.ui.util.formatDuration
+import com.techvisiondz.techyplayer.update.UpdateManager
+import com.techvisiondz.techyplayer.update.UpdateState
+import com.techvisiondz.techyplayer.update.UpdateStore
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -76,6 +87,11 @@ fun SettingsScreen(
         playbackViewModel.sleepTimerRemainingMs.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appVersion = remember { readVersionName(context.packageManager, context.packageName) }
+    val appPreferences = remember(context) { AppPreferences(context) }
+    val updateManager = remember(context) { UpdateManager(appPreferences) }
+    val updateState by updateManager.updateState.collectAsStateWithLifecycle()
+    var preferredStore by remember { mutableStateOf(updateManager.getPreferredStore()) }
+    val coroutineScope = rememberCoroutineScope()
 
     val equalizerSummary = when {
         !equalizerState.queried -> stringResource(R.string.loading)
@@ -141,14 +157,24 @@ fun SettingsScreen(
                         onClick = { onLanguageModeChange(LanguageMode.SYSTEM) }
                     )
                     SettingsChoiceRow(
+                        label = stringResource(R.string.language_english),
+                        selected = languageMode == LanguageMode.ENGLISH,
+                        onClick = { onLanguageModeChange(LanguageMode.ENGLISH) }
+                    )
+                    SettingsChoiceRow(
                         label = stringResource(R.string.language_arabic),
                         selected = languageMode == LanguageMode.ARABIC,
                         onClick = { onLanguageModeChange(LanguageMode.ARABIC) }
                     )
                     SettingsChoiceRow(
-                        label = stringResource(R.string.language_english),
-                        selected = languageMode == LanguageMode.ENGLISH,
-                        onClick = { onLanguageModeChange(LanguageMode.ENGLISH) }
+                        label = stringResource(R.string.language_french),
+                        selected = languageMode == LanguageMode.FRENCH,
+                        onClick = { onLanguageModeChange(LanguageMode.FRENCH) }
+                    )
+                    SettingsChoiceRow(
+                        label = stringResource(R.string.language_russian),
+                        selected = languageMode == LanguageMode.RUSSIAN,
+                        onClick = { onLanguageModeChange(LanguageMode.RUSSIAN) }
                     )
                 }
             }
@@ -312,6 +338,133 @@ fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.settings_notification_settings))
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(
+                    title = stringResource(R.string.settings_app_updates),
+                    iconRes = R.drawable.ic_info
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_preferred_store),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        SettingsChoiceRow(
+                            label = stringResource(R.string.update_store_automatic),
+                            selected = preferredStore == UpdateStore.AUTOMATIC,
+                            onClick = {
+                                preferredStore = UpdateStore.AUTOMATIC
+                                updateManager.setPreferredStore(UpdateStore.AUTOMATIC)
+                            }
+                        )
+                        SettingsChoiceRow(
+                            label = stringResource(R.string.update_store_google_play),
+                            selected = preferredStore == UpdateStore.GOOGLE_PLAY,
+                            onClick = {
+                                preferredStore = UpdateStore.GOOGLE_PLAY
+                                updateManager.setPreferredStore(UpdateStore.GOOGLE_PLAY)
+                            }
+                        )
+                        SettingsChoiceRow(
+                            label = stringResource(R.string.update_store_rustore),
+                            selected = preferredStore == UpdateStore.RUSTORE,
+                            onClick = {
+                                preferredStore = UpdateStore.RUSTORE
+                                updateManager.setPreferredStore(UpdateStore.RUSTORE)
+                            }
+                        )
+                        SettingsChoiceRow(
+                            label = stringResource(R.string.update_store_apkpure),
+                            selected = preferredStore == UpdateStore.APK_PURE,
+                            onClick = {
+                                preferredStore = UpdateStore.APK_PURE
+                                updateManager.setPreferredStore(UpdateStore.APK_PURE)
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        val statusText = when (val state = updateState) {
+                            UpdateState.Idle -> stringResource(R.string.update_status_idle)
+                            UpdateState.Checking -> stringResource(R.string.update_status_checking)
+                            UpdateState.UpToDate -> stringResource(R.string.update_status_uptodate)
+                            is UpdateState.UpdateAvailable -> stringResource(
+                                R.string.update_status_available,
+                                state.latestVersionName
+                            )
+                            is UpdateState.Unsupported -> state.reason
+                            is UpdateState.Failed -> state.message
+                        }
+
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        val availableState = updateState as? UpdateState.UpdateAvailable
+                        if (availableState?.releaseNotes != null) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        MaterialTheme.colorScheme.surfaceVariant,
+                                        shape = MaterialTheme.shapes.small
+                                    )
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.update_release_notes),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = availableState.releaseNotes,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        updateManager.checkUpdate(context).collect()
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.update_check_button))
+                            }
+
+                            if (availableState?.canUpdateInApp == true) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Button(
+                                    onClick = {
+                                        context.findActivity()?.let { activity ->
+                                            coroutineScope.launch {
+                                                updateManager.startUpdate(activity).collect()
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Text(stringResource(R.string.update_now_button))
+                                }
+                            }
                         }
                     }
                 }
