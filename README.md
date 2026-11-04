@@ -78,4 +78,6 @@ Developed by **Tech Vision DZ**. The [official GitHub repository](https://github
 
 ## License
 
-No project license file or open-source license is currently provided in this repository. Do not assume that the code is licensed for reuse, modification, or redistribution.
+Techy Player is proprietary, closed-source software. Its source code is not licensed for public use, reuse, modification, redistribution, or the creation of derivative works. All rights are reserved by the developer.
+
+No permission is granted to copy, modify, distribute, sublicense, or reuse any part of this project without prior explicit written permission from the copyright holder.
