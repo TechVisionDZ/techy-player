@@ -1,0 +1,272 @@
+<resources>
+    <string name="app_name">تيكي بلاير</string>
+    <string name="by_artist">بواسطة %1$s</string>
+    <string name="no_tracks_title">لا توجد مقاطع بعد</string>
+    <string name="unknown_artist">فنان غير معروف</string>
+    <string name="unknown_title">عنوان غير معروف</string>
+    <string name="now_playing">قيد التشغيل</string>
+    <string name="notification_channel_name">التشغيل</string>
+    <string name="notification_channel_description">عناصر التحكم في تشغيل الوسائط</string>
+    <string name="prev">السابق</string>
+    <string name="play_pause">تشغيل / إيقاف مؤقت</string>
+    <string name="next">التالي</string>
+    <string name="back">رجوع</string>
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="previous">السابق</string>
+    <string name="shuffle_on">العشوائي مفعّل</string>
+    <string name="shuffle_off">العشوائي متوقف</string>
+    <string name="repeat_off">التكرار متوقف</string>
+    <string name="repeat_all">تكرار الكل</string>
+    <string name="repeat_one">تكرار مقطع واحد</string>
+    <string name="add_to_favorites">إضافة إلى المفضلة</string>
+    <string name="remove_from_favorites">إزالة من المفضلة</string>
+    <string name="album_artwork_description">غلاف ألبوم %1$s</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="search">بحث</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="refresh">تحديث</string>
+
+    <string name="audio_permission_required">اسمح بالوصول إلى الملفات الصوتية لعرض مكتبة الموسيقى.</string>
+    <string name="audio_permission_denied">تم رفض الوصول إلى الصوت. يمكنك المحاولة مرة أخرى لتحميل مكتبة الموسيقى.</string>
+    <string name="audio_permission_explanation">يحتاج تيكي بلاير إلى الوصول إلى الصوت فقط للعثور على الموسيقى المحفوظة على هذا الجهاز وتشغيلها.</string>
+    <string name="audio_permission_title">مطلوب الوصول إلى الموسيقى</string>
+    <string name="retry_permission">إعادة المحاولة</string>
+    <string name="no_audio_files">لم يتم العثور على ملفات صوتية على هذا الجهاز.</string>
+    <string name="library_load_error_title">تعذّر تحميل مكتبة الموسيقى</string>
+    <string name="library_load_error_body">قد تكون ملفاتك غير متاحة مؤقتًا. تحقق من إذن التخزين وحاول مرة أخرى.</string>
+    <string name="audio_playback_error">تعذّر تشغيل هذا المقطع. ربما تم نقله أو حذفه.</string>
+    <string name="no_song_selected">لم يتم اختيار مقطع</string>
+    <string name="select_song_from_library">اختر مقطعًا من مكتبة الموسيقى لبدء التشغيل.</string>
+    <string name="open_app_settings">فتح إعدادات التطبيق</string>
+
+    <string name="video_permission_required">اسمح بالوصول إلى الفيديوهات لاستعراض الوسائط المحفوظة على هذا الجهاز.</string>
+    <string name="video_permission_denied">تم رفض الوصول إلى الفيديوهات. يمكنك المحاولة مرة أخرى أو تفعيله من إعدادات التطبيق.</string>
+    <string name="video_permission_explanation">يستخدم تيكي بلاير الوصول إلى الفيديوهات لعرض الفيديوهات المحفوظة على هذا الجهاز فقط.</string>
+    <string name="video_permission_title">مطلوب الوصول إلى الفيديوهات</string>
+    <string name="no_videos_title">لا توجد فيديوهات بعد</string>
+    <string name="no_videos_body">لم يتم العثور على فيديوهات على هذا الجهاز.</string>
+    <string name="videos_loading">جارٍ تحميل الفيديوهات…</string>
+    <string name="music_loading">جارٍ تحميل الموسيقى…</string>
+    <string name="home_loading">جارٍ تحميل مكتبتك…</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_music">الموسيقى</string>
+    <string name="nav_videos">الفيديوهات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_afternoon">طاب مساؤك</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="home_title">مرحبًا بك في %1$s</string>
+    <string name="home_subtitle">مكتبتك جاهزة عندما تكون مستعدًا.</string>
+    <string name="home_quick_music">مكتبة الموسيقى</string>
+    <string name="home_quick_videos">مكتبة الفيديو</string>
+    <string name="home_browse">استعراض</string>
+    <string name="home_recently_played">شُغّلت مؤخرًا</string>
+    <string name="home_recently_added">أُضيفت مؤخرًا</string>
+    <string name="home_favorites">المفضلة</string>
+    <string name="home_no_recent">ستظهر هنا المقاطع التي تشغلها.</string>
+    <string name="home_no_recent_added">ستظهر هنا أحدث إضافاتك الموسيقية.</string>
+    <string name="home_no_favorites">اضغط على القلب بجانب مقطع لإضافته إلى المفضلة.</string>
+    <string name="home_library_empty_title">مكتبتك في انتظارك</string>
+    <string name="home_library_empty_body">أضف موسيقى إلى هذا الجهاز ثم أعد تحميل مكتبة الموسيقى.</string>
+
+    <string name="music_title">الموسيقى</string>
+    <string name="music_search_hint">ابحث عن أغانٍ أو فنانين أو ألبومات</string>
+    <string name="music_no_results_title">لا توجد نتائج</string>
+    <string name="music_no_results_body">جرّب بحثًا مختلفًا.</string>
+
+    <string name="videos_title">الفيديوهات</string>
+    <string name="videos_search_hint">ابحث في الفيديوهات</string>
+    <string name="videos_sort">ترتيب</string>
+    <string name="sort_newest">الأحدث</string>
+    <string name="sort_oldest">الأقدم</string>
+    <string name="sort_name">الاسم</string>
+    <string name="sort_longest">الأطول</string>
+    <string name="video_no_results_title">لا توجد نتائج</string>
+    <string name="video_no_results_body">جرّب بحثًا مختلفًا أو غيّر الترتيب.</string>
+    <string name="video_load_error_title">تعذّر تحميل الفيديوهات</string>
+    <string name="video_load_error_body">قد تكون فيديوهاتك غير متاحة مؤقتًا. تحقق من إذن التخزين وحاول مرة أخرى.</string>
+    <string name="video_card_label">فيديو</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_theme_system">افتراضي النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_system">افتراضي النظام</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="settings_playback">التشغيل</string>
+    <string name="settings_shuffle">العشوائي</string>
+    <string name="settings_shuffle_description">تشغيل قائمة الانتظار بترتيب عشوائي.</string>
+    <string name="settings_repeat">وضع التكرار</string>
+    <string name="settings_repeat_description">اختر ما يحدث عند انتهاء قائمة الانتظار.</string>
+    <string name="option_off">إيقاف</string>
+    <string name="option_all">الكل</string>
+    <string name="option_one">واحد</string>
+    <string name="settings_notifications">إشعارات الصوت</string>
+    <string name="settings_notifications_description">يمكنك إدارة عناصر التحكم في التشغيل التي تظهر في إشعارات الجهاز.</string>
+    <string name="settings_notification_settings">إعدادات الإشعارات</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_about_description">مشغّل وسائط محلي حديث لموسيقاك وفيديوهاتك.</string>
+    <string name="settings_app_label">التطبيق</string>
+    <string name="settings_version">الإصدار</string>
+    <!-- English developer attribution is intentionally identical in both locales. -->
+    <string name="about_developed_by">Developed by Tech Vision DZ</string>
+    <string name="about_copyright">© 2026 Tech Vision DZ</string>
+
+    <plurals name="music_track_count">
+        <item quantity="zero">لا توجد أغانٍ</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <plurals name="videos_count">
+        <item quantity="zero">لا توجد فيديوهات</item>
+        <item quantity="one">فيديو واحد</item>
+        <item quantity="two">فيديوهان</item>
+        <item quantity="few">%1$d فيديوهات</item>
+        <item quantity="many">%1$d فيديو</item>
+        <item quantity="other">%1$d فيديو</item>
+    </plurals>
+
+    <!-- Playlists -->
+    <string name="playlists_title">قوائم التشغيل</string>
+    <string name="playlists_open">فتح قوائم التشغيل</string>
+    <string name="playlists_empty_title">لا توجد قوائم تشغيل بعد</string>
+    <string name="playlists_empty_body">أنشئ قائمة تشغيل لتجميع الأغاني من مكتبتك.</string>
+    <string name="playlist_create">قائمة تشغيل جديدة</string>
+    <string name="playlist_create_title">إنشاء قائمة تشغيل</string>
+    <string name="playlist_rename_title">إعادة تسمية قائمة التشغيل</string>
+    <string name="playlist_name_hint">اسم قائمة التشغيل</string>
+    <string name="playlist_name_required">أدخل اسمًا لقائمة التشغيل.</string>
+    <string name="playlist_delete_title">حذف قائمة التشغيل؟</string>
+    <string name="playlist_delete_body">ستُحذف %1$s. لن تتأثر ملفات الموسيقى.</string>
+    <string name="playlist_play_all">تشغيل الكل</string>
+    <string name="playlist_empty_title">قائمة التشغيل فارغة</string>
+    <string name="playlist_empty_body">أضف أغاني من مكتبة الموسيقى عبر قائمة الخيارات بجانب المقطع.</string>
+    <string name="playlist_unavailable">بعض أغاني قائمة التشغيل لم تعد متوفرة.</string>
+    <string name="playlist_unavailable_body">هذه الأغاني لم تعد متوفرة على هذا الجهاز.</string>
+    <string name="playlist_add_to">إضافة إلى قائمة تشغيل</string>
+    <string name="playlist_none">لا توجد قوائم تشغيل بعد. أنشئ واحدة لإضافة هذه الأغنية.</string>
+    <string name="playlist_remove_track">إزالة من قائمة التشغيل</string>
+    <string name="playlist_rename">إعادة تسمية</string>
+    <string name="playlist_delete">حذف</string>
+    <string name="playlist_options">خيارات قائمة التشغيل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="create">إنشاء</string>
+    <string name="more_options">خيارات إضافية</string>
+
+    <!-- Queue -->
+    <string name="queue_title">قائمة انتظار التشغيل</string>
+    <string name="queue_short">قائمة الانتظار</string>
+    <string name="queue_empty_title">قائمة الانتظار فارغة</string>
+    <string name="queue_empty_body">أضف أغاني من مكتبة الموسيقى لبناء قائمة انتظار.</string>
+    <string name="queue_add">إضافة إلى قائمة الانتظار</string>
+    <string name="queue_play_next">تشغيل التالي</string>
+    <string name="queue_remove">إزالة من قائمة الانتظار</string>
+    <string name="queue_move_up">تحريك لأعلى</string>
+    <string name="queue_move_down">تحريك لأسفل</string>
+    <string name="queue_nothing_queued">لا شيء في قائمة الانتظار</string>
+
+    <!-- Equalizer -->
+    <string name="equalizer_title">معادل الصوت</string>
+    <string name="equalizer_loading">جارٍ التحقق من مؤثرات الصوت…</string>
+    <string name="equalizer_unavailable_title">معادل الصوت غير متوفر</string>
+    <string name="equalizer_unavailable_body">لا يدعم هذا الجهاز مؤثرات الصوت لجلسة الصوت الحالية. يستمر التشغيل بشكل طبيعي.</string>
+    <string name="equalizer_enable">تفعيل معادل الصوت</string>
+    <string name="equalizer_enable_description">تطبيق ضبط مؤثرات الصوت على الجلسة الحالية.</string>
+    <string name="equalizer_presets">الإعدادات المسبقة</string>
+    <string name="equalizer_custom_tuning">ضبط مخصص</string>
+    <string name="equalizer_band_content_description">مستوى نطاق %1$s</string>
+    <string name="equalizer_level_db">%1$s ديسيبل</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_timer_title">مؤقت النوم</string>
+    <string name="sleep_timer_description">إيقاف التشغيل تلقائيًا بعد مدة محددة.</string>
+    <string name="sleep_timer_active">يتوقف بعد %1$s</string>
+    <string name="sleep_timer_off">متوقف</string>
+    <string name="sleep_timer_minutes">%1$d دقيقة</string>
+    <string name="sleep_timer_custom_hint">الدقائق</string>
+    <string name="sleep_timer_start">بدء المؤقت</string>
+    <string name="sleep_timer_cancel">إلغاء المؤقت</string>
+    <string name="sleep_timer_invalid">أدخل مدة بين 1 و720 دقيقة.</string>
+
+    <!-- Audio tools settings -->
+    <string name="settings_audio_tools">أدوات الصوت</string>
+    <string name="option_on">مفعّل</string>
+
+    <plurals name="queue_count">
+        <item quantity="zero">لا عناصر في قائمة الانتظار</item>
+        <item quantity="one">عنصر واحد في قائمة الانتظار</item>
+        <item quantity="two">عنصران في قائمة الانتظار</item>
+        <item quantity="few">%1$d عناصر في قائمة الانتظار</item>
+        <item quantity="many">%1$d عنصرًا في قائمة الانتظار</item>
+        <item quantity="other">%1$d عنصر في قائمة الانتظار</item>
+    </plurals>
+
+    <!-- Video player -->
+    <string name="video_rewind_10">إرجاع 10 ثوانٍ</string>
+    <string name="video_forward_10">تقديم 10 ثوانٍ</string>
+    <string name="video_seek_bar">موضع التشغيل</string>
+    <string name="video_time_unknown">--:--</string>
+    <string name="video_buffering">جارٍ التخزين المؤقت…</string>
+    <string name="video_loading">جارٍ تحميل الفيديو…</string>
+    <string name="video_error_title">تعذّر تشغيل هذا الفيديو</string>
+    <string name="video_error_body">قد لا يكون التنسيق أو الترميز مدعومًا على هذا الجهاز.</string>
+    <string name="video_error_code">رمز الخطأ: %1$s</string>
+    <string name="video_error_retry">إعادة المحاولة</string>
+    <string name="video_error_next">الفيديو التالي</string>
+    <string name="video_playback_speed">سرعة التشغيل</string>
+    <string name="video_speed_description">سرعة التشغيل %1$s</string>
+    <string name="video_audio_track">الصوت</string>
+    <string name="video_audio_tracks_title">المسارات الصوتية</string>
+    <string name="video_audio_auto">تلقائي</string>
+    <string name="video_audio_none">لا توجد مسارات صوتية متاحة.</string>
+    <string name="video_audio_description">اختيار المسار الصوتي</string>
+    <string name="video_subtitles">الترجمة</string>
+    <string name="video_subtitles_title">الترجمة</string>
+    <string name="video_subtitles_off">إيقاف</string>
+    <string name="video_subtitles_auto">تلقائي</string>
+    <string name="video_subtitles_none">لا توجد ترجمات متاحة.</string>
+    <string name="video_subtitles_description">اختيار الترجمة</string>
+    <string name="video_subtitle_add">إضافة ملف ترجمة (.srt)</string>
+    <string name="video_subtitle_add_description">اختيار ملف ترجمة SRT من هذا الجهاز</string>
+    <string name="video_subtitle_invalid">تعذّر قراءة ملف الترجمة. تأكد من أنه ملف SRT صالح.</string>
+    <string name="video_subtitle_added">تمت إضافة الترجمة.</string>
+    <string name="video_subtitle_external">ترجمة خارجية</string>
+    <string name="video_track_number">المسار %1$d</string>
+    <string name="video_track_unsupported">غير مدعوم</string>
+    <string name="video_aspect_ratio">نسبة العرض</string>
+    <string name="video_aspect_fit">ملاءمة</string>
+    <string name="video_aspect_fill">تعبئة</string>
+    <string name="video_aspect_zoom">تكبير</string>
+    <string name="video_aspect_original">الحجم الأصلي</string>
+    <string name="video_aspect_description">اختيار نسبة العرض</string>
+    <string name="video_settings_title">إعدادات الفيديو</string>
+    <string name="video_settings_description">إعدادات مشغّل الفيديو</string>
+    <string name="video_settings_saved_locally">تُحفظ هذه الإعدادات على هذا الجهاز.</string>
+    <string name="video_gestures">الإيماءات</string>
+    <string name="video_gestures_description">اسحب للتقديم وضبط السطوع ومستوى الصوت. اضغط مرتين للتخطي.</string>
+    <string name="video_reset_position">البدء من البداية</string>
+    <string name="video_reset_position_description">مسح الموضع المحفوظ لهذا الفيديو.</string>
+    <string name="video_position_reset">سيبدأ هذا الفيديو من البداية في المرة القادمة.</string>
+    <string name="video_rotate">تدوير الشاشة</string>
+    <string name="video_brightness">السطوع</string>
+    <string name="video_volume">مستوى الصوت</string>
+    <string name="video_percent">%1$d%%</string>
+    <string name="video_seek_preview">%1$s / %2$s</string>
+    <string name="video_now_playing_index">%1$d من %2$d</string>
+    <string name="video_set_speed">تعيين السرعة إلى %1$s</string>
+    <string name="video_set_aspect">تعيين نسبة العرض إلى %1$s</string>
+    <string name="video_seek_forward_feedback">+%1$d ث</string>
+    <string name="video_seek_backward_feedback">−%1$d ث</string>
+    <string name="video_close_player">إغلاق المشغّل</string>
+</resources>

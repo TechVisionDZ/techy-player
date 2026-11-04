@@ -1,3 +1,260 @@
 <resources>
     <string name="app_name">Techy Player</string>
+    <string name="by_artist">by %1$s</string>
+    <string name="no_tracks_title">No tracks yet</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_title">Unknown title</string>
+    <string name="now_playing">Now playing</string>
+    <string name="notification_channel_name">Playback</string>
+    <string name="notification_channel_description">Media playback controls</string>
+    <string name="prev">Previous</string>
+    <string name="play_pause">Play / Pause</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="previous">Previous</string>
+    <string name="shuffle_on">Shuffle on</string>
+    <string name="shuffle_off">Shuffle off</string>
+    <string name="repeat_off">Repeat off</string>
+    <string name="repeat_all">Repeat all</string>
+    <string name="repeat_one">Repeat one</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="album_artwork_description">Album artwork for %1$s</string>
+    <string name="clear_search">Clear search</string>
+    <string name="search">Search</string>
+    <string name="loading">Loading…</string>
+    <string name="see_all">See all</string>
+    <string name="refresh">Refresh</string>
+
+    <string name="audio_permission_required">Allow access to audio files to view your music library.</string>
+    <string name="audio_permission_denied">Audio access was denied. You can try again to allow the music library to load.</string>
+    <string name="audio_permission_explanation">Techy Player needs audio access only to find and play music stored on this device.</string>
+    <string name="audio_permission_title">Music access needed</string>
+    <string name="retry_permission">Try again</string>
+    <string name="no_audio_files">No audio files were found on this device.</string>
+    <string name="library_load_error_title">Couldn’t load your music library</string>
+    <string name="library_load_error_body">Your files may be temporarily unavailable. Check storage access and try again.</string>
+    <string name="audio_playback_error">This track couldn’t be played. It may have been moved or deleted.</string>
+    <string name="no_song_selected">No song selected</string>
+    <string name="select_song_from_library">Choose a song from the music library to start playback.</string>
+    <string name="open_app_settings">Open app settings</string>
+
+    <string name="video_permission_required">Allow access to videos to browse media stored on this device.</string>
+    <string name="video_permission_denied">Video access was denied. You can try again or enable it in app settings.</string>
+    <string name="video_permission_explanation">Techy Player uses video access only to display videos stored on this device.</string>
+    <string name="video_permission_title">Video access needed</string>
+    <string name="no_videos_title">No videos yet</string>
+    <string name="no_videos_body">No videos were found on this device.</string>
+    <string name="videos_loading">Loading videos…</string>
+    <string name="music_loading">Loading music…</string>
+    <string name="home_loading">Loading your library…</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_videos">Videos</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_title">Welcome to %1$s</string>
+    <string name="home_subtitle">Your library, ready when you are.</string>
+    <string name="home_quick_music">Music library</string>
+    <string name="home_quick_videos">Video library</string>
+    <string name="home_browse">Browse</string>
+    <string name="home_recently_played">Recently played</string>
+    <string name="home_recently_added">Recently added</string>
+    <string name="home_favorites">Favorites</string>
+    <string name="home_no_recent">Tracks you play will show up here.</string>
+    <string name="home_no_recent_added">Your newest music will appear here.</string>
+    <string name="home_no_favorites">Tap the heart on a track to add it to favorites.</string>
+    <string name="home_library_empty_title">Your library is waiting</string>
+    <string name="home_library_empty_body">Add music to this device, then refresh your music library.</string>
+
+    <string name="music_title">Music</string>
+    <string name="music_search_hint">Search songs, artists, albums</string>
+    <string name="music_no_results_title">No matches</string>
+    <string name="music_no_results_body">Try a different search.</string>
+
+    <string name="videos_title">Videos</string>
+    <string name="videos_search_hint">Search videos</string>
+    <string name="videos_sort">Sort</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_longest">Longest</string>
+    <string name="video_no_results_title">No matches</string>
+    <string name="video_no_results_body">Try a different search or sort order.</string>
+    <string name="video_load_error_title">Couldn’t load videos</string>
+    <string name="video_load_error_body">Your videos may be temporarily unavailable. Check storage access and try again.</string>
+    <string name="video_card_label">Video</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="settings_playback">Playback</string>
+    <string name="settings_shuffle">Shuffle</string>
+    <string name="settings_shuffle_description">Play your queue in random order.</string>
+    <string name="settings_repeat">Repeat mode</string>
+    <string name="settings_repeat_description">Choose what happens when your queue ends.</string>
+    <string name="option_off">Off</string>
+    <string name="option_all">All</string>
+    <string name="option_one">One</string>
+    <string name="settings_notifications">Audio notifications</string>
+    <string name="settings_notifications_description">Manage the playback controls shown in your device notifications.</string>
+    <string name="settings_notification_settings">Notification settings</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_description">A modern local media player for your music and videos.</string>
+    <string name="settings_app_label">App</string>
+    <string name="settings_version">Version</string>
+    <!-- English developer attribution is intentionally identical in both locales. -->
+    <string name="about_developed_by">Developed by Tech Vision DZ</string>
+    <string name="about_copyright">© 2026 Tech Vision DZ</string>
+
+    <plurals name="music_track_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="videos_count">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+
+    <!-- Playlists -->
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_open">Open playlists</string>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_body">Create a playlist to group songs from your library.</string>
+    <string name="playlist_create">New playlist</string>
+    <string name="playlist_create_title">Create playlist</string>
+    <string name="playlist_rename_title">Rename playlist</string>
+    <string name="playlist_name_hint">Playlist name</string>
+    <string name="playlist_name_required">Enter a playlist name.</string>
+    <string name="playlist_delete_title">Delete playlist?</string>
+    <string name="playlist_delete_body">%1$s will be deleted. Your music files are not affected.</string>
+    <string name="playlist_play_all">Play all</string>
+    <string name="playlist_empty_title">This playlist is empty</string>
+    <string name="playlist_empty_body">Add songs from the music library using the menu on a track.</string>
+    <string name="playlist_unavailable">Some songs in this playlist are no longer available.</string>
+    <string name="playlist_unavailable_body">These songs are no longer available on this device.</string>
+    <string name="playlist_add_to">Add to playlist</string>
+    <string name="playlist_none">No playlists yet. Create one to add this song.</string>
+    <string name="playlist_remove_track">Remove from playlist</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_delete">Delete</string>
+    <string name="playlist_options">Playlist options</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="create">Create</string>
+    <string name="more_options">More options</string>
+
+    <!-- Queue -->
+    <string name="queue_title">Playback queue</string>
+    <string name="queue_short">Queue</string>
+    <string name="queue_empty_title">Your queue is empty</string>
+    <string name="queue_empty_body">Add songs from the music library to build a queue.</string>
+    <string name="queue_add">Add to queue</string>
+    <string name="queue_play_next">Play next</string>
+    <string name="queue_remove">Remove from queue</string>
+    <string name="queue_move_up">Move up</string>
+    <string name="queue_move_down">Move down</string>
+    <string name="queue_nothing_queued">Nothing is queued</string>
+
+    <!-- Equalizer -->
+    <string name="equalizer_title">Equalizer</string>
+    <string name="equalizer_loading">Checking audio effects…</string>
+    <string name="equalizer_unavailable_title">Equalizer unavailable</string>
+    <string name="equalizer_unavailable_body">This device does not support audio effects for the current audio session. Playback continues normally.</string>
+    <string name="equalizer_enable">Enable equalizer</string>
+    <string name="equalizer_enable_description">Apply audio effect tuning to the current session.</string>
+    <string name="equalizer_presets">Presets</string>
+    <string name="equalizer_custom_tuning">Custom tuning</string>
+    <string name="equalizer_band_content_description">%1$s band level</string>
+    <string name="equalizer_level_db">%1$s dB</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_description">Stop playback automatically after a set time.</string>
+    <string name="sleep_timer_active">Stops in %1$s</string>
+    <string name="sleep_timer_off">Off</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_custom_hint">Minutes</string>
+    <string name="sleep_timer_start">Start timer</string>
+    <string name="sleep_timer_cancel">Cancel timer</string>
+    <string name="sleep_timer_invalid">Enter between 1 and 720 minutes.</string>
+
+    <!-- Audio tools settings -->
+    <string name="settings_audio_tools">Audio tools</string>
+    <string name="option_on">On</string>
+
+    <plurals name="queue_count">
+        <item quantity="one">%1$d item in queue</item>
+        <item quantity="other">%1$d items in queue</item>
+    </plurals>
+
+    <!-- Video player -->
+    <string name="video_rewind_10">Rewind 10 seconds</string>
+    <string name="video_forward_10">Forward 10 seconds</string>
+    <string name="video_seek_bar">Playback position</string>
+    <string name="video_time_unknown">--:--</string>
+    <string name="video_buffering">Buffering…</string>
+    <string name="video_loading">Loading video…</string>
+    <string name="video_error_title">Can’t play this video</string>
+    <string name="video_error_body">The format or codec may not be supported on this device.</string>
+    <string name="video_error_code">Error code: %1$s</string>
+    <string name="video_error_retry">Try again</string>
+    <string name="video_error_next">Next video</string>
+    <string name="video_playback_speed">Playback speed</string>
+    <string name="video_speed_description">Playback speed %1$s</string>
+    <string name="video_audio_track">Audio</string>
+    <string name="video_audio_tracks_title">Audio tracks</string>
+    <string name="video_audio_auto">Auto</string>
+    <string name="video_audio_none">No audio tracks available.</string>
+    <string name="video_audio_description">Choose audio track</string>
+    <string name="video_subtitles">Subtitles</string>
+    <string name="video_subtitles_title">Subtitles</string>
+    <string name="video_subtitles_off">Off</string>
+    <string name="video_subtitles_auto">Auto</string>
+    <string name="video_subtitles_none">No subtitles available.</string>
+    <string name="video_subtitles_description">Choose subtitles</string>
+    <string name="video_subtitle_add">Add subtitle file (.srt)</string>
+    <string name="video_subtitle_add_description">Choose an SRT subtitle file from this device</string>
+    <string name="video_subtitle_invalid">Couldn’t read that subtitle file. Make sure it is a valid SRT file.</string>
+    <string name="video_subtitle_added">Subtitle added.</string>
+    <string name="video_subtitle_external">External subtitle</string>
+    <string name="video_track_number">Track %1$d</string>
+    <string name="video_track_unsupported">Not supported</string>
+    <string name="video_aspect_ratio">Aspect ratio</string>
+    <string name="video_aspect_fit">Fit</string>
+    <string name="video_aspect_fill">Fill</string>
+    <string name="video_aspect_zoom">Zoom</string>
+    <string name="video_aspect_original">Original</string>
+    <string name="video_aspect_description">Choose aspect ratio</string>
+    <string name="video_settings_title">Video settings</string>
+    <string name="video_settings_description">Video player settings</string>
+    <string name="video_settings_saved_locally">These settings are saved on this device.</string>
+    <string name="video_gestures">Gestures</string>
+    <string name="video_gestures_description">Swipe to seek, adjust brightness and volume. Double tap to skip.</string>
+    <string name="video_reset_position">Start from beginning</string>
+    <string name="video_reset_position_description">Clear the saved position for this video.</string>
+    <string name="video_position_reset">This video will start from the beginning next time.</string>
+    <string name="video_rotate">Rotate screen</string>
+    <string name="video_brightness">Brightness</string>
+    <string name="video_volume">Volume</string>
+    <string name="video_percent">%1$d%%</string>
+    <string name="video_seek_preview">%1$s / %2$s</string>
+    <string name="video_now_playing_index">%1$d of %2$d</string>
+    <string name="video_set_speed">Set speed to %1$s</string>
+    <string name="video_set_aspect">Set aspect ratio to %1$s</string>
+    <string name="video_seek_forward_feedback">+%1$d s</string>
+    <string name="video_seek_backward_feedback">−%1$d s</string>
+    <string name="video_close_player">Close player</string>
 </resources>
