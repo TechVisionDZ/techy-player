@@ -2,8 +2,13 @@ package com.techvisiondz.techyplayer.media.viewmodel
 
 import android.app.Application
 import android.content.ComponentName
+import android.database.ContentObserver
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -113,6 +118,16 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     private var pendingSelection: AudioTrack? = null
     private var lastRecordedMediaId: String? = null
 
+    /**
+     * Keeps All/Artists/Albums/Folders synchronized when files are added,
+     * removed or renamed outside the app.
+     */
+    private val libraryObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            loadTracks()
+        }
+    }
+
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             syncPlaybackState()
@@ -127,6 +142,13 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     init {
         refreshRecentTracks()
         connectToPlaybackService()
+        runCatching {
+            getApplication<Application>().contentResolver.registerContentObserver(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                true,
+                libraryObserver
+            )
+        }.onFailure { Log.w(TAG, "Unable to observe the audio library", it) }
         viewModelScope.launch {
             while (isActive) {
                 // Position and countdown only need frequent updates while active.
@@ -577,6 +599,9 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     }
 
     override fun onCleared() {
+        runCatching {
+            getApplication<Application>().contentResolver.unregisterContentObserver(libraryObserver)
+        }
         controller?.removeListener(playerListener)
         controllerFuture?.let(MediaController::releaseFuture)
         controller = null

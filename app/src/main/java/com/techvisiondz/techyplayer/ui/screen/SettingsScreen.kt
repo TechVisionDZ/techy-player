@@ -35,10 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,19 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
-import com.techvisiondz.techyplayer.data.AppPreferences
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.RepeatMode
 import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.ui.component.ScreenHeader
-import com.techvisiondz.techyplayer.ui.util.findActivity
 import com.techvisiondz.techyplayer.ui.util.formatDuration
-import com.techvisiondz.techyplayer.update.UpdateManager
-import com.techvisiondz.techyplayer.update.UpdateState
-import com.techvisiondz.techyplayer.update.UpdateStore
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -73,7 +63,11 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageModeChange: (LanguageMode) -> Unit,
     playbackViewModel: PlaybackViewModel,
+    hasNotificationPermission: Boolean,
+    onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onOpenThemes: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenQueue: () -> Unit,
     onOpenSleepTimer: () -> Unit,
@@ -87,11 +81,18 @@ fun SettingsScreen(
         playbackViewModel.sleepTimerRemainingMs.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appVersion = remember { readVersionName(context.packageManager, context.packageName) }
-    val appPreferences = remember(context) { AppPreferences(context) }
-    val updateManager = remember(context) { UpdateManager(appPreferences) }
-    val updateState by updateManager.updateState.collectAsStateWithLifecycle()
-    var preferredStore by remember { mutableStateOf(updateManager.getPreferredStore()) }
-    val coroutineScope = rememberCoroutineScope()
+
+    val themeSummary = stringResource(
+        when (themeMode) {
+            ThemeMode.SYSTEM -> R.string.settings_theme_system
+            ThemeMode.LIGHT -> R.string.settings_theme_light
+            ThemeMode.DARK -> R.string.settings_theme_dark
+            ThemeMode.AMOLED -> R.string.settings_theme_amoled
+            ThemeMode.OCEAN -> R.string.settings_theme_ocean
+            ThemeMode.SUNSET -> R.string.settings_theme_sunset
+            ThemeMode.DYNAMIC -> R.string.settings_theme_dynamic
+        }
+    )
 
     val equalizerSummary = when {
         !equalizerState.queried -> stringResource(R.string.loading)
@@ -128,21 +129,23 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_appearance),
                     iconRes = R.drawable.ic_palette
                 ) {
-                    SettingsChoiceRow(
-                        label = stringResource(R.string.settings_theme_system),
-                        selected = themeMode == ThemeMode.SYSTEM,
-                        onClick = { onThemeModeChange(ThemeMode.SYSTEM) }
+                    SettingsNavigationRow(
+                        iconRes = R.drawable.ic_palette,
+                        title = stringResource(R.string.settings_themes),
+                        subtitle = themeSummary,
+                        onClick = onOpenThemes
                     )
-                    SettingsChoiceRow(
-                        label = stringResource(R.string.settings_theme_light),
-                        selected = themeMode == ThemeMode.LIGHT,
-                        onClick = { onThemeModeChange(ThemeMode.LIGHT) }
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
-                    SettingsChoiceRow(
-                        label = stringResource(R.string.settings_theme_dark),
-                        selected = themeMode == ThemeMode.DARK,
-                        onClick = { onThemeModeChange(ThemeMode.DARK) }
-                    )
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_themes_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -332,6 +335,21 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        if (!hasNotificationPermission) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = stringResource(R.string.notification_permission_missing),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Button(
+                                onClick = onRequestNotificationPermission,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.notification_permission_allow))
+                            }
+                        }
                         Spacer(modifier = Modifier.height(14.dp))
                         OutlinedButton(
                             onClick = onOpenNotificationSettings,
@@ -345,128 +363,15 @@ fun SettingsScreen(
 
             item {
                 SettingsSection(
-                    title = stringResource(R.string.settings_app_updates),
-                    iconRes = R.drawable.ic_info
+                    title = stringResource(R.string.settings_privacy),
+                    iconRes = R.drawable.ic_privacy
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_preferred_store),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        SettingsChoiceRow(
-                            label = stringResource(R.string.update_store_automatic),
-                            selected = preferredStore == UpdateStore.AUTOMATIC,
-                            onClick = {
-                                preferredStore = UpdateStore.AUTOMATIC
-                                updateManager.setPreferredStore(UpdateStore.AUTOMATIC)
-                            }
-                        )
-                        SettingsChoiceRow(
-                            label = stringResource(R.string.update_store_google_play),
-                            selected = preferredStore == UpdateStore.GOOGLE_PLAY,
-                            onClick = {
-                                preferredStore = UpdateStore.GOOGLE_PLAY
-                                updateManager.setPreferredStore(UpdateStore.GOOGLE_PLAY)
-                            }
-                        )
-                        SettingsChoiceRow(
-                            label = stringResource(R.string.update_store_rustore),
-                            selected = preferredStore == UpdateStore.RUSTORE,
-                            onClick = {
-                                preferredStore = UpdateStore.RUSTORE
-                                updateManager.setPreferredStore(UpdateStore.RUSTORE)
-                            }
-                        )
-                        SettingsChoiceRow(
-                            label = stringResource(R.string.update_store_apkpure),
-                            selected = preferredStore == UpdateStore.APK_PURE,
-                            onClick = {
-                                preferredStore = UpdateStore.APK_PURE
-                                updateManager.setPreferredStore(UpdateStore.APK_PURE)
-                            }
-                        )
-
-                        Spacer(modifier = Modifier.height(2.dp))
-
-                        val statusText = when (val state = updateState) {
-                            UpdateState.Idle -> stringResource(R.string.update_status_idle)
-                            UpdateState.Checking -> stringResource(R.string.update_status_checking)
-                            UpdateState.UpToDate -> stringResource(R.string.update_status_uptodate)
-                            is UpdateState.UpdateAvailable -> stringResource(
-                                R.string.update_status_available,
-                                state.latestVersionName
-                            )
-                            is UpdateState.Unsupported -> state.reason
-                            is UpdateState.Failed -> state.message
-                        }
-
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        val availableState = updateState as? UpdateState.UpdateAvailable
-                        if (availableState?.releaseNotes != null) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        MaterialTheme.colorScheme.surfaceVariant,
-                                        shape = MaterialTheme.shapes.small
-                                    )
-                                    .padding(12.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.update_release_notes),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = availableState.releaseNotes,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    coroutineScope.launch {
-                                        updateManager.checkUpdate(context).collect()
-                                    }
-                                }
-                            ) {
-                                Text(stringResource(R.string.update_check_button))
-                            }
-
-                            if (availableState?.canUpdateInApp == true) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = {
-                                        context.findActivity()?.let { activity ->
-                                            coroutineScope.launch {
-                                                updateManager.startUpdate(activity).collect()
-                                            }
-                                        }
-                                    }
-                                ) {
-                                    Text(stringResource(R.string.update_now_button))
-                                }
-                            }
-                        }
-                    }
+                    SettingsNavigationRow(
+                        iconRes = R.drawable.ic_privacy,
+                        title = stringResource(R.string.privacy_policy_title),
+                        subtitle = stringResource(R.string.privacy_policy_summary),
+                        onClick = onOpenPrivacyPolicy
+                    )
                 }
             }
 

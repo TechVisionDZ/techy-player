@@ -1,6 +1,8 @@
 package com.techvisiondz.techyplayer.media.service
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
@@ -11,6 +13,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -18,7 +21,10 @@ import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.techvisiondz.techyplayer.MainActivity
+import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.media.PlaybackCommands
+import com.techvisiondz.techyplayer.widget.MusicWidgetProvider
 
 /**
  * Sole owner of the ExoPlayer instance and its audio session.
@@ -48,6 +54,15 @@ class PlaybackService : MediaSessionService() {
             player.setAudioSessionId(audioSessionId)
         }
 
+        PlaybackNotifications.ensureChannel(this)
+        val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
+            .setChannelId(PlaybackNotifications.CHANNEL_ID)
+            .setChannelName(R.string.notification_channel_name)
+            .setNotificationId(PlaybackNotifications.NOTIFICATION_ID)
+            .build()
+            .apply { setSmallIcon(R.drawable.ic_music_note_light) }
+        setMediaNotificationProvider(notificationProvider)
+
         val engine = EqualizerEngine(this)
         if (audioSessionId > 0) {
             engine.attach(audioSessionId)
@@ -73,10 +88,24 @@ class PlaybackService : MediaSessionService() {
                     engine.attach(player.audioSessionId)
                 }
             }
+
+            override fun onEvents(player: Player, events: Player.Events) {
+                MusicWidgetProvider.refresh(this@PlaybackService, player)
+            }
         })
+
+        val sessionActivity = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         mediaSession = MediaSession.Builder(this, player)
             .setCallback(SessionCallback())
+            .setSessionActivity(sessionActivity)
             .build()
     }
 

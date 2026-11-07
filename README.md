@@ -4,25 +4,29 @@ Techy Player is a native Android player for browsing and playing music and video
 
 ## Features
 
-- **Local music library:** Browse and play audio available on your device.
+- **Local music library:** Browse and play audio by All songs, Artists, Albums, or Folders, with sorting, search, and folder-level play-all.
 - **Playlists, favorites, and queue:** Create playlists, save favorite tracks, and manage the playback queue.
 - **Background playback:** Continue listening with playback controls in the Android notification and media controls.
+- **Home-screen widget:** Show album art, title, artist, and previous/play-pause/next controls without opening the app.
+- **Lyrics:** Read lyrics embedded in your files, follow synchronized LRC lyrics with automatic highlighting, or search online manually.
 - **Video library and player:** Browse local videos and play them with fullscreen controls.
 - **Video playback tools:** Adjust playback speed and aspect ratio, use touch gestures for seeking, brightness, and volume, load subtitle files, and select available audio or subtitle tracks. Video playback position is remembered.
 - **Audio tools:** Use the built-in equalizer where supported by the device, and set a sleep timer to pause music playback.
 - **Material 3 interface:** A Compose-based interface with a mini player.
-- **Themes:** Choose Light, Dark, or System appearance.
+- **Themes:** Choose System, Light, Dark, AMOLED black, Ocean, Sunset, or dynamic wallpaper colors.
 - **Languages:** English, Arabic, French, and Russian, with an option to follow the system language.
 
 ## Privacy and security
 
 Techy Player is designed around local media playback:
 
-- The v1.0.0 app manifest does not request the Android `INTERNET` permission.
-- There is no account sign-in, cloud media library, or media upload feature in this release.
 - Audio and video libraries are accessed on-device using Android's media permissions, which the app requests when needed.
-- The app has no app-level advertising or analytics integration.
-- App settings are stored on the device. Android system backup behavior may depend on the device's backup settings.
+- There is no account sign-in, cloud media library, or media upload feature.
+- Playlists, favorites, recent tracks, and settings are stored on the device. Android system backup behavior may depend on the device's backup settings.
+- The app has no advertising, analytics, or tracking integration.
+- Internet access is used only when you explicitly search for lyrics online. The song title and artist you enter are sent to LRCLIB (lrclib.net) to retrieve matching lyrics. No library data or listening history is sent.
+- Playback notifications show the current track and controls while media is playing. They can be disabled in Android settings.
+- The privacy policy is available in the app under Settings → Privacy.
 
 Only download the APK from the official release linked below.
 
@@ -58,18 +62,10 @@ Android may show a security prompt when installing an APK downloaded outside an 
 - AndroidX Media3, including ExoPlayer and media sessions
 - Gradle with Kotlin DSL
 
-## Multi-store update framework
-
-The app contains a **foundation** for store-aware updates: it can represent Google Play, RuStore, and APKPure as update sources, keep a preferred source, detect some installer sources, and route update requests through provider interfaces.
-
-That framework is **not a working automatic updater in v1.0.0**. The Google Play and RuStore providers report that their in-app update SDKs are not integrated. APKPure's provider also does not implement in-app updates; updates there would need to be handled through APKPure. Consequently, this release does not check for, download, or install updates through those stores. The framework is groundwork for possible future integrations, not evidence that store distribution or updating is operational.
-
 ## Roadmap
 
 The following are potential future steps, not features or release commitments:
 
-- Implement and validate store-specific update flows where supported by each store.
-- Provide a clear external update path for stores that do not support in-app updates.
 - Continue improving playback reliability, accessibility, and automated test coverage.
 
 ## Developer and official website

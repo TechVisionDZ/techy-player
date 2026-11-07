@@ -1,12 +1,16 @@
 package com.techvisiondz.techyplayer.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -29,12 +33,27 @@ fun TechyPlayerTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
+    val systemDark = isSystemInDarkTheme()
     val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT, ThemeMode.SUNSET -> false
+        ThemeMode.DARK, ThemeMode.AMOLED, ThemeMode.OCEAN -> true
+        ThemeMode.DYNAMIC -> systemDark
     }
-    val colorScheme = if (darkTheme) TechyDarkColorScheme else TechyLightColorScheme
+
+    val context = LocalContext.current
+    val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val colorScheme = when {
+        themeMode == ThemeMode.DYNAMIC && supportsDynamicColor && systemDark ->
+            dynamicDarkColorScheme(context)
+        themeMode == ThemeMode.DYNAMIC && supportsDynamicColor ->
+            dynamicLightColorScheme(context)
+        themeMode == ThemeMode.AMOLED -> TechyAmoledColorScheme
+        themeMode == ThemeMode.OCEAN -> TechyOceanColorScheme
+        themeMode == ThemeMode.SUNSET -> TechySunsetColorScheme
+        darkTheme -> TechyDarkColorScheme
+        else -> TechyLightColorScheme
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {

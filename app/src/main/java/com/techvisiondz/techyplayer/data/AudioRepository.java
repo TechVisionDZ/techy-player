@@ -6,8 +6,12 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import androidx.core.content.ContextCompat;
 import com.techvisiondz.techyplayer.media.model.AudioTrack;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -32,46 +36,71 @@ public class AudioRepository {
 
     private boolean hasReadPermission() {
         String permission;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permission = Manifest.permission.READ_MEDIA_AUDIO;
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             permission = Manifest.permission.READ_EXTERNAL_STORAGE;
         } else {
             return true;
         }
-        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
+        return ContextCompat.checkSelfPermission(context, permission)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     private List<AudioTrack> queryAudioStore() {
         List<AudioTrack> tracks = new ArrayList<>();
-        String[] projection = {
-                android.provider.MediaStore.Audio.Media._ID,
-                android.provider.MediaStore.Audio.Media.TITLE,
-                android.provider.MediaStore.Audio.Media.ARTIST,
-                android.provider.MediaStore.Audio.Media.ALBUM,
-                android.provider.MediaStore.Audio.Media.DURATION,
-                android.provider.MediaStore.Audio.Media.DATE_ADDED,
-                android.provider.MediaStore.Audio.Media.ALBUM_ID
-        };
 
-        Uri externalAudio = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        List<String> columns = new ArrayList<>();
+        columns.add(MediaStore.Audio.Media._ID);
+        columns.add(MediaStore.Audio.Media.TITLE);
+        columns.add(MediaStore.Audio.Media.ARTIST);
+        columns.add(MediaStore.Audio.Media.ALBUM);
+        columns.add(MediaStore.Audio.Media.DURATION);
+        columns.add(MediaStore.Audio.Media.DATE_ADDED);
+        columns.add(MediaStore.Audio.Media.ALBUM_ID);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            columns.add(MediaStore.Audio.Media.RELATIVE_PATH);
+        } else {
+            // DATA is deprecated on modern Android but remains the only way to
+            // resolve a folder on pre-scoped-storage devices.
+            //noinspection deprecation
+            columns.add(MediaStore.Audio.Media.DATA);
+        }
+
+        Uri externalAudio = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
         try (Cursor cursor = context.getContentResolver().query(
                 externalAudio,
-                projection,
+                columns.toArray(new String[0]),
                 null,
                 null,
-                android.provider.MediaStore.Audio.Media.DEFAULT_SORT_ORDER)) {
+                MediaStore.Audio.Media.DEFAULT_SORT_ORDER)) {
             if (cursor != null) {
+                int idIndex = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
+                int titleIndex = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
+                int artistIndex = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
+                int albumIndex = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM);
+                int durationIndex = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION);
+                int dateAddedIndex =
+                        cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED);
+                int albumIdIndex = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID);
+                int folderIndex = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        ? cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.RELATIVE_PATH)
+                        : cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA);
+
                 while (cursor.moveToNext()) {
-                    long id = cursor.getLong(0);
-                    String title = cursor.isNull(1) ? "" : cursor.getString(1);
-                    String artist = cursor.isNull(2) ? "" : cursor.getString(2);
-                    String album = cursor.isNull(3) ? "" : cursor.getString(3);
-                    long duration = cursor.isNull(4) ? 0 : cursor.getLong(4);
-                    long dateAddedSeconds = cursor.isNull(5) ? 0 : cursor.getLong(5);
-                    long albumId = cursor.isNull(6) ? 0 : cursor.getLong(6);
+                    long id = cursor.getLong(idIndex);
+                    String title = cursor.isNull(titleIndex) ? "" : cursor.getString(titleIndex);
+                    String artist = cursor.isNull(artistIndex) ? "" : cursor.getString(artistIndex);
+                    String album = cursor.isNull(albumIndex) ? "" : cursor.getString(albumIndex);
+                    long duration = cursor.isNull(durationIndex) ? 0 : cursor.getLong(durationIndex);
+                    long dateAddedSeconds =
+                            cursor.isNull(dateAddedIndex) ? 0 : cursor.getLong(dateAddedIndex);
+                    long albumId = cursor.isNull(albumIdIndex) ? 0 : cursor.getLong(albumIdIndex);
+                    String rawFolder =
+                            cursor.isNull(folderIndex) ? null : cursor.getString(folderIndex);
+
                     Uri contentUri = ContentUris.withAppendedId(
-                            android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+                            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
                     Uri albumArtUri = buildAlbumArtUri(albumId);
 
                     tracks.add(new AudioTrack(
@@ -83,12 +112,65 @@ public class AudioRepository {
                             dateAddedSeconds * 1000L,
                             albumId,
                             contentUri,
-                            albumArtUri
+                            albumArtUri,
+                            normalizeFolderPath(rawFolder)
                     ));
                 }
             }
         }
         return tracks;
+    }
+
+    /**
+     * MediaStore returns relative paths with a trailing slash on Android 10+,
+     * and absolute paths through DATA on older devices. Both are normalized to
+     * a slash-separated path relative to shared storage so the folder browser
+     * shows meaningful names instead of storage prefixes.
+     */
+    static String normalizeFolderPath(String rawPath) {
+        if (rawPath == null) return null;
+        String path = rawPath.trim().replace('\\', '/');
+        if (path.isEmpty()) return null;
+
+        if (path.startsWith("/")) {
+            // On pre-Q devices DATA is the full file path, so drop the file
+            // name before resolving the containing folder.
+            int lastSlash = path.lastIndexOf('/');
+            if (lastSlash > 0) {
+                path = path.substring(0, lastSlash);
+            }
+
+            List<String> roots = new ArrayList<>();
+            File external = Environment.getExternalStorageDirectory();
+            if (external != null) {
+                roots.add(external.getAbsolutePath().replace('\\', '/'));
+            }
+            roots.add("/storage/emulated/0");
+            roots.add("/sdcard");
+            boolean stripped = false;
+            for (String root : roots) {
+                if (path.equals(root)) {
+                    path = "";
+                    stripped = true;
+                    break;
+                }
+                if (path.startsWith(root + "/")) {
+                    path = path.substring(root.length() + 1);
+                    stripped = true;
+                    break;
+                }
+            }
+            // A path that is still absolute cannot be expressed relative to
+            // shared storage; keep only the final folder segment.
+            if (!stripped && path.startsWith("/")) {
+                path = path.substring(path.lastIndexOf('/') + 1);
+            }
+        }
+
+        while (path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
+        return path.isEmpty() ? null : path;
     }
 
     /**

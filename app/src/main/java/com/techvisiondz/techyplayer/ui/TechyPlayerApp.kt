@@ -46,18 +46,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.ThemeMode
+import com.techvisiondz.techyplayer.media.viewmodel.LyricsViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoPlayerViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoViewModel
 import com.techvisiondz.techyplayer.ui.component.MiniPlayer
 import com.techvisiondz.techyplayer.ui.screen.EqualizerScreen
 import com.techvisiondz.techyplayer.ui.screen.HomeScreen
+import com.techvisiondz.techyplayer.ui.screen.LyricsScreen
 import com.techvisiondz.techyplayer.ui.screen.MusicLibraryScreen
 import com.techvisiondz.techyplayer.ui.screen.NowPlayingScreen
 import com.techvisiondz.techyplayer.ui.screen.PlaylistsScreen
+import com.techvisiondz.techyplayer.ui.screen.PrivacyPolicyScreen
 import com.techvisiondz.techyplayer.ui.screen.QueueSheetContent
 import com.techvisiondz.techyplayer.ui.screen.SettingsScreen
 import com.techvisiondz.techyplayer.ui.screen.SleepTimerDialog
+import com.techvisiondz.techyplayer.ui.screen.ThemeScreen
 import com.techvisiondz.techyplayer.ui.screen.VideoPlayerScreen
 import com.techvisiondz.techyplayer.ui.screen.VideosScreen
 
@@ -67,12 +71,15 @@ fun TechyPlayerApp(
     playbackViewModel: PlaybackViewModel,
     videoViewModel: VideoViewModel,
     videoPlayerViewModel: VideoPlayerViewModel,
+    lyricsViewModel: LyricsViewModel,
     hasAudioPermission: Boolean,
     audioPermissionDenied: Boolean,
     hasVideoPermission: Boolean,
     videoPermissionDenied: Boolean,
+    hasNotificationPermission: Boolean,
     onRequestAudioPermission: () -> Unit,
     onRequestVideoPermission: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     themeMode: ThemeMode,
@@ -84,6 +91,9 @@ fun TechyPlayerApp(
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     var showPlaylists by rememberSaveable { mutableStateOf(false) }
     var showEqualizer by rememberSaveable { mutableStateOf(false) }
+    var showLyrics by rememberSaveable { mutableStateOf(false) }
+    var showThemes by rememberSaveable { mutableStateOf(false) }
+    var showPrivacy by rememberSaveable { mutableStateOf(false) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
     var showSleepTimer by rememberSaveable { mutableStateOf(false) }
     val saveableStateHolder = rememberSaveableStateHolder()
@@ -214,7 +224,11 @@ fun TechyPlayerApp(
                                 onThemeModeChange = onThemeModeChange,
                                 onLanguageModeChange = onLanguageModeChange,
                                 playbackViewModel = playbackViewModel,
+                                hasNotificationPermission = hasNotificationPermission,
+                                onRequestNotificationPermission = onRequestNotificationPermission,
                                 onOpenNotificationSettings = onOpenNotificationSettings,
+                                onOpenThemes = { showThemes = true },
+                                onOpenPrivacyPolicy = { showPrivacy = true },
                                 onOpenEqualizer = { showEqualizer = true },
                                 onOpenQueue = { showQueue = true },
                                 onOpenSleepTimer = { showSleepTimer = true },
@@ -238,7 +252,8 @@ fun TechyPlayerApp(
                 onBack = { showNowPlaying = false },
                 onOpenQueue = { showQueue = true },
                 onOpenEqualizer = { showEqualizer = true },
-                onOpenSleepTimer = { showSleepTimer = true }
+                onOpenSleepTimer = { showSleepTimer = true },
+                onOpenLyrics = { showLyrics = true }
             )
         }
 
@@ -270,6 +285,44 @@ fun TechyPlayerApp(
                 viewModel = playbackViewModel,
                 onBack = { showEqualizer = false }
             )
+        }
+
+        AnimatedVisibility(
+            visible = showLyrics,
+            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
+                fadeIn(animationSpec = tween(220)),
+            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
+                fadeOut(animationSpec = tween(160))
+        ) {
+            LyricsScreen(
+                playbackViewModel = playbackViewModel,
+                lyricsViewModel = lyricsViewModel,
+                onBack = { showLyrics = false }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showThemes,
+            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
+                fadeIn(animationSpec = tween(220)),
+            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
+                fadeOut(animationSpec = tween(160))
+        ) {
+            ThemeScreen(
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
+                onBack = { showThemes = false }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showPrivacy,
+            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
+                fadeIn(animationSpec = tween(220)),
+            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
+                fadeOut(animationSpec = tween(160))
+        ) {
+            PrivacyPolicyScreen(onBack = { showPrivacy = false })
         }
 
         if (showQueue) {

@@ -5,7 +5,7 @@
 **Developer:** Tech Vision DZ
 **Platform:** Android (Min SDK 23, Target/Compile SDK 37)
 
-Techy Player provides local audio and video playback, background media controls, playlists and queue management, equalizer and sleep timer, video playback controls and subtitles, and localized interfaces with theme options. The release includes an update framework for Google Play, RuStore, and APKPure.
+Techy Player provides local audio and video playback, background media controls, playlists and queue management, equalizer and sleep timer, video playback controls and subtitles, a home-screen music widget, embedded and online lyrics, and localized interfaces with theme options.
 
 ## Release validation
 

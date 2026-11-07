@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.techvisiondz.techyplayer.data.AppPreferences
+import com.techvisiondz.techyplayer.media.viewmodel.LyricsViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoPlayerViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoViewModel
@@ -38,12 +39,14 @@ class MainActivity : BaseActivity() {
             val playbackViewModel: PlaybackViewModel = viewModel()
             val videoViewModel: VideoViewModel = viewModel()
             val videoPlayerViewModel: VideoPlayerViewModel = viewModel()
+            val lyricsViewModel: LyricsViewModel = viewModel()
             val preferences = remember { AppPreferences(this) }
             var themeMode by remember { mutableStateOf(preferences.themeMode) }
             var languageMode by remember { mutableStateOf(preferences.languageMode) }
 
             val audioPermission = remember { audioPermissionForCurrentApi() }
             val videoPermission = remember { videoPermissionForCurrentApi() }
+            val notificationPermission = remember { notificationPermissionForCurrentApi() }
 
             var hasAudioPermission by remember {
                 mutableStateOf(isPermissionGranted(audioPermission))
@@ -55,6 +58,13 @@ class MainActivity : BaseActivity() {
                 mutableStateOf(isPermissionGranted(videoPermission))
             }
             var videoPermissionDenied by rememberSaveable { mutableStateOf(false) }
+
+            var hasNotificationPermission by remember {
+                mutableStateOf(
+                    notificationPermission == null || isPermissionGranted(notificationPermission)
+                )
+            }
+            var notificationRequestStarted by rememberSaveable { mutableStateOf(false) }
 
             val audioPermissionLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
@@ -68,6 +78,11 @@ class MainActivity : BaseActivity() {
                 hasVideoPermission = granted
                 videoPermissionDenied = !granted
             }
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                hasNotificationPermission = granted
+            }
 
             DisposableEffect(Unit) {
                 val observer = LifecycleEventObserver { _, event ->
@@ -79,6 +94,9 @@ class MainActivity : BaseActivity() {
                         val videoGranted = isPermissionGranted(videoPermission)
                         hasVideoPermission = videoGranted
                         if (videoGranted) videoPermissionDenied = false
+
+                        hasNotificationPermission = notificationPermission == null ||
+                            isPermissionGranted(notificationPermission)
                     }
                 }
                 lifecycle.addObserver(observer)
@@ -94,6 +112,17 @@ class MainActivity : BaseActivity() {
                 }
             }
 
+            LaunchedEffect(hasAudioPermission, hasNotificationPermission) {
+                if (hasAudioPermission && !hasNotificationPermission &&
+                    !notificationRequestStarted
+                ) {
+                    notificationPermission?.let { permission ->
+                        notificationRequestStarted = true
+                        notificationPermissionLauncher.launch(permission)
+                    }
+                }
+            }
+
             LaunchedEffect(hasVideoPermission) {
                 if (hasVideoPermission) {
                     videoViewModel.loadVideos()
@@ -105,10 +134,12 @@ class MainActivity : BaseActivity() {
                     playbackViewModel = playbackViewModel,
                     videoViewModel = videoViewModel,
                     videoPlayerViewModel = videoPlayerViewModel,
+                    lyricsViewModel = lyricsViewModel,
                     hasAudioPermission = hasAudioPermission,
                     audioPermissionDenied = audioPermissionDenied,
                     hasVideoPermission = hasVideoPermission,
                     videoPermissionDenied = videoPermissionDenied,
+                    hasNotificationPermission = hasNotificationPermission,
                     onRequestAudioPermission = {
                         audioPermissionDenied = false
                         audioPermissionLauncher.launch(audioPermission)
@@ -116,6 +147,11 @@ class MainActivity : BaseActivity() {
                     onRequestVideoPermission = {
                         videoPermissionDenied = false
                         videoPermissionLauncher.launch(videoPermission)
+                    },
+                    onRequestNotificationPermission = {
+                        notificationPermission?.let { permission ->
+                            notificationPermissionLauncher.launch(permission)
+                        }
                     },
                     onOpenAppSettings = ::openAppSettings,
                     onOpenNotificationSettings = ::openNotificationSettings,
@@ -152,6 +188,13 @@ class MainActivity : BaseActivity() {
             Manifest.permission.READ_MEDIA_VIDEO
         } else {
             Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+
+    private fun notificationPermissionForCurrentApi(): String? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.POST_NOTIFICATIONS
+        } else {
+            null
         }
 
     private fun openAppSettings() {

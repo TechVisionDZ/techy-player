@@ -54,6 +54,7 @@ fun NowPlayingScreen(
     onOpenQueue: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenSleepTimer: () -> Unit,
+    onOpenLyrics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
@@ -245,6 +246,12 @@ fun NowPlayingScreen(
                             iconRes = R.drawable.ic_equalizer,
                             label = stringResource(R.string.equalizer_title),
                             onClick = onOpenEqualizer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        PlayerToolButton(
+                            iconRes = R.drawable.ic_lyrics,
+                            label = stringResource(R.string.lyrics_title),
+                            onClick = onOpenLyrics,
                             modifier = Modifier.weight(1f)
                         )
                         PlayerToolButton(

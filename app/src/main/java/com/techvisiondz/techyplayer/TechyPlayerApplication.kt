@@ -3,6 +3,7 @@ package com.techvisiondz.techyplayer
 import android.app.Application
 import android.content.Context
 import com.techvisiondz.techyplayer.data.AppPreferences
+import com.techvisiondz.techyplayer.media.service.PlaybackNotifications
 
 /**
  * Applies the saved in-app language to the application context so that
@@ -12,5 +13,10 @@ import com.techvisiondz.techyplayer.data.AppPreferences
 class TechyPlayerApplication : Application() {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppPreferences.wrapLocale(base))
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        PlaybackNotifications.ensureChannel(this)
     }
 }

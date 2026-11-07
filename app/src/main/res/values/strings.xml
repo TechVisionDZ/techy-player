@@ -113,21 +113,6 @@
     <string name="settings_notifications">Audio notifications</string>
     <string name="settings_notifications_description">Manage the playback controls shown in your device notifications.</string>
     <string name="settings_notification_settings">Notification settings</string>
-    <string name="settings_app_updates">App updates</string>
-    <string name="settings_preferred_store">Preferred update store</string>
-    <string name="update_store_automatic">Automatic (detect installer)</string>
-    <string name="update_store_google_play">Google Play</string>
-    <string name="update_store_rustore">RuStore</string>
-    <string name="update_store_apkpure">APKPure</string>
-    <string name="update_check_button">Check for updates</string>
-    <string name="update_now_button">Update now</string>
-    <string name="update_status_idle">Tap Check for updates to check for a new version.</string>
-    <string name="update_status_checking">Checking for updates…</string>
-    <string name="update_status_uptodate">Techy Player is up to date.</string>
-    <string name="update_status_available">New version %1$s is available.</string>
-    <string name="update_status_unknown_source">Installation source unknown. Please select your preferred update store above to check for updates.</string>
-    <string name="update_source_unknown">Installation source unknown. Please select your preferred update store above to check for updates.</string>
-    <string name="update_release_notes">Release notes</string>
     <string name="settings_about">About</string>
     <string name="settings_about_description">A modern local media player for your music and videos.</string>
     <string name="settings_app_label">App</string>
@@ -274,4 +259,98 @@
     <string name="video_seek_forward_feedback">+%1$d s</string>
     <string name="video_seek_backward_feedback">−%1$d s</string>
     <string name="video_close_player">Close player</string>
+
+    <!-- Music library navigation -->
+    <string name="library_tab_all">All</string>
+    <string name="library_tab_artists">Artists</string>
+    <string name="library_tab_albums">Albums</string>
+    <string name="library_tab_folders">Folders</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="sort">Sort</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_artist">Artist</string>
+    <string name="sort_album">Album</string>
+    <string name="sort_duration">Duration</string>
+    <string name="sort_recent">Recently added</string>
+    <string name="play_all">Play all</string>
+    <string name="folders_root">Root</string>
+    <string name="folders_unavailable_title">Folders are unavailable</string>
+    <string name="folders_unavailable_body">Android did not provide folder paths for your music. This can happen with scoped storage or when files are provided by another app. Use All, Artists or Albums instead.</string>
+    <string name="folder_empty_title">No songs here</string>
+    <string name="folder_empty_body">This folder does not contain any songs. Try a parent folder.</string>
+
+    <plurals name="folder_subfolder_count">
+        <item quantity="one">%1$d subfolder</item>
+        <item quantity="other">%1$d subfolders</item>
+    </plurals>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">Lyrics</string>
+    <string name="lyrics_search">Search lyrics</string>
+    <string name="lyrics_source_embedded">Embedded</string>
+    <string name="lyrics_source_online">Online</string>
+    <string name="lyrics_loading">Looking for lyrics…</string>
+    <string name="lyrics_not_found_title">No lyrics found</string>
+    <string name="lyrics_not_found_body">This song has no embedded lyrics and no online match was found. You can search manually.</string>
+    <string name="lyrics_retry">Try again</string>
+    <string name="lyrics_error_title">Couldn’t load lyrics</string>
+    <string name="lyrics_error_body">Check your internet connection and try again, or search manually.</string>
+    <string name="lyrics_search_title">Search online lyrics</string>
+    <string name="lyrics_search_song_hint">Song title</string>
+    <string name="lyrics_search_artist_hint">Artist</string>
+    <string name="lyrics_search_action">Search</string>
+    <string name="lyrics_no_results">No results. Try a different title or artist.</string>
+    <string name="lyrics_search_results">Results</string>
+    <string name="lyrics_synced_badge">Synced</string>
+
+    <!-- Themes -->
+    <string name="settings_themes">Themes</string>
+    <string name="settings_themes_description">Choose how Techy Player looks.</string>
+    <string name="settings_theme_system_description">Follow the device light or dark setting.</string>
+    <string name="settings_theme_light_description">A bright, clean interface.</string>
+    <string name="settings_theme_dark_description">A comfortable dark interface.</string>
+    <string name="settings_theme_amoled">AMOLED black</string>
+    <string name="settings_theme_amoled_description">Pure black backgrounds that save power on OLED screens.</string>
+    <string name="settings_theme_ocean">Ocean</string>
+    <string name="settings_theme_ocean_description">Cool blue tones inspired by the sea.</string>
+    <string name="settings_theme_sunset">Sunset</string>
+    <string name="settings_theme_sunset_description">Warm orange and pink tones.</string>
+    <string name="settings_theme_dynamic">Dynamic colors</string>
+    <string name="settings_theme_dynamic_description">Use colors from your device wallpaper (Android 12+).</string>
+
+    <!-- Notification permission -->
+    <string name="notification_permission_missing">Allow notifications to see playback controls and keep playback reliable when the app is in the background.</string>
+    <string name="notification_permission_allow">Allow notifications</string>
+
+    <!-- Privacy policy -->
+    <string name="settings_privacy">Privacy</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_summary">How Techy Player handles your data and permissions.</string>
+    <string name="privacy_effective_date">Effective date: November 7, 2026</string>
+    <string name="privacy_intro">Techy Player is a local media player. Your music and videos stay on your device. This policy explains what the app accesses and when.</string>
+    <string name="privacy_data_title">Your media and library data</string>
+    <string name="privacy_data_body">Techy Player reads audio and video metadata through Android’s MediaStore so it can show your library. Playlists, favorites, recent tracks, playback settings, theme and language choices are stored only on this device. They are not uploaded anywhere and are removed when you clear the app’s data or uninstall it.</string>
+    <string name="privacy_permissions_title">Permissions the app requests</string>
+    <string name="privacy_permissions_body">Audio access is used to find and play music. Video access is used only to list and play videos. On Android 13 and newer, notification permission is used to show playback controls. Internet access is used only for the optional online lyrics search. Permissions are requested only when the related feature is used, and you can revoke them at any time in system settings.</string>
+    <string name="privacy_internet_title">Internet use</string>
+    <string name="privacy_internet_body">Techy Player does not include ads, analytics, or tracking. The app connects to the internet only when you ask it to search for lyrics online. No library data, listening history, or personal information is sent.</string>
+    <string name="privacy_lyrics_title">Lyrics</string>
+    <string name="privacy_lyrics_body">The app first looks for lyrics embedded in your audio files. If none are found, you can choose to search online. When you start an online search, the song title and artist you entered are sent to LRCLIB (lrclib.net) to retrieve matching lyrics. No other data is shared, and searches are only made when you request them.</string>
+    <string name="privacy_notifications_title">Playback notifications</string>
+    <string name="privacy_notifications_body">While media is playing, a notification shows the current song and playback controls. This uses Android’s media session support and displays only information about the track being played. You can hide or disable these notifications in system settings.</string>
+    <string name="privacy_widgets_title">Home-screen widgets</string>
+    <string name="privacy_widgets_body">The optional music widget shows the current track and provides play, pause, previous and next controls. It reads the current playback state from the app on your device and does not send any information elsewhere.</string>
+    <string name="privacy_third_party_title">Third-party services</string>
+    <string name="privacy_third_party_body">The only third-party service used is LRCLIB (lrclib.net), and only for lyrics you explicitly search for. Techy Player does not use advertising networks, analytics providers, or crash-reporting services that collect personal data.</string>
+    <string name="privacy_control_title">Your choices</string>
+    <string name="privacy_control_body">You can revoke storage, notification, or internet access in Android settings. You can clear playlists, favorites and other local data by clearing the app’s storage or uninstalling the app. Online lyrics search is always optional.</string>
+    <string name="privacy_changes_title">Changes to this policy</string>
+    <string name="privacy_changes_body">If the app’s data practices change, this policy will be updated and the effective date revised. The current version is always available in Settings.</string>
+    <string name="privacy_contact_title">Contact</string>
+    <string name="privacy_contact_body">Techy Player is developed by Tech Vision DZ. For privacy questions, contact the developer through the app’s store listing.</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_idle_title">Techy Player</string>
+    <string name="widget_idle_subtitle">Nothing playing</string>
+    <string name="widget_album_art">Album artwork</string>
 </resources>

@@ -14,6 +14,8 @@ public class AudioTrack {
     public final long albumId;
     public final Uri contentUri;
     public final Uri albumArtUri;
+    /** Device folder that contains the track, relative to shared storage when available. */
+    public final String folderPath;
 
     public AudioTrack(
             String id,
@@ -24,7 +26,7 @@ public class AudioTrack {
             Uri contentUri,
             Uri albumArtUri
     ) {
-        this(id, title, artist, album, durationMs, 0L, 0L, contentUri, albumArtUri);
+        this(id, title, artist, album, durationMs, 0L, 0L, contentUri, albumArtUri, null);
     }
 
     public AudioTrack(
@@ -38,6 +40,22 @@ public class AudioTrack {
             Uri contentUri,
             Uri albumArtUri
     ) {
+        this(id, title, artist, album, durationMs, dateAddedMs, albumId,
+                contentUri, albumArtUri, null);
+    }
+
+    public AudioTrack(
+            String id,
+            String title,
+            String artist,
+            String album,
+            long durationMs,
+            long dateAddedMs,
+            long albumId,
+            Uri contentUri,
+            Uri albumArtUri,
+            String folderPath
+    ) {
         this.id = id;
         this.title = title;
         this.artist = artist;
@@ -47,5 +65,6 @@ public class AudioTrack {
         this.albumId = albumId;
         this.contentUri = contentUri;
         this.albumArtUri = albumArtUri;
+        this.folderPath = folderPath;
     }
 }
