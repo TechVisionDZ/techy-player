@@ -34,26 +34,26 @@ Only download the APK from the official release linked below.
 
 | Item | Details |
 | --- | --- |
-| Latest release | v1.0.0 |
+| Latest release | v1.1.0 |
 | Platform | Android |
 | Minimum Android version | Android 6.0 (API 23) |
 | Package ID | `com.techvisiondz.techyplayer` |
-| Release artifact | `app-release.apk` |
+| Release artifact | `Techy-Player-v1.1.0.apk` |
 
 ## Download and install
 
-Download **`app-release.apk`** from the official [Techy Player v1.0.0 release](https://github.com/nnou64396/techy-player/releases/tag/v1.0.0). You can also [download the APK directly](https://github.com/nnou64396/techy-player/releases/download/v1.0.0/app-release.apk).
+Download **`Techy-Player-v1.1.0.apk`** from the official [Techy Player v1.1.0 release](https://github.com/nnou64396/techy-player/releases/tag/v1.1.0). You can also [download the APK directly](https://github.com/nnou64396/techy-player/releases/download/v1.1.0/Techy-Player-v1.1.0.apk).
 
 **Access note:** The repository is currently private. You must have authorized GitHub access to view the release and download its APK.
 
 To install:
 
-1. Download `app-release.apk` to your Android device.
+1. Download `Techy-Player-v1.1.0.apk` to your Android device.
 2. Open the downloaded file.
 3. If prompted, allow your browser or file manager to install apps from that source in Android settings.
 4. Confirm installation, then open Techy Player.
 
-Android may show a security prompt when installing an APK downloaded outside an app store. The v1.0.0 GitHub Release provides the APK; it does not provide an AAB.
+Android may show a security prompt when installing an APK downloaded outside an app store. The v1.1.0 GitHub Release provides the APK; it does not provide an AAB.
 
 ## Technologies
 
