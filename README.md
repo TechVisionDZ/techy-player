@@ -1,79 +1,125 @@
 # Techy Player
 
-Techy Player is a native Android player for browsing and playing music and videos stored on your device. It brings local media libraries, playback tools, and personal settings together in a Material 3 interface.
+[![GitHub Release](https://img.shields.io/github/v/release/nnou64396/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/nnou64396/techy-player/releases/tag/v1.1.1)
+[![Platform](https://img.shields.io/badge/Platform-Android_6.0%2B_%28API_23%2B%29-brightgreen?style=flat-square)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.x-purple?style=flat-square)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-blue?style=flat-square)](https://developer.android.com/jetpack/compose)
+
+Techy Player is a native Android music and video player for browsing and playing media stored on your device. It brings local media libraries, playback tools, and personal settings together in a modern Material 3 interface.
+
+---
 
 ## Features
 
-- **Local music library:** Browse and play audio by All songs, Artists, Albums, or Folders, with sorting, search, and folder-level play-all.
-- **Playlists, favorites, and queue:** Create playlists, save favorite tracks, and manage the playback queue.
-- **Background playback:** Continue listening with playback controls in the Android notification and media controls.
-- **Home-screen widget:** Show album art, title, artist, and previous/play-pause/next controls without opening the app.
-- **Lyrics:** Read lyrics embedded in your files, follow synchronized LRC lyrics with automatic highlighting, or search online manually.
-- **Video library and player:** Browse local videos and play them with fullscreen controls.
-- **Video playback tools:** Adjust playback speed and aspect ratio, use touch gestures for seeking, brightness, and volume, load subtitle files, and select available audio or subtitle tracks. Video playback position is remembered.
-- **Audio tools:** Use the built-in equalizer where supported by the device, and set a sleep timer to pause music playback.
-- **Material 3 interface:** A Compose-based interface with a mini player.
-- **Themes:** Choose System, Light, Dark, AMOLED black, Ocean, Sunset, or dynamic wallpaper colors.
-- **Languages:** English, Arabic, French, and Russian, with an option to follow the system language.
+- **Local Music Library:** Browse and play audio by All songs, Artists, Albums, or Folders, with sorting, search, and folder-level play-all.
+- **Playlists, Favorites, and Queue:** Create playlists, save favorite tracks, and manage the playback queue.
+- **Background Playback:** Continue listening with playback controls in Android notifications and media controls via AndroidX Media3.
+- **Home-Screen Widget:** Show album art, title, artist, and playback controls without opening the app.
+- **Lyrics Support:** Read embedded lyrics, follow synchronized LRC lyrics with automatic highlighting, or search online manually via LRCLIB.
+- **Video Library and Player:** Browse local videos and play them with full-screen controls, custom playback speed, aspect ratio adjustment, touch gestures (seeking, brightness, volume), subtitle support, and remembered playback positions.
+- **Audio Tools:** Built-in equalizer (where supported by the device) and sleep timer to pause playback automatically.
+- **Material 3 Interface:** Declarative Jetpack Compose UI with mini player and smooth animations.
+- **Custom Themes:** Choose between System, Light, Dark, AMOLED Black, Ocean, Sunset, or dynamic wallpaper colors.
+- **Multilingual Support:** Fully localized in English, Arabic, French, and Russian, with system language matching and runtime selection.
 
-## Privacy and security
+---
 
-Techy Player is designed around local media playback:
+## Localization Improvements — v1.1.1
 
-- Audio and video libraries are accessed on-device using Android's media permissions, which the app requests when needed.
-- There is no account sign-in, cloud media library, or media upload feature.
-- Playlists, favorites, recent tracks, and settings are stored on the device. Android system backup behavior may depend on the device's backup settings.
-- The app has no advertising, analytics, or tracking integration.
-- Internet access is used only when you explicitly search for lyrics online. The song title and artist you enter are sent to LRCLIB (lrclib.net) to retrieve matching lyrics. No library data or listening history is sent.
-- Playback notifications show the current track and controls while media is playing. They can be disabled in Android settings.
-- The privacy policy is available in the app under Settings → Privacy.
+Version 1.1.1 introduces comprehensive localization enhancements and fixes across supported languages:
+- **Encoding Repair:** Fixed corrupted/double-encoded UTF-8 string resources in Arabic, French, and Russian.
+- **Unicode Rendering:** Ensured correct Unicode text rendering for complex scripts across UI components.
+- **RTL & LTR Layouts:** Implemented proper Arabic RTL presentation and correct LTR alignment for English, French, and Russian.
+- **State Persistence:** Added reliable runtime language selection persistence.
+- **Regression Testing:** Added automated JVM regression tests covering string encoding validity, resource key parity, format argument matching, and script correctness.
 
-Only download the APK from the official release linked below.
+---
 
-## Compatibility and app information
+## Supported Languages
+
+- **Arabic (العربية)** (with full RTL support)
+- **English**
+- **French (Français)**
+- **Russian (Русский)**
+
+---
+
+## Privacy and Security
+
+Techy Player is designed around secure local media playback:
+
+- **Local Access:** Audio and video libraries are accessed on-device using standard Android storage and media permissions.
+- **No Cloud Dependency:** There is no account sign-in, cloud media library, or media upload feature.
+- **Local Persistence:** Playlists, favorites, recent tracks, and settings remain on your device.
+- **No Tracking:** The app contains no advertising, analytics, or tracking SDKs.
+- **Explicit Network Usage:** Internet access is used exclusively when searching for online lyrics via LRCLIB (lrclib.net) with user-provided song titles and artists. No playback history or library metadata is transmitted.
+- **Privacy Policy:** Accessible within the app under **Settings → Privacy**.
+
+---
+
+## Compatibility and App Information
 
 | Item | Details |
 | --- | --- |
-| Latest release | v1.1.0 |
+| Latest Release | **v1.1.1** |
 | Platform | Android |
-| Minimum Android version | Android 6.0 (API 23) |
+| Minimum Android Version | Android 6.0 (API 23) |
+| Target / Compile SDK | Android 37 |
 | Package ID | `com.techvisiondz.techyplayer` |
-| Release artifact | `Techy-Player-v1.1.0.apk` |
+| Release Artifact | `Techy-Player-v1.1.1.apk` |
 
-## Download and install
+---
 
-Download **`Techy-Player-v1.1.0.apk`** from the official [Techy Player v1.1.0 release](https://github.com/nnou64396/techy-player/releases/tag/v1.1.0). You can also [download the APK directly](https://github.com/nnou64396/techy-player/releases/download/v1.1.0/Techy-Player-v1.1.0.apk).
+## Download and Install
 
-**Access note:** The repository is currently private. You must have authorized GitHub access to view the release and download its APK.
+Download **`Techy-Player-v1.1.1.apk`** from the official [Techy Player v1.1.1 Release](https://github.com/nnou64396/techy-player/releases/tag/v1.1.1). You can also [download the APK directly](https://github.com/nnou64396/techy-player/releases/download/v1.1.1/Techy-Player-v1.1.1.apk).
 
-To install:
+**Access Note:** The repository is currently private. Authorized GitHub access is required to view releases and download APK artifacts.
 
-1. Download `Techy-Player-v1.1.0.apk` to your Android device.
-2. Open the downloaded file.
-3. If prompted, allow your browser or file manager to install apps from that source in Android settings.
-4. Confirm installation, then open Techy Player.
+### Installation Steps:
+1. Download `Techy-Player-v1.1.1.apk` to your Android device.
+2. Open the downloaded file via your file manager or browser.
+3. When prompted, allow installation from unknown sources in your Android security settings.
+4. Complete the installation and launch Techy Player.
 
-Android may show a security prompt when installing an APK downloaded outside an app store. The v1.1.0 GitHub Release provides the APK; it does not provide an AAB.
+---
 
-## Technologies
+## Technical Stack
 
-- Kotlin and the Android SDK
-- Jetpack Compose and Material 3
-- AndroidX Media3, including ExoPlayer and media sessions
-- Gradle with Kotlin DSL
+- **Language:** Kotlin 2.x
+- **UI Framework:** Jetpack Compose & Material 3
+- **Media Engine:** AndroidX Media3 (ExoPlayer & MediaSession)
+- **Build System:** Gradle with Kotlin DSL
+- **Architecture:** MVVM with Kotlin Coroutines & StateFlow
 
-## Roadmap
+---
 
-The following are potential future steps, not features or release commitments:
+## Development
 
-- Continue improving playback reliability, accessibility, and automated test coverage.
+To build and test Techy Player locally:
 
-## Developer and official website
+```bash
+# Clone the repository
+git clone https://github.com/nnou64396/techy-player.git
+cd techy-player
 
-Developed by **Tech Vision DZ**. The [official GitHub repository](https://github.com/nnou64396/techy-player) is the project page and source for releases. No separate official website is listed in the repository or v1.0.0 release information.
+# Build debug APK
+./gradlew assembleDebug
+
+# Run unit and localization regression tests
+./gradlew test
+```
+
+---
+
+## Developer
+
+Developed by **Tech Vision DZ**. The [official GitHub repository](https://github.com/nnou64396/techy-player) serves as the primary project page and release source.
+
+---
 
 ## License
 
-Techy Player is proprietary, closed-source software. Its source code is not licensed for public use, reuse, modification, redistribution, or the creation of derivative works. All rights are reserved by the developer.
+Techy Player is proprietary, closed-source software. Its source code is not licensed for public use, reuse, modification, redistribution, or the creation of derivative works. All rights are reserved by the copyright holder.
 
 No permission is granted to copy, modify, distribute, sublicense, or reuse any part of this project without prior explicit written permission from the copyright holder.
