@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -37,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.data.ThemeMode
+import com.techvisiondz.techyplayer.ui.component.GlassCard
 
 private data class ThemeOption(
     val mode: ThemeMode,
@@ -52,49 +52,49 @@ private val themeOptions = listOf(
         ThemeMode.SYSTEM,
         R.string.settings_theme_system,
         R.string.settings_theme_system_description,
-        Color(0xFF4F46E5),
-        Color(0xFF0F766E),
-        Color(0xFFF7F7FB)
+        Color(0xFF3B82F6),
+        Color(0xFF06B6D4),
+        Color(0xFF030712)
     ),
     ThemeOption(
         ThemeMode.LIGHT,
         R.string.settings_theme_light,
         R.string.settings_theme_light_description,
-        Color(0xFF4F46E5),
-        Color(0xFF0F766E),
-        Color(0xFFF7F7FB)
+        Color(0xFF2563EB),
+        Color(0xFF0891B2),
+        Color(0xFFF0F6FF)
     ),
     ThemeOption(
         ThemeMode.DARK,
         R.string.settings_theme_dark,
         R.string.settings_theme_dark_description,
-        Color(0xFFA5B4FC),
-        Color(0xFF5EEAD4),
-        Color(0xFF0B0B10)
+        Color(0xFF3B82F6),
+        Color(0xFF06B6D4),
+        Color(0xFF030712)
     ),
     ThemeOption(
         ThemeMode.AMOLED,
         R.string.settings_theme_amoled,
         R.string.settings_theme_amoled_description,
-        Color(0xFFA5B4FC),
-        Color(0xFF5EEAD4),
+        Color(0xFF3B82F6),
+        Color(0xFF06B6D4),
         Color(0xFF000000)
     ),
     ThemeOption(
         ThemeMode.OCEAN,
         R.string.settings_theme_ocean,
         R.string.settings_theme_ocean_description,
-        Color(0xFF5EEAD4),
-        Color(0xFFA5B4FC),
-        Color(0xFF04120F)
+        Color(0xFF06B6D4),
+        Color(0xFF3B82F6),
+        Color(0xFF020817)
     ),
     ThemeOption(
         ThemeMode.SUNSET,
         R.string.settings_theme_sunset,
         R.string.settings_theme_sunset_description,
-        Color(0xFF9A3E12),
-        Color(0xFF0F766E),
-        Color(0xFFFFF8F3)
+        Color(0xFFC2410C),
+        Color(0xFF2563EB),
+        Color(0xFFFFFBF7)
     ),
     ThemeOption(
         ThemeMode.DYNAMIC,
@@ -172,14 +172,14 @@ private fun ThemeCard(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    Surface(
+    GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
+        shape = RoundedCornerShape(20.dp),
+        containerColor = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f)
         }
     ) {
         Row(
