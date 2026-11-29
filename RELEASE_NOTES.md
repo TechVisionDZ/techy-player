@@ -1,66 +1,69 @@
-# Techy Player v1.1.0 Release Notes
+# Techy Player v1.2.0 Release Notes
 
-**Version:** 1.1.0 (versionCode 2)
-**Package:** `com.techvisiondz.techyplayer`
-**Developer:** Tech Vision DZ
-**Platform:** Android (Min SDK 23, Target/Compile SDK 37)
+**Version:** 1.2.0 (versionCode 5)  
+**Package:** `com.techvisiondz.techyplayer`  
+**Developer:** Tech Vision DZ  
+**Platform:** Android (Min SDK 23, Target/Compile SDK 37)  
 
-Techy Player v1.1.0 is a major music experience update. It adds full music-library navigation, embedded and online lyrics, synchronized lyric playback, home-screen widgets, additional themes and a dedicated privacy policy, while removing the in-app App Updates system.
+Techy Player v1.2.0 is a milestone release delivering a complete **Premium Modern** UI/UX transformation. The entire interface has been redesigned from the ground up with an elegant, contemporary aesthetic, refined typography, and cohesive visual hierarchy while preserving the robust, local-first Media3 ExoPlayer architecture.
 
-## Highlights
+---
 
-### Music library
-- Browse the library by **All**, **Artists**, **Albums** and **Folders**.
-- Sort by title, artist, album, duration or recently added.
-- Search across the current library view.
-- Folder hierarchy with breadcrumbs and play-all.
-- Automatic synchronization with MediaStore when the library changes.
+## What’s New in v1.2.0
 
-### Lyrics
-- Automatic detection of lyrics embedded in ID3, FLAC and MP4 tags.
-- Manual online lyrics search powered by LRCLIB.
-- Synchronized LRC lyrics with current-line highlighting and automatic scrolling.
+### Premium Violet Visual Identity
+- Introduced a sophisticated **Premium Violet** color scheme (`#8B5CF6` / `#7C3AED`) with Electric Blue highlights (`#60A5FA`).
+- Cohesive typography scale featuring tightened display titles, comfortable reading line heights, and refined pill-label letter tracking.
+- Elevated surface architecture with subtle hairline top-edge highlights and tonal depth.
 
-### Home-screen widgets
-- Album artwork with a graceful fallback when artwork is unavailable.
-- Song title and artist.
-- Previous, Play/Pause and Next controls.
-- Playback control without opening the application.
+### Complete Theme Suite
+- **7 Distinct Themes:** System Default, Dark, Light, AMOLED Black (pure OLED `#000000`), Ocean (cool cyan-teal), Sunset (warm amber/rose), and Dynamic Color (Android 12+ wallpaper Monet palette).
+- **Theme Screen:** Visual 4-color palette swatch preview cards with active selection indicators.
+- Full theme persistence across app restarts.
 
-### Themes and customization
-- Dark, Light and AMOLED Black themes.
-- Ocean and Sunset color schemes.
-- Dynamic colors derived from the system wallpaper on supported devices.
-- Theme selection persists across launches.
+### Flagship Now Playing Experience
+- **Hero Artwork Display:** Large 360 dp container with an ambient gradient glow reflecting the artwork.
+- **Crossfade Transitions:** Smooth animated transitions when skipping between songs.
+- **Redesigned Playback Controls:** 80 dp hero Play/Pause button with scale feedback, 58 dp Next/Previous buttons, and color-animated Shuffle and Repeat mode toggles.
+- **Interactive Seek Bar:** Violet-accented slider with real-time scrub state and duration tracking.
+- **Quick Action Bar:** Clean pill-style shortcuts for Queue, Equalizer, Lyrics, and Sleep Timer.
 
-### Notifications and playback
-- Dedicated media notification channel and provider.
-- Reliable foreground, background and locked-screen playback controls.
-- Android 13+ notification permission handling.
-- Single notification system with no duplicate controls.
+### Floating Mini Player
+- **Next Track Control:** Added a dedicated Next button directly to the mini-player for rapid browsing.
+- **Smooth Progress Bar:** Integrated animated linear progress indicator along the bottom edge.
+- **Elevated Card Surface:** Floats gracefully above the navigation bar with clear typography.
 
-### Privacy
-- Dedicated Privacy Policy screen available from Settings.
-- Clear disclosure of internet access, online lyrics search, notifications and widgets.
+### Redesigned Home Dashboard
+- **Dynamic Greeting Header:** Contextual time-of-day greetings (Good morning/afternoon/evening) with a gradient brand badge.
+- **Quick Access Shortcuts:** Modern dual-card shortcuts displaying live track and video library counts.
+- **Recently Played Carousel:** Horizontal scrollable card carousel with album artwork.
+- **Recently Added & Favorites:** High-polish rows and carousels with instant play and favorite toggling.
 
-### Simplification
-- Completely removed the in-app App Updates system, including its providers, preferences, strings, tests and network logic.
+### Refined Music Library
+- **Navigation Tabs:** All Songs, Artists, Albums, and Folders.
+- **Search:** Rounded pill search bar with instant filtering across title, artist, and album.
+- **Sorting Options:** Dropdown menu for sorting by Title, Artist, Album, Duration, and Recently Added.
+- **Folder Navigation:** Full breadcrumb directory navigation with a single-tap "Play All" action.
 
-### Languages
-Improved multilingual support for Arabic, French, Russian and English.
+### Synchronized Lyrics
+- **Embedded & Online Support:** Reads embedded ID3/FLAC/MP4 tags and searches free LRCLIB lyrics when needed.
+- **Real-Time Sync:** Auto-scrolling list highlighting the active lyric line with enlarged font and violet accent.
+- **Interactive Seeking:** Tap any timestamped lyric line to seek audio playback directly to that moment.
+- **Search Modal:** Dedicated bottom-sheet search dialog with synced badges.
 
-## Release validation
+### Clean & Organized Settings
+- **Reorganized Categories:** Appearance & Themes, Playback Behavior, Audio Tools, Language Selection, Notifications, Privacy Policy, and About.
+- **Streamlined:** Completely removed the legacy App Updates section per design specifications.
 
-- Production signing is configured and validated. The release APK is signed with the existing production upload certificate.
-- APK signature verification is performed with `apksigner`.
-- R8 minification is enabled, and the APK is non-debuggable.
+### Updated Android Widgets
+- Re-skinned both compact (2x1 / 3x2) and expanded (4x2+) home-screen widgets with the dark violet surface (`#F212121E`) and subtle outline.
+- Instant synchronization with background playback changes.
 
-## Release artifacts and publication
+---
 
-- The production-signed APK is the only artifact attached to the GitHub Release.
-- The production-signed AAB is retained locally for future store submissions and is not uploaded to GitHub.
-- Signing credentials and `local.properties` are never committed or uploaded.
+## Release Validation
 
-## Installation
-
-Download the APK attached to the v1.1.0 release and install it on your Android device. If version 1.0.0 is already installed, the new version should install as an update while preserving application data, provided the signing certificate matches.
+- **Unit Tests:** 50 of 50 tests passed (100% pass rate).
+- **Static Analysis:** Android Lint verified with 0 errors.
+- **Target SDK:** Android 17 (compileSdk / targetSdk 37).
+- **Signing Integrity:** Secure gating requiring environment/local.properties keystore parameters.

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -31,11 +30,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,23 +65,21 @@ fun HomeScreen(
     onOpenNowPlaying: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tracks by viewModel.tracks.collectAsStateWithLifecycle()
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val loadError by viewModel.loadError.collectAsStateWithLifecycle()
-    val recentTracks by viewModel.recentTracks.collectAsStateWithLifecycle()
-    val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
-    val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
-    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
-    val videos by videoViewModel.videos.collectAsStateWithLifecycle()
+    val tracks        by viewModel.tracks.collectAsStateWithLifecycle()
+    val isLoading     by viewModel.isLoading.collectAsStateWithLifecycle()
+    val loadError     by viewModel.loadError.collectAsStateWithLifecycle()
+    val recentTracks  by viewModel.recentTracks.collectAsStateWithLifecycle()
+    val favoriteIds   by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    val currentTrack  by viewModel.currentTrack.collectAsStateWithLifecycle()
+    val isPlaying     by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val videos        by videoViewModel.videos.collectAsStateWithLifecycle()
     val videosLoading by videoViewModel.isLoading.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val audioPermission = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
             Manifest.permission.READ_MEDIA_AUDIO
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        }
+        else Manifest.permission.READ_EXTERNAL_STORAGE
     }
     val showRationale = (context as? ComponentActivity)
         ?.shouldShowRequestPermissionRationale(audioPermission) == true
@@ -102,12 +99,13 @@ fun HomeScreen(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            item {
-                HomeHeader()
-            }
+            // ── Header ──────────────────────────────────────────────────
+            item { HomeHeader() }
+
+            // ── Quick access cards ──────────────────────────────────────
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -120,9 +118,7 @@ fun HomeScreen(
                             !hasAudioPermission -> stringResource(R.string.home_browse)
                             isLoading -> stringResource(R.string.loading)
                             else -> pluralStringResource(
-                                R.plurals.music_track_count,
-                                tracks.size,
-                                tracks.size
+                                R.plurals.music_track_count, tracks.size, tracks.size
                             )
                         },
                         onClick = onOpenMusic,
@@ -135,9 +131,7 @@ fun HomeScreen(
                             !hasVideoPermission -> stringResource(R.string.home_browse)
                             videosLoading -> stringResource(R.string.loading)
                             else -> pluralStringResource(
-                                R.plurals.videos_count,
-                                videos.size,
-                                videos.size
+                                R.plurals.videos_count, videos.size, videos.size
                             )
                         },
                         onClick = onOpenVideos,
@@ -146,57 +140,50 @@ fun HomeScreen(
                 }
             }
 
+            // ── State-dependent content ─────────────────────────────────
             when {
-                !hasAudioPermission -> {
-                    item {
-                        PermissionPrompt(
-                            iconRes = R.drawable.ic_music_note,
-                            title = stringResource(R.string.audio_permission_title),
-                            description = stringResource(
-                                if (audioPermissionDenied) {
-                                    R.string.audio_permission_denied
-                                } else {
-                                    R.string.audio_permission_required
-                                }
-                            ),
-                            actionLabel = stringResource(R.string.retry_permission),
-                            onAction = onRequestAudioPermission,
-                            showSettingsHint = audioPermissionDenied && !showRationale,
-                            settingsLabel = stringResource(R.string.open_app_settings),
-                            onOpenSettings = onOpenAppSettings
-                        )
-                    }
+                !hasAudioPermission -> item {
+                    PermissionPrompt(
+                        iconRes = R.drawable.ic_music_note,
+                        title = stringResource(R.string.audio_permission_title),
+                        description = stringResource(
+                            if (audioPermissionDenied) R.string.audio_permission_denied
+                            else R.string.audio_permission_required
+                        ),
+                        actionLabel = stringResource(R.string.retry_permission),
+                        onAction = onRequestAudioPermission,
+                        showSettingsHint = audioPermissionDenied && !showRationale,
+                        settingsLabel = stringResource(R.string.open_app_settings),
+                        onOpenSettings = onOpenAppSettings
+                    )
                 }
 
-                isLoading -> {
-                    item { LoadingState(label = stringResource(R.string.home_loading)) }
+                isLoading -> item {
+                    LoadingState(label = stringResource(R.string.home_loading))
                 }
 
-                loadError && tracks.isEmpty() -> {
-                    item {
-                        EmptyState(
-                            iconRes = R.drawable.ic_info,
-                            title = stringResource(R.string.library_load_error_title),
-                            description = stringResource(R.string.library_load_error_body),
-                            actionLabel = stringResource(R.string.refresh),
-                            onAction = viewModel::loadTracks
-                        )
-                    }
+                loadError && tracks.isEmpty() -> item {
+                    EmptyState(
+                        iconRes = R.drawable.ic_info,
+                        title = stringResource(R.string.library_load_error_title),
+                        description = stringResource(R.string.library_load_error_body),
+                        actionLabel = stringResource(R.string.refresh),
+                        onAction = viewModel::loadTracks
+                    )
                 }
 
-                tracks.isEmpty() -> {
-                    item {
-                        EmptyState(
-                            iconRes = R.drawable.ic_music_note,
-                            title = stringResource(R.string.home_library_empty_title),
-                            description = stringResource(R.string.home_library_empty_body),
-                            actionLabel = stringResource(R.string.refresh),
-                            onAction = viewModel::loadTracks
-                        )
-                    }
+                tracks.isEmpty() -> item {
+                    EmptyState(
+                        iconRes = R.drawable.ic_music_note,
+                        title = stringResource(R.string.home_library_empty_title),
+                        description = stringResource(R.string.home_library_empty_body),
+                        actionLabel = stringResource(R.string.refresh),
+                        onAction = viewModel::loadTracks
+                    )
                 }
 
                 else -> {
+                    // Recently played carousel
                     item {
                         SectionHeader(
                             title = stringResource(R.string.home_recently_played),
@@ -205,7 +192,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         if (recentTracks.isEmpty()) {
-                            SectionEmptyHint(text = stringResource(R.string.home_no_recent))
+                            SectionHint(stringResource(R.string.home_no_recent))
                         } else {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 items(recentTracks, key = { it.id }) { track ->
@@ -221,11 +208,12 @@ fun HomeScreen(
                         }
                     }
 
+                    // Recently added list
                     item {
                         SectionHeader(title = stringResource(R.string.home_recently_added))
                         Spacer(modifier = Modifier.height(12.dp))
                         if (recentlyAdded.isEmpty()) {
-                            SectionEmptyHint(text = stringResource(R.string.home_no_recent_added))
+                            SectionHint(stringResource(R.string.home_no_recent_added))
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 recentlyAdded.forEach { track ->
@@ -245,11 +233,12 @@ fun HomeScreen(
                         }
                     }
 
+                    // Favorites carousel
                     item {
                         SectionHeader(title = stringResource(R.string.home_favorites))
                         Spacer(modifier = Modifier.height(12.dp))
                         if (favoriteTracks.isEmpty()) {
-                            SectionEmptyHint(text = stringResource(R.string.home_no_favorites))
+                            SectionHint(stringResource(R.string.home_no_favorites))
                         } else {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 items(favoriteTracks, key = { it.id }) { track ->
@@ -270,6 +259,9 @@ fun HomeScreen(
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// HomeHeader — greeting + app title with violet accent
+// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 private fun HomeHeader() {
     val greeting = remember {
@@ -277,28 +269,30 @@ private fun HomeHeader() {
     }
     val greetingText = stringResource(
         when (greeting) {
-            Greeting.MORNING -> R.string.home_greeting_morning
+            Greeting.MORNING   -> R.string.home_greeting_morning
             Greeting.AFTERNOON -> R.string.home_greeting_afternoon
-            Greeting.EVENING -> R.string.home_greeting_evening
+            Greeting.EVENING   -> R.string.home_greeting_evening
         }
     )
+
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            // Greeting pill label
             Text(
                 text = greetingText,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.home_title, stringResource(R.string.app_name)),
-                style = MaterialTheme.typography.headlineMedium
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(5.dp))
             Text(
                 text = stringResource(R.string.home_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
@@ -306,22 +300,34 @@ private fun HomeHeader() {
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
+        // Gradient icon badge
         Box(
             modifier = Modifier
-                .size(54.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                .size(52.dp)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.secondary
+                        )
+                    ),
+                    CircleShape
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_equalizer),
+                painter = painterResource(R.drawable.ic_music_note),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(28.dp)
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(26.dp)
             )
         }
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// QuickAccessCard — music / video library shortcut cards
+// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 private fun QuickAccessCard(
     iconRes: Int,
@@ -332,32 +338,37 @@ private fun QuickAccessCard(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 128.dp),
+        modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    .size(42.dp)
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                        CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(21.dp)
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
                 )
             }
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -369,8 +380,11 @@ private fun QuickAccessCard(
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// SectionHint — small inline hint when section is empty
+// ─────────────────────────────────────────────────────────────────────────────
 @Composable
-private fun SectionEmptyHint(text: String) {
+private fun SectionHint(text: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -383,8 +397,8 @@ private fun SectionEmptyHint(text: String) {
             Icon(
                 painter = painterResource(R.drawable.ic_music_note),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(

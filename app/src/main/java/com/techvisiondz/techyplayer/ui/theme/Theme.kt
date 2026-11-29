@@ -17,14 +17,14 @@ import androidx.core.view.WindowCompat
 import com.techvisiondz.techyplayer.data.ThemeMode
 
 /**
- * A single, consistent corner-radius system used by cards, artwork, sheets and
- * controls throughout the app.
+ * A consistent corner-radius system used across cards, artwork, sheets and
+ * controls. The scale progresses predictably for a cohesive premium look.
  */
 private val TechyShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
+    small      = RoundedCornerShape(10.dp),
+    medium     = RoundedCornerShape(14.dp),
+    large      = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 
@@ -34,8 +34,10 @@ fun TechyPlayerTheme(
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
+
+    // Determine whether this is a dark-background theme
     val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.SYSTEM  -> systemDark
         ThemeMode.LIGHT, ThemeMode.SUNSET -> false
         ThemeMode.DARK, ThemeMode.AMOLED, ThemeMode.OCEAN -> true
         ThemeMode.DYNAMIC -> systemDark
@@ -43,16 +45,17 @@ fun TechyPlayerTheme(
 
     val context = LocalContext.current
     val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
     val colorScheme = when {
         themeMode == ThemeMode.DYNAMIC && supportsDynamicColor && systemDark ->
             dynamicDarkColorScheme(context)
         themeMode == ThemeMode.DYNAMIC && supportsDynamicColor ->
             dynamicLightColorScheme(context)
-        themeMode == ThemeMode.AMOLED -> TechyAmoledColorScheme
-        themeMode == ThemeMode.OCEAN -> TechyOceanColorScheme
-        themeMode == ThemeMode.SUNSET -> TechySunsetColorScheme
-        darkTheme -> TechyDarkColorScheme
-        else -> TechyLightColorScheme
+        themeMode == ThemeMode.AMOLED  -> TechyAmoledColorScheme
+        themeMode == ThemeMode.OCEAN   -> TechyOceanColorScheme
+        themeMode == ThemeMode.SUNSET  -> TechySunsetColorScheme
+        darkTheme                      -> TechyDarkColorScheme
+        else                           -> TechyLightColorScheme
     }
 
     val view = LocalView.current
@@ -60,7 +63,7 @@ fun TechyPlayerTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightStatusBars     = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme
             }
         }
@@ -68,8 +71,8 @@ fun TechyPlayerTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = TechyTypography,
-        shapes = TechyShapes,
-        content = content
+        typography  = TechyTypography,
+        shapes      = TechyShapes,
+        content     = content
     )
 }

@@ -1,6 +1,11 @@
 package com.techvisiondz.techyplayer.ui.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -57,47 +63,59 @@ fun NowPlayingScreen(
     onOpenLyrics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
-    val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
-    val positionMs by viewModel.positionMs.collectAsStateWithLifecycle()
-    val durationMs by viewModel.durationMs.collectAsStateWithLifecycle()
-    val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    val isPlaying      by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val currentTrack   by viewModel.currentTrack.collectAsStateWithLifecycle()
+    val positionMs     by viewModel.positionMs.collectAsStateWithLifecycle()
+    val durationMs     by viewModel.durationMs.collectAsStateWithLifecycle()
+    val favoriteIds    by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val shuffleEnabled by viewModel.shuffleEnabled.collectAsStateWithLifecycle()
-    val repeatMode by viewModel.repeatMode.collectAsStateWithLifecycle()
+    val repeatMode     by viewModel.repeatMode.collectAsStateWithLifecycle()
 
     BackHandler(onBack = onBack)
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surfaceContainerLow,
-                        MaterialTheme.colorScheme.background
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        // ── Blurred "ambient" artwork glow in the top-third ──────────────
+        // This recreates the feel of a large artwork reflecting light on
+        // the background without introducing expensive runtime blur.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(360.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                        0.6f to MaterialTheme.colorScheme.secondary.copy(alpha = 0.05f),
+                        1.0f to MaterialTheme.colorScheme.background
                     )
                 )
-            )
-    ) {
+        )
+
         Column(modifier = Modifier.fillMaxSize()) {
+            // ── Top bar ──────────────────────────────────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back)
+                        contentDescription = stringResource(R.string.back),
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
                     text = stringResource(R.string.now_playing),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 val track = currentTrack
                 if (track != null) {
@@ -107,23 +125,14 @@ fun NowPlayingScreen(
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
-                            imageVector = if (isFavorite) {
-                                Icons.Filled.Favorite
-                            } else {
-                                Icons.Filled.FavoriteBorder
-                            },
+                            imageVector = if (isFavorite) Icons.Filled.Favorite
+                            else Icons.Filled.FavoriteBorder,
                             contentDescription = stringResource(
-                                if (isFavorite) {
-                                    R.string.remove_from_favorites
-                                } else {
-                                    R.string.add_to_favorites
-                                }
+                                if (isFavorite) R.string.remove_from_favorites
+                                else R.string.add_to_favorites
                             ),
-                            tint = if (isFavorite) {
-                                MaterialTheme.colorScheme.tertiary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
+                            tint = if (isFavorite) MaterialTheme.colorScheme.tertiary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 } else {
@@ -131,6 +140,7 @@ fun NowPlayingScreen(
                 }
             }
 
+            // ── Content ──────────────────────────────────────────────────
             val track = currentTrack
             if (track == null) {
                 Box(
@@ -147,54 +157,71 @@ fun NowPlayingScreen(
                 }
             } else {
                 val unknownArtist = stringResource(R.string.unknown_artist)
-                val unknownTitle = stringResource(R.string.unknown_title)
-                val title = track.title.displayNameOrFallback(unknownTitle)
-                val artist = track.artist.displayNameOrFallback(unknownArtist)
-                val album = track.album.takeIf { it.hasDisplayName() }
+                val unknownTitle  = stringResource(R.string.unknown_title)
+                val title         = track.title.displayNameOrFallback(unknownTitle)
+                val artist        = track.artist.displayNameOrFallback(unknownArtist)
+                val album         = track.album.takeIf { it.hasDisplayName() }
                 val totalDuration = durationMs.takeIf { it > 0L } ?: track.durationMs
 
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 28.dp)
                         .navigationBarsPadding(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top
                 ) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.82f)
-                            .widthIn(max = 380.dp)
-                            .aspectRatio(1f)
-                            .shadow(
-                                elevation = 26.dp,
-                                shape = RoundedCornerShape(28.dp),
-                                clip = false,
-                                ambientColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f),
-                                spotColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // ── Artwork ───────────────────────────────────────────
+                    // Track id drives the animated crossfade when track changes
+                    AnimatedContent(
+                        targetState = track.id,
+                        transitionSpec = {
+                            fadeIn(tween(400)) togetherWith fadeOut(tween(300))
+                        },
+                        label = "artwork_crossfade"
+                    ) { artworkKey ->
+                        // artworkKey is track.id — drives crossfade when track changes
+                        @Suppress("UNUSED_EXPRESSION") artworkKey
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.84f)
+                                .widthIn(max = 360.dp)
+                                .aspectRatio(1f)
+                                // Soft ambient shadow
+                                .shadow(
+                                    elevation = 32.dp,
+                                    shape = RoundedCornerShape(28.dp),
+                                    clip = false,
+                                    ambientColor = MaterialTheme.colorScheme.primary.copy(0.3f),
+                                    spotColor = MaterialTheme.colorScheme.primary.copy(0.4f)
+                                )
+                        ) {
+                            AlbumArtwork(
+                                track = track,
+                                modifier = Modifier.fillMaxSize(),
+                                cornerRadius = 28.dp,
+                                contentDescription = stringResource(
+                                    R.string.album_artwork_description, title
+                                )
                             )
-                    ) {
-                        AlbumArtwork(
-                            track = track,
-                            modifier = Modifier.fillMaxSize(),
-                            cornerRadius = 28.dp,
-                            contentDescription = stringResource(
-                                R.string.album_artwork_description,
-                                title
-                            )
-                        )
+                        }
                     }
-                    Spacer(modifier = Modifier.height(30.dp))
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    // ── Track info ────────────────────────────────────────
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = artist,
                         style = MaterialTheme.typography.bodyLarge,
@@ -204,17 +231,20 @@ fun NowPlayingScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (album != null) {
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = album,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // ── Playback controls ─────────────────────────────────
                     PlaybackControls(
                         isPlaying = isPlaying,
                         onPlayPause = viewModel::togglePlayPause,
@@ -225,13 +255,14 @@ fun NowPlayingScreen(
                         onSeek = viewModel::seekTo,
                         enabled = true,
                         shuffleEnabled = shuffleEnabled,
-                        onToggleShuffle = {
-                            viewModel.setShuffleEnabled(!shuffleEnabled)
-                        },
+                        onToggleShuffle = { viewModel.setShuffleEnabled(!shuffleEnabled) },
                         repeatMode = repeatMode,
                         onCycleRepeat = viewModel::cycleRepeatMode
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // ── Tool buttons row ──────────────────────────────────
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly
@@ -261,7 +292,7 @@ fun NowPlayingScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
             }
         }
@@ -276,18 +307,32 @@ private fun PlayerToolButton(
     modifier: Modifier = Modifier
 ) {
     TextButton(onClick = onClick, modifier = modifier) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.height(2.dp))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

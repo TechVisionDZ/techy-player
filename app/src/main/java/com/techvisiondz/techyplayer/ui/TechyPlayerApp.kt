@@ -372,6 +372,7 @@ private fun MiniPlayerHost(
         positionMs = positionMs,
         durationMs = durationMs.takeIf { it > 0L } ?: track.durationMs,
         onPlayPause = viewModel::togglePlayPause,
+        onNext = viewModel::skipToNext,
         onClick = onClick
     )
 }

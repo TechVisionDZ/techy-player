@@ -1,11 +1,24 @@
 # Techy Player
 
-[![GitHub Release](https://img.shields.io/github/v/release/nnou64396/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/nnou64396/techy-player/releases/tag/v1.1.1)
+[![GitHub Release](https://img.shields.io/github/v/release/nnou64396/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/nnou64396/techy-player/releases/tag/v1.2.0)
 [![Platform](https://img.shields.io/badge/Platform-Android_6.0%2B_%28API_23%2B%29-brightgreen?style=flat-square)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-purple?style=flat-square)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-blue?style=flat-square)](https://developer.android.com/jetpack/compose)
 
 Techy Player is a native Android music and video player for browsing and playing media stored on your device. It brings local media libraries, playback tools, and personal settings together in a modern Material 3 interface.
+
+---
+
+## What’s New in v1.2.0 — Premium Modern Edition
+
+- **Premium Violet Visual Identity:** Sophisticated violet aesthetic (`#8B5CF6`) with clean typography, elevated surface cards, and refined visual hierarchy.
+- **Redesigned Home Dashboard:** Time-aware greetings, quick library count cards, and horizontal carousels for Recently Played and Recently Added.
+- **Enhanced Now Playing:** Hero artwork presentation, ambient lighting glow, responsive 80 dp hero Play button, and animated shuffle/repeat mode indicators.
+- **Improved Mini Player:** Dedicated next-track control and integrated live progress indicator.
+- **Synchronized Lyrics:** Embedded and LRCLIB online lyrics with auto-scrolling line highlighting and tap-to-seek.
+- **Updated Themes & Widgets:** 7 distinct color schemes (including AMOLED Black and Dynamic Color) with palette previews and matching home-screen widgets.
+
+---
 
 ---
 

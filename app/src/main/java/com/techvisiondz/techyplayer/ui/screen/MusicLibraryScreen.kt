@@ -5,6 +5,9 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +32,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,9 +41,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,6 +62,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,6 +91,16 @@ private enum class LibraryTab(@param:StringRes val labelRes: Int) {
     FOLDERS(R.string.library_tab_folders)
 }
 
+/**
+ * Premium Modern Music Library screen.
+ *
+ * Supports All Tracks, Artists, Albums, and Folders tabs.
+ * Refinements:
+ * - Custom styled primary tabs with rounded indicator
+ * - Sleek, pill-shaped search field
+ * - High-polish Artist & Album cards with elevation and soft borders
+ * - Consistent playback & playlist integration
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicLibraryScreen(
@@ -265,33 +283,55 @@ fun MusicLibraryScreen(
                         trackCount = if (isLoading) null else tracks.size,
                         onOpenPlaylists = onOpenPlaylists
                     )
+
                     PrimaryTabRow(
                         selectedTabIndex = selectedTabIndex,
-                        containerColor = MaterialTheme.colorScheme.background
+                        containerColor = MaterialTheme.colorScheme.background,
+                        divider = {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                            )
+                        }
                     ) {
                         LibraryTab.entries.forEachIndexed { index, tab ->
+                            val isSelected = selectedTabIndex == index
                             Tab(
-                                selected = selectedTabIndex == index,
+                                selected = isSelected,
                                 onClick = {
                                     selectedTabIndex = index
                                     sortMenuExpanded = false
                                 },
-                                text = { Text(stringResource(tab.labelRes)) }
+                                text = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = if (isSelected) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp),
-                        placeholder = { Text(stringResource(R.string.music_search_hint)) },
+                        placeholder = {
+                            Text(
+                                text = stringResource(R.string.music_search_hint),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Filled.Search,
-                                contentDescription = null
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         },
                         trailingIcon = {
@@ -299,15 +339,24 @@ fun MusicLibraryScreen(
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
                                         imageVector = Icons.Filled.Close,
-                                        contentDescription = stringResource(R.string.clear_search)
+                                        contentDescription = stringResource(R.string.clear_search),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                         },
                         singleLine = true,
-                        shape = MaterialTheme.shapes.large,
+                        shape = CircleShape,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
                     )
+
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     when {
                         isLoading && tracks.isEmpty() -> {
@@ -427,7 +476,7 @@ private fun LibraryHeader(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(modifier = Modifier.weight(1f)) {
             ScreenHeader(
@@ -437,12 +486,20 @@ private fun LibraryHeader(
                 }
             )
         }
-        IconButton(onClick = onOpenPlaylists) {
-            Icon(
-                painter = painterResource(R.drawable.ic_playlist),
-                contentDescription = stringResource(R.string.playlists_open),
-                tint = MaterialTheme.colorScheme.primary
-            )
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            IconButton(onClick = onOpenPlaylists) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_playlist),
+                    contentDescription = stringResource(R.string.playlists_open),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }
@@ -467,7 +524,7 @@ private fun AllTracksTab(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -477,10 +534,21 @@ private fun AllTracksTab(
                 modifier = Modifier.weight(1f)
             )
             Box {
-                TextButton(onClick = { onSortMenuExpandedChange(true) }) {
+                TextButton(
+                    onClick = { onSortMenuExpandedChange(true) },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_equalizer),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.sort) + " · " +
-                            stringResource(sortLabelRes(sort))
+                        text = stringResource(sortLabelRes(sort)),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
                 DropdownMenu(
@@ -536,8 +604,8 @@ private fun ArtistListTab(
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(artists, key = { it.name }) { artist ->
             ArtistRow(artist = artist, onClick = { onOpenArtist(artist) })
@@ -554,22 +622,23 @@ private fun ArtistRow(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             artist.tracks.firstOrNull()?.let { track ->
                 AlbumArtwork(
                     track = track,
-                    modifier = Modifier.size(52.dp),
-                    cornerRadius = 26.dp
+                    modifier = Modifier.size(54.dp),
+                    cornerRadius = 27.dp
                 )
             } ?: Box(
                 modifier = Modifier
-                    .size(52.dp)
+                    .size(54.dp)
                     .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -579,14 +648,15 @@ private fun ArtistRow(
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = artist.name.displayNameOrFallback(unknownArtist),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = pluralStringResource(
                         R.plurals.music_track_count,
@@ -617,8 +687,8 @@ private fun AlbumListTab(
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(albums, key = { LibraryOrganizer.albumKey(it.name, it.artist) }) { album ->
             AlbumRow(album = album, onClick = { onOpenAlbum(album) })
@@ -636,23 +706,24 @@ private fun AlbumRow(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             album.artworkTrack?.let { track ->
                 AlbumArtwork(
                     track = track,
                     modifier = Modifier.size(56.dp),
-                    cornerRadius = 10.dp
+                    cornerRadius = 14.dp
                 )
             } ?: Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -661,14 +732,15 @@ private fun AlbumRow(
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = album.name.displayNameOrFallback(unknownAlbum),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = listOf(
                         album.artist.displayNameOrFallback(unknownArtist),
@@ -732,7 +804,7 @@ private fun FolderTab(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -743,7 +815,11 @@ private fun FolderTab(
                     onClick = { onNavigateTo("") },
                     contentPadding = PaddingValues(horizontal = 4.dp)
                 ) {
-                    Text(stringResource(R.string.folders_root))
+                    Text(
+                        text = stringResource(R.string.folders_root),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
                 crumbs.forEach { crumb ->
                     Text(
@@ -758,7 +834,8 @@ private fun FolderTab(
                         Text(
                             text = crumb.name,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -766,7 +843,8 @@ private fun FolderTab(
             if (allFolderTracks.isNotEmpty()) {
                 Button(
                     onClick = { onPlayAll(allFolderTracks) },
-                    contentPadding = PaddingValues(horizontal = 12.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
@@ -781,8 +859,8 @@ private fun FolderTab(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             items(folderNodes, key = { it.path }) { node ->
                 FolderRow(node = node, onClick = { onOpenFolder(node) })
@@ -790,8 +868,8 @@ private fun FolderTab(
             if (folderNodes.isNotEmpty() && folderTracks.isNotEmpty()) {
                 item(key = "divider") {
                     HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 6.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                     )
                 }
             }
@@ -829,33 +907,35 @@ private fun FolderRow(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(46.dp)
                     .background(
                         MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.shapes.small
+                        MaterialTheme.shapes.medium
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_folder),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = node.name,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -877,6 +957,7 @@ private fun FolderRow(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = details.joinToString(" • "),
                     style = MaterialTheme.typography.bodySmall,
@@ -909,7 +990,7 @@ private fun GroupDetail(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
@@ -936,7 +1017,8 @@ private fun GroupDetail(
             if (tracks.isNotEmpty()) {
                 Button(
                     onClick = onPlayAll,
-                    contentPadding = PaddingValues(horizontal = 12.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,

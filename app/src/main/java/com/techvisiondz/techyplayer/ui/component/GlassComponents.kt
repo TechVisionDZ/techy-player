@@ -16,48 +16,48 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * A container styled with the Modern Blue Liquid Glass aesthetic:
- * translucent background, subtle border highlight, and soft depth.
+ * Premium surface card for Techy Player.
+ *
+ * Uses selective elevation, a hairline top-highlight, and optional subtle
+ * border to create depth without heavy glassmorphism. Applied only to
+ * components that genuinely float above the background (mini-player, theme
+ * preview cards, etc.). Regular list items use plain Surface instead.
  */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     shape: RoundedCornerShape = RoundedCornerShape(20.dp),
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
-    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
-    elevation: Dp = 6.dp,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
+    elevation: Dp = 8.dp,
     content: @Composable () -> Unit
 ) {
-    val isDark = MaterialTheme.colorScheme.background.red < 0.1f
-    val highlightBrush = if (isDark) {
+    // A very subtle vertical shimmer — bright at top-edge, transparent below.
+    // This replaces heavy glassmorphism while still conveying lift.
+    val isDark = MaterialTheme.colorScheme.background.red < 0.4f
+    val shimmer = if (isDark) {
         Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.12f),
-                Color.Transparent
-            )
+            colors = listOf(Color.White.copy(alpha = 0.08f), Color.Transparent)
         )
     } else {
         Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.6f),
-                Color.Transparent
-            )
+            colors = listOf(Color.White.copy(alpha = 0.55f), Color.Transparent)
         )
     }
 
     Surface(
-        modifier = modifier,
-        shape = shape,
-        color = containerColor,
-        tonalElevation = elevation,
+        modifier        = modifier,
+        shape           = shape,
+        color           = containerColor,
+        tonalElevation  = elevation,
         shadowElevation = elevation
     ) {
         Box(
             modifier = Modifier
                 .clip(shape)
                 .border(width = 1.dp, color = borderColor, shape = shape)
-                .background(highlightBrush)
+                .background(shimmer)
                 .let { if (onClick != null) it.clickable(onClick = onClick) else it }
         ) {
             content()

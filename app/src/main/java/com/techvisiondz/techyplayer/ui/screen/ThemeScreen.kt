@@ -3,6 +3,7 @@ package com.techvisiondz.techyplayer.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -24,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,15 +39,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.data.ThemeMode
-import com.techvisiondz.techyplayer.ui.component.GlassCard
 
 private data class ThemeOption(
     val mode: ThemeMode,
     @param:StringRes val titleRes: Int,
     @param:StringRes val descriptionRes: Int,
-    val primary: Color,
-    val secondary: Color,
-    val background: Color
+    val colors: List<Color>  // small palette preview swatches
 )
 
 private val themeOptions = listOf(
@@ -52,57 +52,43 @@ private val themeOptions = listOf(
         ThemeMode.SYSTEM,
         R.string.settings_theme_system,
         R.string.settings_theme_system_description,
-        Color(0xFF3B82F6),
-        Color(0xFF06B6D4),
-        Color(0xFF030712)
-    ),
-    ThemeOption(
-        ThemeMode.LIGHT,
-        R.string.settings_theme_light,
-        R.string.settings_theme_light_description,
-        Color(0xFF2563EB),
-        Color(0xFF0891B2),
-        Color(0xFFF0F6FF)
+        listOf(Color(0xFF8B5CF6), Color(0xFF60A5FA), Color(0xFF0D0D16), Color(0xFFF8F7FF))
     ),
     ThemeOption(
         ThemeMode.DARK,
         R.string.settings_theme_dark,
         R.string.settings_theme_dark_description,
-        Color(0xFF3B82F6),
-        Color(0xFF06B6D4),
-        Color(0xFF030712)
+        listOf(Color(0xFF8B5CF6), Color(0xFF60A5FA), Color(0xFF0D0D16), Color(0xFF12121E))
+    ),
+    ThemeOption(
+        ThemeMode.LIGHT,
+        R.string.settings_theme_light,
+        R.string.settings_theme_light_description,
+        listOf(Color(0xFF7C3AED), Color(0xFF2563EB), Color(0xFFF8F7FF), Color(0xFFFFFFFF))
     ),
     ThemeOption(
         ThemeMode.AMOLED,
         R.string.settings_theme_amoled,
         R.string.settings_theme_amoled_description,
-        Color(0xFF3B82F6),
-        Color(0xFF06B6D4),
-        Color(0xFF000000)
+        listOf(Color(0xFFA78BFA), Color(0xFF60A5FA), Color(0xFF000000), Color(0xFF0A0A14))
     ),
     ThemeOption(
         ThemeMode.OCEAN,
         R.string.settings_theme_ocean,
         R.string.settings_theme_ocean_description,
-        Color(0xFF06B6D4),
-        Color(0xFF3B82F6),
-        Color(0xFF020817)
+        listOf(Color(0xFF22D3EE), Color(0xFFA78BFA), Color(0xFF020C18), Color(0xFF081525))
     ),
     ThemeOption(
         ThemeMode.SUNSET,
         R.string.settings_theme_sunset,
         R.string.settings_theme_sunset_description,
-        Color(0xFFC2410C),
-        Color(0xFF2563EB),
-        Color(0xFFFFFBF7)
+        listOf(Color(0xFFB45309), Color(0xFFE11D48), Color(0xFFFFFBF6), Color(0xFFFFFFFF))
     ),
     ThemeOption(
         ThemeMode.DYNAMIC,
         R.string.settings_theme_dynamic,
         R.string.settings_theme_dynamic_description,
-        Color(0xFF6750A4),
-        Color(0xFF7D5260),
-        Color(0xFFFFFBFE)
+        listOf(Color(0xFF6750A4), Color(0xFF7D5260), Color(0xFFFFFBFE), Color(0xFF1C1B1F))
     )
 )
 
@@ -121,10 +107,11 @@ fun ThemeScreen(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
+        // ── Top bar ──────────────────────────────────────────────────────
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
@@ -142,23 +129,22 @@ fun ThemeScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
                 Text(
                     text = stringResource(R.string.settings_themes_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp)
+                    modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
             items(themeOptions.size) { index ->
                 val option = themeOptions[index]
-                val selected = themeMode == option.mode
                 ThemeCard(
                     option = option,
-                    selected = selected,
+                    selected = themeMode == option.mode,
                     onClick = { onThemeModeChange(option.mode) }
                 )
             }
@@ -172,74 +158,91 @@ private fun ThemeCard(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    GlassCard(
+    val borderColor = if (selected) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.outlineVariant
+
+    Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        containerColor = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = borderColor,
+                shape = MaterialTheme.shapes.large
+            ),
+        shape = MaterialTheme.shapes.large,
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f)
-        }
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        tonalElevation = if (selected) 3.dp else 1.dp
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // ── Palette swatch preview ────────────────────────────────────
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(option.background)
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(option.colors.getOrElse(2) { Color.DarkGray })
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                // Top bar = primary
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(16.dp)
+                        .background(option.colors.getOrElse(0) { Color.Gray })
+                )
+                // Two swatches in the lower half
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .height(14.dp)
+                ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(18.dp)
-                            .background(option.primary)
+                            .weight(1f)
+                            .height(14.dp)
+                            .background(option.colors.getOrElse(1) { Color.LightGray })
                     )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(8.dp)
-                                .background(option.secondary)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(8.dp)
-                                .background(option.primary)
-                        )
-                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(14.dp)
+                            .background(option.colors.getOrElse(3) { Color.White })
+                    )
                 }
             }
+
             Spacer(modifier = Modifier.width(14.dp))
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(option.titleRes),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
+                    color = if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = stringResource(option.descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            RadioButton(selected = selected, onClick = null)
+
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.primary
+                )
+            )
         }
     }
 }
