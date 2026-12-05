@@ -1,6 +1,6 @@
 # Techy Player
 
-[![GitHub Release](https://img.shields.io/github/v/release/nnou64396/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/nnou64396/techy-player/releases/tag/v1.2.0)
+[![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.0)
 [![Platform](https://img.shields.io/badge/Platform-Android_6.0%2B_%28API_23%2B%29-brightgreen?style=flat-square)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-purple?style=flat-square)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-blue?style=flat-square)](https://developer.android.com/jetpack/compose)
@@ -85,7 +85,7 @@ Techy Player is designed around secure local media playback:
 
 ## Download and Install
 
-Download **`Techy-Player-v1.1.1.apk`** from the official [Techy Player v1.1.1 Release](https://github.com/nnou64396/techy-player/releases/tag/v1.1.1). You can also [download the APK directly](https://github.com/nnou64396/techy-player/releases/download/v1.1.1/Techy-Player-v1.1.1.apk).
+Download **`Techy-Player-v1.1.1.apk`** from the official [Techy Player v1.1.1 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.1.1). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.1.1/Techy-Player-v1.1.1.apk).
 
 **Access Note:** The repository is currently private. Authorized GitHub access is required to view releases and download APK artifacts.
 
@@ -113,7 +113,7 @@ To build and test Techy Player locally:
 
 ```bash
 # Clone the repository
-git clone https://github.com/nnou64396/techy-player.git
+git clone https://github.com/TechVisionDZ/techy-player.git
 cd techy-player
 
 # Build debug APK
@@ -127,7 +127,7 @@ cd techy-player
 
 ## Developer
 
-Developed by **Tech Vision DZ**. The [official GitHub repository](https://github.com/nnou64396/techy-player) serves as the primary project page and release source.
+Developed by **Tech Vision DZ**. The [official GitHub repository](https://github.com/TechVisionDZ/techy-player) serves as the primary project page and release source.
 
 ---
 
