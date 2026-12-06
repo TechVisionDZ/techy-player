@@ -1,0 +1,14 @@
+Copyright © 2026 TECH VISION DZ. All Rights Reserved.
+Owned by Younes Meliani.
+
+PROPRIETARY / CLOSED-SOURCE LICENSE
+
+1. GRANT OF LICENSE & RESTRICTIONS
+Techy Player is proprietary, closed-source software. All rights are reserved by the copyright holder, TECH VISION DZ.
+No permission is granted to any person or entity to copy, modify, distribute, sublicense, display, or reuse any part of this software, source code, binary artifacts, or derivative works without prior explicit written permission from the copyright holder.
+
+2. THIRD-PARTY COMPONENTS
+This software incorporates or links against various third-party open-source software components (such as AndroidX, Jetpack Compose, and AndroidX Media3). Use of those third-party components is governed by their respective open-source licenses, as detailed in the [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) file. Nothing in this license restricts or supersedes the terms of applicable open-source licenses for those third-party components.
+
+3. DISCLAIMER OF WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
