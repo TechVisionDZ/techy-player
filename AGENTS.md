@@ -22,7 +22,7 @@ All specifications below have been verified directly against the project configu
 - **Compile SDK (`compileSdk`):** `37`
 - **Target SDK (`targetSdk`):** `37`
 - **Version Code (`versionCode`):** `5`
-- **Version Name (`versionName`):** `"1.2.0"`
+- **Version Name (`versionName`):** `"1.1.2"`
 - **Architecture:** MVVM with Kotlin Coroutines & StateFlow
 - **UI Framework:** Jetpack Compose and Material 3
 - **Media Engine:** AndroidX Media3 (ExoPlayer & MediaSession)
