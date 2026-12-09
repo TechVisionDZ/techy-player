@@ -81,6 +81,9 @@ jobs:
           sdkmanager --install "platforms;android-37" > /dev/null 2>&1 ||
             sdkmanager --install "platforms;android-37.0" > /dev/null
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
       - name: Validate required secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
