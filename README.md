@@ -74,23 +74,23 @@ Techy Player is designed around secure local media playback:
 
 | Item | Details |
 | --- | --- |
-| Latest Release | **v1.1.2** |
+| Latest Release | **v1.2.0** |
 | Platform | Android |
 | Minimum Android Version | Android 6.0 (API 23) |
 | Target / Compile SDK | Android 37 |
 | Package ID | `com.techvisiondz.techyplayer` |
-| Release Artifact | `Techy-Player-v1.1.2.apk` |
+| Release Artifact | `techy-player-1.2.0.apk` |
 
 ---
 
 ## Download and Install
 
-Download **`Techy-Player-v1.1.2.apk`** from the official [Techy Player v1.1.2 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.1.2). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.1.2/Techy-Player-v1.1.2.apk).
+Download **`techy-player-1.2.0.apk`** from the official [Techy Player v1.2.0 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.0). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.2.0/techy-player-1.2.0.apk). Each release also includes the signed AAB and a `SHA256SUMS.txt` checksum file.
 
-**Access Note:** The repository is currently private. Authorized GitHub access is required to view releases and download APK artifacts.
+**Upgrade note:** v1.2.0 is the first release signed with the new permanent production identity. If you have an earlier version installed, uninstall it before installing v1.2.0.
 
 ### Installation Steps:
-1. Download `Techy-Player-v1.1.2.apk` to your Android device.
+1. Download `techy-player-1.2.0.apk` to your Android device.
 2. Open the downloaded file via your file manager or browser.
 3. When prompted, allow installation from unknown sources in your Android security settings.
 4. Complete the installation and launch Techy Player.
