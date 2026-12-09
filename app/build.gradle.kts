@@ -1,22 +1,77 @@
-import java.util.Properties
-import java.io.FileInputStream
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
 
-val localProperties = Properties().apply {
-    val localPropertiesFile = rootProject.file("local.properties")
-    if (localPropertiesFile.exists()) {
-        load(FileInputStream(localPropertiesFile))
-    }
+/*
+ * Production signing — Techy Player
+ *
+ * The production signing identity is the owner-provided Keystore. Credentials
+ * are NEVER stored in the repository. They are read, in this order, from:
+ *
+ *   1. environment variables (GitHub Actions, local shell), or
+ *   2. Gradle properties supplied on the command line (-PNAME=value).
+ *
+ * Required values:
+ *   ANDROID_KEYSTORE_PATH      absolute path to the decoded .jks file
+ *   ANDROID_KEYSTORE_PASSWORD  Keystore password
+ *   ANDROID_KEY_ALIAS          key alias inside the Keystore
+ *   ANDROID_KEY_PASSWORD       key password
+ *
+ * A release build fails with an explicit error when any of them is missing.
+ * Debug builds are unaffected and continue to use the debug signing identity.
+ */
+val signingPropertyNames = listOf(
+    "ANDROID_KEYSTORE_PATH",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASSWORD",
+)
+
+fun signingValue(name: String): String? =
+    providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+        ?: providers.gradleProperty(name).orNull?.takeIf { it.isNotBlank() }
+
+val signingValues = signingPropertyNames.associateWith(::signingValue)
+val missingSigningValues = signingPropertyNames.filter { signingValues[it] == null }
+val releaseSigningReady = missingSigningValues.isEmpty()
+
+val releaseStoreFile = signingValues["ANDROID_KEYSTORE_PATH"]?.let { rootProject.file(it) }
+val releaseStorePassword = signingValues["ANDROID_KEYSTORE_PASSWORD"]
+val releaseKeyAlias = signingValues["ANDROID_KEY_ALIAS"]
+val releaseKeyPassword = signingValues["ANDROID_KEY_PASSWORD"]
+
+// Tasks that produce, install or aggregate production artifacts. These must
+// never run without the production signing identity.
+val productionTaskNames = setOf(
+    "assemblerelease",
+    "bundlerelease",
+    "packagerelease",
+    "installrelease",
+    "uninstallrelease",
+    "assemble",
+    "bundle",
+    "build",
+)
+val isProductionBuildRequested = gradle.startParameter.taskNames.any { requestedTask ->
+    requestedTask.substringAfterLast(':').lowercase() in productionTaskNames
 }
 
-val releaseStoreFile = localProperties.getProperty("RELEASE_STORE_FILE") ?: System.getenv("RELEASE_STORE_FILE")
-val releaseStorePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD") ?: System.getenv("RELEASE_STORE_PASSWORD")
-val releaseKeyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS") ?: System.getenv("RELEASE_KEY_ALIAS")
-val releaseKeyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD") ?: System.getenv("RELEASE_KEY_PASSWORD")
+if (isProductionBuildRequested && !releaseSigningReady) {
+    throw GradleException(
+        "Production signing is not configured. Missing: ${missingSigningValues.joinToString()}. " +
+            "Provide ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and " +
+            "ANDROID_KEY_PASSWORD as environment variables (or -P Gradle properties). " +
+            "The owner-provided Keystore is required; no key is generated automatically.",
+    )
+}
+
+if (isProductionBuildRequested && releaseStoreFile != null && !releaseStoreFile.isFile) {
+    throw GradleException(
+        "ANDROID_KEYSTORE_PATH does not point to an existing Keystore file: ${releaseStoreFile.absolutePath}. " +
+            "Refusing to build a production artifact without the owner-provided Keystore.",
+    )
+}
 
 android {
     namespace = "com.techvisiondz.techyplayer"
@@ -32,16 +87,16 @@ android {
         applicationId = "com.techvisiondz.techyplayer"
         minSdk = 23
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.1.2"
+        versionCode = 6
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         create("release") {
-            if (releaseStoreFile != null && file(releaseStoreFile).exists()) {
-                storeFile = file(releaseStoreFile)
+            if (releaseSigningReady) {
+                storeFile = releaseStoreFile
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -54,13 +109,10 @@ android {
             optimization {
                 enable = true
             }
-            if (releaseStoreFile != null && file(releaseStoreFile).exists()) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (releaseSigningReady) {
+                signingConfigs.getByName("release")
             } else {
-                val isReleaseBuild = project.gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
-                if (isReleaseBuild) {
-                    throw InvalidUserDataException("Release signing configuration is missing or keystore file does not exist. Please define RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD in local.properties or environment variables.")
-                }
+                null
             }
         }
     }
@@ -70,6 +122,23 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+/**
+ * Machine-readable build metadata used by the release workflow to verify the
+ * package identity and version of the produced artifacts.
+ */
+tasks.register("printVersionInfo") {
+    group = "help"
+    description = "Prints applicationId, versionCode and versionName as key=value lines."
+    val applicationIdValue = android.defaultConfig.applicationId
+    val versionCodeValue = android.defaultConfig.versionCode
+    val versionNameValue = android.defaultConfig.versionName
+    doLast {
+        println("applicationId=$applicationIdValue")
+        println("versionCode=$versionCodeValue")
+        println("versionName=$versionNameValue")
     }
 }
 

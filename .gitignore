@@ -15,3 +15,13 @@
 local.properties
 *.jks
 *.keystore
+
+# Production signing material — never commit private keys or encoded copies.
+*.p12
+*.pfx
+keystore-base64.txt
+*keystore*.txt
+*signing*.properties
+release-signing*
+/signing/
+/.signing/

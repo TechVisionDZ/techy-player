@@ -1,6 +1,6 @@
 # Techy Player v1.2.0 Release Notes
 
-**Version:** 1.2.0 (versionCode 5)  
+**Version:** 1.2.0 (versionCode 6)  
 **Package:** `com.techvisiondz.techyplayer`  
 **Developer:** Tech Vision DZ  
 **Platform:** Android (Min SDK 23, Target/Compile SDK 37)  
