@@ -670,7 +670,10 @@ private fun PlayerControls(
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.background(Color.White.copy(alpha = 0.14f), CircleShape)
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.video_close_player),
@@ -701,14 +704,20 @@ private fun PlayerControls(
                     )
                 }
             }
-            IconButton(onClick = onRotate) {
+            IconButton(
+                onClick = onRotate,
+                modifier = Modifier.background(Color.White.copy(alpha = 0.14f), CircleShape)
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_rotate_screen),
                     contentDescription = stringResource(R.string.video_rotate),
                     tint = Color.White
                 )
             }
-            IconButton(onClick = onOpenSettings) {
+            IconButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.background(Color.White.copy(alpha = 0.14f), CircleShape)
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_settings),
                     contentDescription = stringResource(R.string.video_settings_description),

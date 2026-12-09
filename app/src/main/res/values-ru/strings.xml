@@ -92,10 +92,6 @@
     <string name="video_card_label">Видео</string>
 
     <string name="settings_title">Настройки</string>
-    <string name="settings_appearance">Внешний вид</string>
-    <string name="settings_theme_system">Системная по умолчанию</string>
-    <string name="settings_theme_light">Светлая</string>
-    <string name="settings_theme_dark">Темная</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Системный по умолчанию</string>
     <string name="language_arabic">العربية</string>
@@ -307,19 +303,6 @@
     <string name="lyrics_search_results">Результаты</string>
     <string name="lyrics_synced_badge">Синхронизированный</string>
 
-    <string name="settings_themes">Темы</string>
-    <string name="settings_themes_description">Выберите внешний вид Techy Player.</string>
-    <string name="settings_theme_system_description">Следовать светлой или тёмной теме устройства.</string>
-    <string name="settings_theme_light_description">Светлый и чистый интерфейс.</string>
-    <string name="settings_theme_dark_description">Комфортный тёмный интерфейс.</string>
-    <string name="settings_theme_amoled">Чёрный AMOLED</string>
-    <string name="settings_theme_amoled_description">Полностью чёрные фоны, экономящие энергию на OLED-экранах.</string>
-    <string name="settings_theme_ocean">Океан</string>
-    <string name="settings_theme_ocean_description">Прохладные синие тона, вдохновлённые морем.</string>
-    <string name="settings_theme_sunset">Закат</string>
-    <string name="settings_theme_sunset_description">Тёплые оранжевые и розовые тона.</string>
-    <string name="settings_theme_dynamic">Динамические цвета</string>
-    <string name="settings_theme_dynamic_description">Использовать цвета обоев устройства (Android 12+).</string>
 
     <string name="notification_permission_missing">Разрешите уведомления, чтобы видеть элементы управления воспроизведением и обеспечивать надёжное воспроизведение в фоне.</string>
     <string name="notification_permission_allow">Разрешить уведомления</string>
@@ -353,4 +336,57 @@
     <string name="widget_idle_title">Techy Player</string>
     <string name="widget_idle_subtitle">Ничего не воспроизводится</string>
     <string name="widget_album_art">Обложка альбома</string>
+
+
+    <!-- v1.2.0 interface -->
+    <string name="select_tracks">Выбрать композиции</string>
+    <string name="delete_action">Удалить</string>
+    <string name="delete_media_title">Удалить файлы?</string>
+    <string name="delete_permission_denied">Удаление не разрешено. Ничего не удалено.</string>
+    <string name="song_label">композиция</string>
+    <string name="video_label">видео</string>
+    <string name="shuffle_play">Перемешать</string>
+    <string name="home_subline">Музыка и видео всегда под рукой.</string>
+    <string name="no_favorites_title">Нет избранного</string>
+    <string name="no_video_favorites_body">Добавьте видео в избранное, чтобы они появились здесь.</string>
+    <string name="search_placeholder">Поиск музыки и видео</string>
+    <string name="search_title">Поиск в библиотеке</string>
+    <string name="search_body">Введите название, исполнителя, альбом или видео.</string>
+    <string name="settings_library">Библиотека</string>
+    <string name="settings_songs">Композиции</string>
+    <string name="settings_manage_media">Управление медиа</string>
+    <string name="settings_manage_media_description">Удаляйте композиции и видео прямо из библиотеки.</string>
+    <string name="settings_equalizer_description">Настройте звук под себя.</string>
+    <string name="settings_queue_description">Просмотр и изменение очереди.</string>
+    <string name="settings_sleep_timer_description">Автоматически останавливать воспроизведение.</string>
+    <string name="video_playlists_empty_body">Создайте плейлист, чтобы собрать видео.</string>
+
+    <plurals name="delete_media_body">
+        <item quantity="one">%1$d файл будет удалён безвозвратно. Отменить это нельзя.</item>
+        <item quantity="few">%1$d файла будет удалено безвозвратно. Отменить это нельзя.</item>
+        <item quantity="many">%1$d файлов будет удалено безвозвратно. Отменить это нельзя.</item>
+    </plurals>
+    <plurals name="delete_media_success">
+        <item quantity="one">%1$d файл удалён.</item>
+        <item quantity="other">%1$d файлов удалено.</item>
+    </plurals>
+    <plurals name="playlist_items_count">
+        <item quantity="one">%1$d %2$s</item>
+        <item quantity="other">%1$d %2$s</item>
+    </plurals>
+    <plurals name="playlist_added_count">
+        <item quantity="one">%1$d композиция добавлена в плейлист.</item>
+        <item quantity="other">%1$d композиций добавлено в плейлист.</item>
+    </plurals>
+    <plurals name="playlist_count">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="other">%1$d плейлистов</item>
+    </plurals>
+    <string name="settings_appearance">Оформление</string>
+    <string name="appearance_light">Светлое</string>
+    <string name="appearance_dark">Тёмное</string>
+    <string name="appearance_system">Как в системе</string>
+    <string name="settings_appearance_description">Выберите внешний вид Techy Player. Фирменный Techy Blue сохраняется в обоих режимах.</string>
+    <string name="delete_media_cancelled">Удаление отменено. Ничего не удалено.</string>
+    <string name="delete_media_partial">Удалено %1$d из %2$d файлов. Остальные удалить не удалось.</string>
 </resources>

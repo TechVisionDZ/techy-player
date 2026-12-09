@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.techvisiondz.techyplayer.R
 
+/** Primary tabs of the redesigned navigation bar. */
 enum class TechyDestination(
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int

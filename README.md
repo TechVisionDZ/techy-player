@@ -1,6 +1,6 @@
 # Techy Player
 
-[![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.0)
+[![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.1)
 [![Platform](https://img.shields.io/badge/Platform-Android_6.0%2B_%28API_23%2B%29-brightgreen?style=flat-square)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-purple?style=flat-square)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-blue?style=flat-square)](https://developer.android.com/jetpack/compose)
@@ -9,14 +9,14 @@ Techy Player is a native Android music and video player for browsing and playing
 
 ---
 
-## What’s New in v1.2.0 — Premium Modern Edition
+## What’s New in v1.2.1 — Modern UI Release
 
-- **Premium Violet Visual Identity:** Sophisticated violet aesthetic (`#8B5CF6`) with clean typography, elevated surface cards, and refined visual hierarchy.
-- **Redesigned Home Dashboard:** Time-aware greetings, quick library count cards, and horizontal carousels for Recently Played and Recently Added.
-- **Enhanced Now Playing:** Hero artwork presentation, ambient lighting glow, responsive 80 dp hero Play button, and animated shuffle/repeat mode indicators.
-- **Improved Mini Player:** Dedicated next-track control and integrated live progress indicator.
-- **Synchronized Lyrics:** Embedded and LRCLIB online lyrics with auto-scrolling line highlighting and tap-to-seek.
-- **Updated Themes & Widgets:** 7 distinct color schemes (including AMOLED Black and Dynamic Color) with palette previews and matching home-screen widgets.
+- **Correct Modern UI Shipped:** v1.2.1 repackages the intended modern Techy Blue redesign that was missing from the v1.2.0 published artifacts.
+- **Techy Blue Visual Identity:** Electric-blue brand palette, refined typography, rounded surfaces, and cohesive light/dark appearance derived from the app logo.
+- **Redesigned App Shell:** Floating tab bar with mini player, streamlined navigation, and full-screen layers for player, search, playlists, lyrics, and settings.
+- **Unified Search:** Dedicated search across songs and videos with instant filtering.
+- **Refined Library & Playback:** Updated Home dashboard, Music/Video library screens, Now Playing, queue, lyrics, playlists, and settings with the modern component system.
+- **Same Trusted Core:** Local-first playback, Media3 background service, playlists/favorites/queue, lyrics, equalizer, sleep timer, and multilingual support preserved.
 
 ---
 
@@ -74,23 +74,23 @@ Techy Player is designed around secure local media playback:
 
 | Item | Details |
 | --- | --- |
-| Latest Release | **v1.2.0** |
+| Latest Release | **v1.2.1** |
 | Platform | Android |
 | Minimum Android Version | Android 6.0 (API 23) |
 | Target / Compile SDK | Android 37 |
 | Package ID | `com.techvisiondz.techyplayer` |
-| Release Artifact | `techy-player-1.2.0.apk` |
+| Release Artifact | `techy-player-1.2.1.apk` |
 
 ---
 
 ## Download and Install
 
-Download **`techy-player-1.2.0.apk`** from the official [Techy Player v1.2.0 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.0). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.2.0/techy-player-1.2.0.apk). Each release also includes the signed AAB and a `SHA256SUMS.txt` checksum file.
+Download **`techy-player-1.2.1.apk`** from the official [Techy Player v1.2.1 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.1). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.2.1/techy-player-1.2.1.apk). Each release also includes the signed AAB and a `SHA256SUMS.txt` checksum file.
 
-**Upgrade note:** v1.2.0 is the first release signed with the new permanent production identity. If you have an earlier version installed, uninstall it before installing v1.2.0.
+**Upgrade note:** v1.2.0 was the first release signed with the new permanent production identity. If you are upgrading from a pre-v1.2.0 version, uninstall the old version first. If you are on v1.2.0, v1.2.1 installs as a normal update (same package and same signing certificate).
 
 ### Installation Steps:
-1. Download `techy-player-1.2.0.apk` to your Android device.
+1. Download `techy-player-1.2.1.apk` to your Android device.
 2. Open the downloaded file via your file manager or browser.
 3. When prompted, allow installation from unknown sources in your Android security settings.
 4. Complete the installation and launch Techy Player.

@@ -5,13 +5,19 @@ import java.util.UUID
 
 /**
  * Local-only playlist storage backed by SharedPreferences. Playlists reference
- * MediaStore track ids, so tracks that disappear from the device are filtered
+ * MediaStore item ids, so entries that disappear from the device are filtered
  * from the UI instead of leaving stale metadata behind.
+ *
+ * The repository is used for both audio and video playlists; [storeName]
+ * selects the independent preference file.
  */
-class PlaylistRepository(context: Context) {
+class PlaylistRepository(
+    context: Context,
+    storeName: String = AUDIO_STORE
+) {
 
     private val preferences = (context.applicationContext ?: context)
-        .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        .getSharedPreferences(storeName, Context.MODE_PRIVATE)
 
     fun getPlaylists(): List<Playlist> =
         PlaylistCodec.decode(preferences.getString(KEY_PLAYLISTS, null))
@@ -45,11 +51,15 @@ class PlaylistRepository(context: Context) {
     }
 
     fun addTrack(playlistId: String, trackId: String): List<Playlist> =
+        addTracks(playlistId, listOf(trackId))
+
+    fun addTracks(playlistId: String, trackIds: List<String>): List<Playlist> =
         update(playlistId) { playlist ->
-            if (playlist.trackIds.contains(trackId)) {
+            val merged = (playlist.trackIds + trackIds).distinct()
+            if (merged.size == playlist.trackIds.size) {
                 playlist
             } else {
-                playlist.copy(trackIds = playlist.trackIds + trackId)
+                playlist.copy(trackIds = merged)
             }
         }
 
@@ -75,8 +85,9 @@ class PlaylistRepository(context: Context) {
             .apply()
     }
 
-    private companion object {
-        const val PREFERENCES_NAME = "techy_player_playlists"
-        const val KEY_PLAYLISTS = "playlists"
+    companion object {
+        const val AUDIO_STORE = "techy_player_playlists"
+        const val VIDEO_STORE = "techy_player_video_playlists"
+        private const val KEY_PLAYLISTS = "playlists"
     }
 }

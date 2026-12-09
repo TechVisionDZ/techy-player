@@ -2,272 +2,123 @@ package com.techvisiondz.techyplayer.ui.theme
 
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /*
- * Techy Player — Premium Modern Violet Palette
+ * Techy Player — "Techy Blue" brand identity (v1.2.0)
  *
- * Design direction: Premium, modern, music-first aesthetic.
- * - Primary accent: Soft Violet (#8B5CF6 / #A78BFA)
- * - Secondary accent: Electric Blue (#60A5FA)
- * - Dark backgrounds: Deep near-black with subtle violet tint
- * - Surfaces: Elevated dark surfaces with tonal layering
- * - Light theme: Crisp, airy white/gray with violet accents
+ * The palette is derived from the application logo: a glossy electric-blue
+ * squircle with a white play/waveform glyph. There is exactly one identity —
+ * light and dark appearances share the same blue accent, typography and
+ * component geometry, so the app never changes personality.
  */
 
-// ── Violet family ───────────────────────────────────────────────────────────
-private val Violet30  = Color(0xFF5B21B6)
-private val Violet40  = Color(0xFF7C3AED)
-private val Violet50  = Color(0xFF8B5CF6)
-private val Violet60  = Color(0xFF9B72F7)
-private val Violet80  = Color(0xFFA78BFA)
-private val Violet90  = Color(0xFFDDD6FE)
-private val Violet95  = Color(0xFFEDE9FE)
-private val VioletContainer = Color(0xFF4C1D95)
-private val VioletContainerDark = Color(0xFF3B1278)
+// ── Core brand colours ──────────────────────────────────────────────────────
+val BrandBlue = Color(0xFF0A6CFF)
+val BrandBlueBright = Color(0xFF3D8BFF)
+val BrandSky = Color(0xFF38BDF8)
+val BrandCyan = Color(0xFF22D3EE)
+val BrandDeep = Color(0xFF001A4D)
+val BrandInk = Color(0xFF04070E)
 
-// ── Electric Blue accent ─────────────────────────────────────────────────────
-private val Blue40   = Color(0xFF2563EB)
-private val Blue60   = Color(0xFF3B82F6)
-private val Blue80   = Color(0xFF60A5FA)
-private val Blue90   = Color(0xFFBFDBFE)
-private val BlueContainer = Color(0xFF1E3A8A)
-
-// ── Near-black dark backgrounds (violet-tinted) ───────────────────────────────
-private val Dark0  = Color(0xFF000000)
-private val Dark3  = Color(0xFF08080F)   // deepest background
-private val Dark6  = Color(0xFF0D0D16)   // primary background
-private val Dark10 = Color(0xFF12121E)   // surface
-private val Dark14 = Color(0xFF161624)   // surfaceContainerLow
-private val Dark18 = Color(0xFF1A1A2C)   // surfaceContainer
-private val Dark24 = Color(0xFF20203A)   // surfaceContainerHigh
-private val Dark30 = Color(0xFF282848)   // surfaceContainerHighest / surfaceBright
-
-// ── Light theme surfaces ───────────────────────────────────────────────────
-private val LightBg       = Color(0xFFF8F7FF)
-private val LightSurface  = Color(0xFFFFFFFF)
-private val LightVariant  = Color(0xFFF0EDFF)
-private val LightContainer= Color(0xFFE8E0FF)
-
-// ── Semantic ──────────────────────────────────────────────────────────────
-private val ErrorDark  = Color(0xFFF87171)
-private val ErrorLight = Color(0xFFDC2626)
-private val Amber      = Color(0xFFF59E0B)
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  DARK THEME  (Primary theme — Violet Modern Dark)
-// ─────────────────────────────────────────────────────────────────────────────
-val TechyDarkColorScheme = darkColorScheme(
-    primary                = Violet80,
-    onPrimary              = Color(0xFF1A0066),
-    primaryContainer       = VioletContainer,
-    onPrimaryContainer     = Violet90,
-    inversePrimary         = Violet40,
-    secondary              = Blue80,
-    onSecondary            = Color(0xFF001E6E),
-    secondaryContainer     = BlueContainer,
-    onSecondaryContainer   = Blue90,
-    tertiary               = Amber,
-    onTertiary             = Color(0xFF3B1A00),
-    tertiaryContainer      = Color(0xFF78350F),
-    onTertiaryContainer    = Color(0xFFFEF3C7),
-    background             = Dark6,
-    onBackground           = Color(0xFFF1EDFF),
-    surface                = Dark10,
-    onSurface              = Color(0xFFECE8FF),
-    surfaceVariant         = Dark14,
-    onSurfaceVariant       = Color(0xFFA5A3B8),
-    surfaceTint            = Violet80,
-    inverseSurface         = Color(0xFFF1EDFF),
-    inverseOnSurface       = Dark6,
-    error                  = ErrorDark,
-    onError                = Color(0xFF450A0A),
-    errorContainer         = Color(0xFF7F1D1D),
-    onErrorContainer       = Color(0xFFFEE2E2),
-    outline                = Color(0xFF3D3B52),
-    outlineVariant         = Color(0xFF2A2840),
-    scrim                  = Dark0,
-    surfaceBright          = Dark30,
-    surfaceDim             = Dark3,
-    surfaceContainerLowest = Dark3,
-    surfaceContainerLow    = Dark14,
-    surfaceContainer       = Dark18,
-    surfaceContainerHigh   = Dark24,
-    surfaceContainerHighest= Dark30
-)
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  LIGHT THEME
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Light appearance ────────────────────────────────────────────────────────
 val TechyLightColorScheme = lightColorScheme(
-    primary                = Violet40,
-    onPrimary              = Color.White,
-    primaryContainer       = LightContainer,
-    onPrimaryContainer     = Violet30,
-    inversePrimary         = Violet80,
-    secondary              = Blue40,
-    onSecondary            = Color.White,
-    secondaryContainer     = Blue90,
-    onSecondaryContainer   = Color(0xFF1E3A8A),
-    tertiary               = Color(0xFFD97706),
-    onTertiary             = Color.White,
-    tertiaryContainer      = Color(0xFFFEF3C7),
-    onTertiaryContainer    = Color(0xFF78350F),
-    background             = LightBg,
-    onBackground           = Color(0xFF16113A),
-    surface                = LightSurface,
-    onSurface              = Color(0xFF16113A),
-    surfaceVariant         = LightVariant,
-    onSurfaceVariant       = Color(0xFF5A5680),
-    surfaceTint            = Violet40,
-    inverseSurface         = Color(0xFF16113A),
-    inverseOnSurface       = LightBg,
-    error                  = ErrorLight,
-    onError                = Color.White,
-    errorContainer         = Color(0xFFFEE2E2),
-    onErrorContainer       = Color(0xFF7F1D1D),
-    outline                = Color(0xFFB9B6D0),
-    outlineVariant         = Color(0xFFE4E0F7),
-    scrim                  = Dark0,
-    surfaceBright          = LightSurface,
-    surfaceDim             = Color(0xFFE8E5FF),
-    surfaceContainerLowest = LightSurface,
-    surfaceContainerLow    = Color(0xFFF4F1FF),
-    surfaceContainer       = LightVariant,
-    surfaceContainerHigh   = LightContainer,
-    surfaceContainerHighest= Color(0xFFE0DAFF)
+    primary = Color(0xFF0A63E8),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCE9FF),
+    onPrimaryContainer = Color(0xFF001A47),
+    inversePrimary = Color(0xFF9CC4FF),
+    secondary = Color(0xFF0086C9),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD6F0FF),
+    onSecondaryContainer = Color(0xFF001E2E),
+    tertiary = Color(0xFF3F5BD9),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFE1E5FF),
+    onTertiaryContainer = Color(0xFF00105C),
+    background = Color(0xFFF3F6FC),
+    onBackground = Color(0xFF0A0F18),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0A0F18),
+    surfaceVariant = Color(0xFFE7EDF7),
+    onSurfaceVariant = Color(0xFF5B6678),
+    surfaceTint = Color(0xFF0A6CFF),
+    inverseSurface = Color(0xFF111823),
+    inverseOnSurface = Color(0xFFF6F8FC),
+    error = Color(0xFFD7263D),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD9),
+    onErrorContainer = Color(0xFF410007),
+    outline = Color(0xFFC9D3E3),
+    outlineVariant = Color(0xFFE2E8F2),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFE9EEF7),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8FAFE),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFF1F4FB),
+    surfaceContainerHighest = Color(0xFFEAEFF8)
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  AMOLED BLACK — Pure OLED black with violet accents
-// ─────────────────────────────────────────────────────────────────────────────
-val TechyAmoledColorScheme = darkColorScheme(
-    primary                = Violet80,
-    onPrimary              = Dark0,
-    primaryContainer       = VioletContainerDark,
-    onPrimaryContainer     = Violet90,
-    inversePrimary         = Violet40,
-    secondary              = Blue80,
-    onSecondary            = Dark0,
-    secondaryContainer     = BlueContainer,
-    onSecondaryContainer   = Blue90,
-    tertiary               = Amber,
-    onTertiary             = Dark0,
-    tertiaryContainer      = Color(0xFF78350F),
-    onTertiaryContainer    = Color(0xFFFEF3C7),
-    background             = Dark0,
-    onBackground           = Color(0xFFEDE9FE),
-    surface                = Dark0,
-    onSurface              = Color(0xFFEDE9FE),
-    surfaceVariant         = Color(0xFF0E0E18),
-    onSurfaceVariant       = Color(0xFFA5A3B8),
-    surfaceTint            = Violet80,
-    inverseSurface         = Color(0xFFEDE9FE),
-    inverseOnSurface       = Dark0,
-    error                  = ErrorDark,
-    onError                = Color(0xFF450A0A),
-    errorContainer         = Color(0xFF7F1D1D),
-    onErrorContainer       = Color(0xFFFEE2E2),
-    outline                = Color(0xFF2D2B44),
-    outlineVariant         = Color(0xFF1C1A30),
-    scrim                  = Dark0,
-    surfaceBright          = Color(0xFF18182A),
-    surfaceDim             = Dark0,
-    surfaceContainerLowest = Dark0,
-    surfaceContainerLow    = Color(0xFF0A0A14),
-    surfaceContainer       = Color(0xFF0E0E18),
-    surfaceContainerHigh   = Color(0xFF141424),
-    surfaceContainerHighest= Color(0xFF1A1A2E)
+// ── Dark appearance ─────────────────────────────────────────────────────────
+val TechyDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF4A93FF),
+    onPrimary = Color(0xFF00143D),
+    primaryContainer = Color(0xFF0B3E96),
+    onPrimaryContainer = Color(0xFFDCE9FF),
+    inversePrimary = Color(0xFF0A63E8),
+    secondary = Color(0xFF4BC7F2),
+    onSecondary = Color(0xFF00131C),
+    secondaryContainer = Color(0xFF0C3A4D),
+    onSecondaryContainer = Color(0xFFC8EEFF),
+    tertiary = Color(0xFF9DB2FF),
+    onTertiary = Color(0xFF00174D),
+    tertiaryContainer = Color(0xFF2A3D8F),
+    onTertiaryContainer = Color(0xFFE0E5FF),
+    background = Color(0xFF05080F),
+    onBackground = Color(0xFFF1F5FB),
+    surface = Color(0xFF0B0F18),
+    onSurface = Color(0xFFF1F5FB),
+    surfaceVariant = Color(0xFF161D2A),
+    onSurfaceVariant = Color(0xFF9AA6BA),
+    surfaceTint = Color(0xFF4A93FF),
+    inverseSurface = Color(0xFFF1F5FB),
+    inverseOnSurface = Color(0xFF0B0F18),
+    error = Color(0xFFFF6B7A),
+    onError = Color(0xFF3A0009),
+    errorContainer = Color(0xFF5C1220),
+    onErrorContainer = Color(0xFFFFDAD9),
+    outline = Color(0xFF2C3648),
+    outlineVariant = Color(0xFF1B2331),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFF1B2433),
+    surfaceDim = Color(0xFF070A11),
+    surfaceContainerLowest = Color(0xFF060910),
+    surfaceContainerLow = Color(0xFF0A0E17),
+    surfaceContainer = Color(0xFF0F141F),
+    surfaceContainerHigh = Color(0xFF141A26),
+    surfaceContainerHighest = Color(0xFF1A2130)
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  OCEAN — Deep teal + electric cyan
-// ─────────────────────────────────────────────────────────────────────────────
-val TechyOceanColorScheme = darkColorScheme(
-    primary                = Color(0xFF22D3EE),
-    onPrimary              = Color(0xFF002A36),
-    primaryContainer       = Color(0xFF0E4A5E),
-    onPrimaryContainer     = Color(0xFFA5F3FC),
-    inversePrimary         = Color(0xFF0891B2),
-    secondary              = Violet80,
-    onSecondary            = Color(0xFF1A0066),
-    secondaryContainer     = VioletContainer,
-    onSecondaryContainer   = Violet90,
-    tertiary               = Amber,
-    onTertiary             = Color(0xFF3B1A00),
-    tertiaryContainer      = Color(0xFF78350F),
-    onTertiaryContainer    = Color(0xFFFEF3C7),
-    background             = Color(0xFF020C18),
-    onBackground           = Color(0xFFE0F4FF),
-    surface                = Color(0xFF081525),
-    onSurface              = Color(0xFFD6EFFF),
-    surfaceVariant         = Color(0xFF0C1E32),
-    onSurfaceVariant       = Color(0xFF90B4C8),
-    surfaceTint            = Color(0xFF22D3EE),
-    inverseSurface         = Color(0xFFE0F4FF),
-    inverseOnSurface       = Color(0xFF020C18),
-    error                  = ErrorDark,
-    onError                = Color(0xFF450A0A),
-    errorContainer         = Color(0xFF7F1D1D),
-    onErrorContainer       = Color(0xFFFEE2E2),
-    outline                = Color(0xFF1E3A50),
-    outlineVariant         = Color(0xFF142030),
-    scrim                  = Dark0,
-    surfaceBright          = Color(0xFF142840),
-    surfaceDim             = Color(0xFF020C18),
-    surfaceContainerLowest = Color(0xFF010810),
-    surfaceContainerLow    = Color(0xFF0C1E32),
-    surfaceContainer       = Color(0xFF081525),
-    surfaceContainerHigh   = Color(0xFF0E2038),
-    surfaceContainerHighest= Color(0xFF142840)
+/**
+ * Ambient artwork backdrop used by the player surfaces. It is intentionally
+ * built from brand blues so the interface still reads as Techy Player when a
+ * track has no artwork.
+ */
+val BrandBackdropLight = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFFE8F1FF),
+        Color(0xFFF3F6FC),
+        Color(0xFFD9F0FF)
+    )
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  SUNSET — Warm amber + rose with clean white surfaces
-// ─────────────────────────────────────────────────────────────────────────────
-val TechySunsetColorScheme = lightColorScheme(
-    primary                = Color(0xFFB45309),
-    onPrimary              = Color.White,
-    primaryContainer       = Color(0xFFFFEDD5),
-    onPrimaryContainer     = Color(0xFF7C2D12),
-    inversePrimary         = Color(0xFFFBBF24),
-    secondary              = Color(0xFFE11D48),
-    onSecondary            = Color.White,
-    secondaryContainer     = Color(0xFFFFE4E6),
-    onSecondaryContainer   = Color(0xFF9F1239),
-    tertiary               = Violet40,
-    onTertiary             = Color.White,
-    tertiaryContainer      = Violet95,
-    onTertiaryContainer    = Violet30,
-    background             = Color(0xFFFFFBF6),
-    onBackground           = Color(0xFF27160A),
-    surface                = Color(0xFFFFFFFF),
-    onSurface              = Color(0xFF27160A),
-    surfaceVariant         = Color(0xFFFCF0E8),
-    onSurfaceVariant       = Color(0xFF7A5742),
-    surfaceTint            = Color(0xFFB45309),
-    inverseSurface         = Color(0xFF27160A),
-    inverseOnSurface       = Color(0xFFFFFBF6),
-    error                  = ErrorLight,
-    onError                = Color.White,
-    errorContainer         = Color(0xFFFEE2E2),
-    onErrorContainer       = Color(0xFF7F1D1D),
-    outline                = Color(0xFFD4B9A6),
-    outlineVariant         = Color(0xFFF5E6DC),
-    scrim                  = Dark0,
-    surfaceBright          = LightSurface,
-    surfaceDim             = Color(0xFFF0E0D0),
-    surfaceContainerLowest = LightSurface,
-    surfaceContainerLow    = Color(0xFFFFFAF7),
-    surfaceContainer       = Color(0xFFF8EDE4),
-    surfaceContainerHigh   = Color(0xFFF0E5DA),
-    surfaceContainerHighest= Color(0xFFE8D8CC)
+val BrandBackdropDark = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFF071A3D),
+        Color(0xFF05080F),
+        Color(0xFF07253A)
+    )
 )
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  Semantic accent color exposed for reuse across the app
-// ─────────────────────────────────────────────────────────────────────────────
-/** Violet that always contrasts nicely on dark AND light theme surfaces. */
-val AccentViolet = Violet80
-val AccentVioletLight = Violet50
-val AccentBlue = Blue80

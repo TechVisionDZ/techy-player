@@ -1,7 +1,5 @@
 package com.techvisiondz.techyplayer.ui.screen
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,28 +11,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,189 +37,213 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.data.Playlist
+import com.techvisiondz.techyplayer.media.model.AudioTrack
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
-import com.techvisiondz.techyplayer.ui.component.AddToPlaylistDialog
-import com.techvisiondz.techyplayer.ui.component.DeletePlaylistDialog
-import com.techvisiondz.techyplayer.ui.component.EmptyState
-import com.techvisiondz.techyplayer.ui.component.PlaylistNameDialog
+import com.techvisiondz.techyplayer.ui.component.AlbumArtwork
+import com.techvisiondz.techyplayer.ui.component.PlaylistActionsSheet
+import com.techvisiondz.techyplayer.ui.component.PlaylistHeaderActions
+import com.techvisiondz.techyplayer.ui.component.PlaylistTile
+import com.techvisiondz.techyplayer.ui.component.TechyAlertDialog
+import com.techvisiondz.techyplayer.ui.component.TechyDivider
+import com.techvisiondz.techyplayer.ui.component.TechyGroup
+import com.techvisiondz.techyplayer.ui.component.TechyIconBadge
+import com.techvisiondz.techyplayer.ui.component.TechyIconButton
+import com.techvisiondz.techyplayer.ui.component.TechyInlineBar
+import com.techvisiondz.techyplayer.ui.component.TechyPromptDialog
+import com.techvisiondz.techyplayer.ui.component.TechyRow
+import com.techvisiondz.techyplayer.ui.component.TechyStatePanel
 import com.techvisiondz.techyplayer.ui.component.TrackRow
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
 
 /**
- * Local playlist browser with an internal list/detail transition. Playlists are
- * persisted by [com.techvisiondz.techyplayer.data.PlaylistRepository].
+ * Audio playlists screen. Shows the playlist grid and drills into a playlist,
+ * where songs can be played, shuffled or removed.
  */
 @Composable
 fun PlaylistsScreen(
     viewModel: PlaybackViewModel,
     onBack: () -> Unit,
-    onOpenNowPlaying: () -> Unit,
-    modifier: Modifier = Modifier
+    onOpenNowPlaying: () -> Unit
 ) {
+    val brand = LocalTechyBrand.current
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
-    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
 
-    var selectedPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showCreateDialog by rememberSaveable { mutableStateOf(false) }
-    var renameTargetId by rememberSaveable { mutableStateOf<String?>(null) }
-    var deleteTargetId by rememberSaveable { mutableStateOf<String?>(null) }
-    var addToPlaylistTrackId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showCreate by remember { mutableStateOf(false) }
+    var actionTarget by remember { mutableStateOf<Playlist?>(null) }
+    var renameTarget by remember { mutableStateOf<Playlist?>(null) }
+    var deleteTarget by remember { mutableStateOf<Playlist?>(null) }
 
-    val selectedPlaylist = playlists.firstOrNull { it.id == selectedPlaylistId }
-    val renameTarget = playlists.firstOrNull { it.id == renameTargetId }
-    val deleteTarget = playlists.firstOrNull { it.id == deleteTargetId }
+    val openPlaylist = playlists.firstOrNull { it.id == openPlaylistId }
 
-    LaunchedEffect(playlists, selectedPlaylistId) {
-        if (selectedPlaylistId != null && selectedPlaylist == null) {
-            selectedPlaylistId = null
-        }
-    }
-
-    BackHandler {
-        if (selectedPlaylistId != null) {
-            selectedPlaylistId = null
-        } else {
-            onBack()
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-    ) {
-        if (selectedPlaylist != null) {
-            PlaylistDetailHeader(
-                playlist = selectedPlaylist,
-                onBack = { selectedPlaylistId = null },
-                onRename = { renameTargetId = selectedPlaylist.id },
-                onDelete = { deleteTargetId = selectedPlaylist.id }
-            )
-
-            val playlistTracks = viewModel.tracksForPlaylist(selectedPlaylist)
-            if (playlistTracks.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EmptyState(
-                        iconRes = R.drawable.ic_playlist,
-                        title = stringResource(
-                            if (selectedPlaylist.trackIds.isEmpty()) {
-                                R.string.playlist_empty_title
-                            } else {
-                                R.string.playlist_unavailable
-                            }
-                        ),
-                        description = stringResource(
-                            if (selectedPlaylist.trackIds.isEmpty()) {
-                                R.string.playlist_empty_body
-                            } else {
-                                R.string.playlist_unavailable_body
-                            }
-                        )
+    if (openPlaylist != null) {
+        val playlistTracks = viewModel.tracksForPlaylist(openPlaylist)
+        val missing = openPlaylist.trackCount - playlistTracks.size
+        Column(modifier = Modifier.fillMaxSize()) {
+            TechyInlineBar(
+                title = openPlaylist.name,
+                subtitle = pluralStringResource(
+                    R.plurals.music_track_count,
+                    playlistTracks.size,
+                    playlistTracks.size
+                ),
+                leading = {
+                    TechyIconButton(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.back),
+                        onClick = { openPlaylistId = null }
+                    )
+                },
+                actions = {
+                    TechyIconButton(
+                        icon = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.playlist_options),
+                        onClick = { actionTarget = openPlaylist }
                     )
                 }
+            )
+            PlaylistHeaderActions(
+                itemCount = playlistTracks.size,
+                onPlay = {
+                    viewModel.playPlaylist(openPlaylist)
+                    onOpenNowPlaying()
+                },
+                onShuffle = {
+                    viewModel.setShuffleEnabled(true)
+                    viewModel.playPlaylist(openPlaylist)
+                    onOpenNowPlaying()
+                },
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+            if (missing > 0) {
+                Text(
+                    text = stringResource(R.string.playlist_unavailable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp)
+                )
+            }
+            if (playlistTracks.isEmpty()) {
+                TechyStatePanel(
+                    title = stringResource(R.string.playlist_empty_title),
+                    message = stringResource(R.string.playlist_empty_body),
+                    icon = painterResource(R.drawable.ic_playlist)
+                )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
                 ) {
                     item {
-                        Button(
-                            onClick = {
-                                viewModel.playPlaylist(selectedPlaylist)
-                                onOpenNowPlaying()
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.playlist_play_all))
-                        }
-                    }
-                    if (playlistTracks.size < selectedPlaylist.trackCount) {
-                        item {
-                            Text(
-                                text = stringResource(R.string.playlist_unavailable),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
-                        }
-                    }
-                    items(playlistTracks, key = { it.id }) { track ->
-                        TrackRow(
-                            track = track,
-                            isCurrent = currentTrack?.id == track.id,
-                            isPlaying = isPlaying,
-                            isFavorite = track.id in favoriteIds,
-                            onSelect = {
-                                viewModel.playPlaylist(selectedPlaylist, track.id)
-                                onOpenNowPlaying()
-                            },
-                            onToggleFavorite = { viewModel.toggleFavorite(track.id) },
-                            onPlayNext = { viewModel.playNext(track) },
-                            onAddToQueue = { viewModel.addToQueue(track) },
-                            onAddToPlaylist = { addToPlaylistTrackId = track.id },
-                            onRemoveFromPlaylist = {
-                                viewModel.removeFromPlaylist(selectedPlaylist.id, track.id)
+                        TechyGroup {
+                            playlistTracks.forEachIndexed { index, track ->
+                                TrackRow(
+                                    track = track,
+                                    isCurrent = track.id == currentTrack?.id,
+                                    isFavorite = favoriteIds.contains(track.id),
+                                    onClick = {
+                                        viewModel.playPlaylist(openPlaylist, track.id)
+                                        onOpenNowPlaying()
+                                    },
+                                    onLongClick = {
+                                        viewModel.removeFromPlaylist(openPlaylist.id, track.id)
+                                    },
+                                    onToggleFavorite = { viewModel.toggleFavorite(track.id) },
+                                    onMore = {
+                                        viewModel.removeFromPlaylist(openPlaylist.id, track.id)
+                                    }
+                                )
+                                if (index != playlistTracks.lastIndex) {
+                                    TechyDivider(startIndent = 78.dp)
+                                }
                             }
-                        )
+                        }
                     }
                 }
             }
-        } else {
-            PlaylistsListHeader(
-                onBack = onBack,
-                onCreate = { showCreateDialog = true }
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TechyInlineBar(
+                title = stringResource(R.string.playlists_title),
+                subtitle = pluralStringResource(
+                    R.plurals.playlist_count,
+                    playlists.size,
+                    playlists.size
+                ),
+                leading = {
+                    TechyIconButton(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
+                },
+                actions = {
+                    TechyIconButton(
+                        icon = Icons.Filled.Add,
+                        contentDescription = stringResource(R.string.playlist_create),
+                        onClick = { showCreate = true },
+                        tint = brand.accent
+                    )
+                }
             )
 
             if (playlists.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EmptyState(
-                        iconRes = R.drawable.ic_playlist,
-                        title = stringResource(R.string.playlists_empty_title),
-                        description = stringResource(R.string.playlists_empty_body),
-                        actionLabel = stringResource(R.string.playlist_create),
-                        onAction = { showCreateDialog = true }
-                    )
-                }
+                TechyStatePanel(
+                    title = stringResource(R.string.playlists_empty_title),
+                    message = stringResource(R.string.playlists_empty_body),
+                    icon = painterResource(R.drawable.ic_playlist),
+                    primaryLabel = stringResource(R.string.playlist_create),
+                    onPrimary = { showCreate = true }
+                )
             } else {
-                LazyColumn(
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     items(playlists, key = { it.id }) { playlist ->
-                        PlaylistCard(
+                        val playlistTracks = viewModel.tracksForPlaylist(playlist)
+                        PlaylistTile(
                             playlist = playlist,
-                            onClick = { selectedPlaylistId = playlist.id },
-                            onRename = { renameTargetId = playlist.id },
-                            onDelete = { deleteTargetId = playlist.id }
+                            itemLabel = stringResource(R.string.song_label),
+                            onClick = { openPlaylistId = playlist.id },
+                            artwork = {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        playlistTracks.take(2).forEach { track ->
+                                            AlbumArtwork(
+                                                track = track,
+                                                cornerRadius = 10.dp,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(46.dp)
+                                            )
+                                        }
+                                        if (playlistTracks.isEmpty()) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.ic_playlist),
+                                                contentDescription = null,
+                                                tint = brand.accent,
+                                                modifier = Modifier.size(30.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         )
                     }
                 }
@@ -232,258 +251,184 @@ fun PlaylistsScreen(
         }
     }
 
-    if (showCreateDialog) {
-        PlaylistNameDialog(
+    if (showCreate) {
+        TechyPromptDialog(
             title = stringResource(R.string.playlist_create_title),
+            initialValue = "",
+            placeholder = stringResource(R.string.playlist_name_hint),
             confirmLabel = stringResource(R.string.create),
-            onDismiss = { showCreateDialog = false },
             onConfirm = { name ->
                 viewModel.createPlaylist(name)
-                showCreateDialog = false
-            }
-        )
-    }
-
-    if (renameTarget != null) {
-        PlaylistNameDialog(
-            title = stringResource(R.string.playlist_rename_title),
-            confirmLabel = stringResource(R.string.save),
-            initialName = renameTarget.name,
-            onDismiss = { renameTargetId = null },
-            onConfirm = { name ->
-                viewModel.renamePlaylist(renameTarget.id, name)
-                renameTargetId = null
-            }
-        )
-    }
-
-    if (deleteTarget != null) {
-        DeletePlaylistDialog(
-            playlist = deleteTarget,
-            onDismiss = { deleteTargetId = null },
-            onConfirm = {
-                if (selectedPlaylistId == deleteTarget.id) selectedPlaylistId = null
-                viewModel.deletePlaylist(deleteTarget.id)
-                deleteTargetId = null
-            }
-        )
-    }
-
-    val addTrack = tracks.firstOrNull { it.id == addToPlaylistTrackId }
-    if (addTrack != null) {
-        AddToPlaylistDialog(
-            playlists = playlists,
-            trackTitle = addTrack.title,
-            onDismiss = { addToPlaylistTrackId = null },
-            onPickPlaylist = { playlist ->
-                viewModel.addToPlaylist(playlist.id, addTrack.id)
-                addToPlaylistTrackId = null
+                showCreate = false
             },
-            onCreatePlaylist = { name ->
-                viewModel.createPlaylistWithTrack(name, addTrack.id)
-                addToPlaylistTrackId = null
+            onDismiss = { showCreate = false }
+        )
+    }
+
+    actionTarget?.let { playlist ->
+        PlaylistActionsSheet(
+            playlist = playlist,
+            itemLabel = stringResource(R.string.song_label),
+            onDismiss = { actionTarget = null },
+            onPlay = {
+                viewModel.playPlaylist(playlist)
+                actionTarget = null
+                onOpenNowPlaying()
+            },
+            onShuffle = {
+                viewModel.setShuffleEnabled(true)
+                viewModel.playPlaylist(playlist)
+                actionTarget = null
+                onOpenNowPlaying()
+            },
+            onRename = {
+                renameTarget = playlist
+                actionTarget = null
+            },
+            onDelete = {
+                deleteTarget = playlist
+                actionTarget = null
             }
         )
     }
-}
 
-@Composable
-private fun PlaylistsListHeader(onBack: () -> Unit, onCreate: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.back)
-            )
-        }
-        Text(
-            text = stringResource(R.string.playlists_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.weight(1f)
+    renameTarget?.let { playlist ->
+        TechyPromptDialog(
+            title = stringResource(R.string.playlist_rename_title),
+            initialValue = playlist.name,
+            placeholder = stringResource(R.string.playlist_name_hint),
+            confirmLabel = stringResource(R.string.save),
+            onConfirm = { name ->
+                viewModel.renamePlaylist(playlist.id, name)
+                renameTarget = null
+            },
+            onDismiss = { renameTarget = null }
         )
-        IconButton(onClick = onCreate) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.playlist_create)
-            )
-        }
     }
+
+    deleteTarget?.let { playlist ->
+        TechyAlertDialog(
+            title = stringResource(R.string.playlist_delete_title),
+            message = stringResource(R.string.playlist_delete_body, playlist.name),
+            confirmLabel = stringResource(R.string.playlist_delete),
+            onConfirm = {
+                viewModel.deletePlaylist(playlist.id)
+                if (openPlaylistId == playlist.id) openPlaylistId = null
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
+            destructive = true
+        )
+    }
+
+    @Suppress("UNUSED_EXPRESSION")
+    tracks
 }
 
+/** Dedicated favorites section for audio. */
 @Composable
-private fun PlaylistDetailHeader(
-    playlist: Playlist,
+fun FavoritesScreen(
+    viewModel: PlaybackViewModel,
     onBack: () -> Unit,
-    onRename: () -> Unit,
-    onDelete: () -> Unit
+    onOpenNowPlaying: () -> Unit
 ) {
-    var menuExpanded by rememberSaveable { mutableStateOf(false) }
+    val brand = LocalTechyBrand.current
+    val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    val tracks by viewModel.tracks.collectAsStateWithLifecycle()
+    val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back)
-                )
-            }
-            Text(
-                text = playlist.name,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Box {
-                IconButton(
-                    onClick = { menuExpanded = true },
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.MoreVert,
-                        contentDescription = stringResource(R.string.playlist_options)
-                    )
-                }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.playlist_rename)) },
-                        onClick = {
-                            menuExpanded = false
-                            onRename()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.playlist_delete),
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        },
-                        onClick = {
-                            menuExpanded = false
-                            onDelete()
-                        }
-                    )
-                }
-            }
-        }
-        Text(
-            text = pluralStringResource(
+    val favorites = remember(tracks, favoriteIds) {
+        tracks.filter { favoriteIds.contains(it.id) }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        TechyInlineBar(
+            title = stringResource(R.string.home_favorites),
+            subtitle = pluralStringResource(
                 R.plurals.music_track_count,
-                playlist.trackCount,
-                playlist.trackCount
+                favorites.size,
+                favorites.size
             ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
-        )
-    }
-}
-
-@Composable
-private fun PlaylistCard(
-    playlist: Playlist,
-    onClick: () -> Unit,
-    onRename: () -> Unit,
-    onDelete: () -> Unit
-) {
-    var menuExpanded by rememberSaveable { mutableStateOf(false) }
-
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.shapes.medium
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_playlist),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(26.dp)
+            leading = {
+                TechyIconButton(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.back),
+                    onClick = onBack
                 )
-            }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = playlist.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.music_track_count,
-                        playlist.trackCount,
-                        playlist.trackCount
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Box {
-                IconButton(
-                    onClick = { menuExpanded = true },
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.MoreVert,
-                        contentDescription = stringResource(R.string.playlist_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
+            },
+            actions = {
+                if (favorites.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            viewModel.playCollection(favorites, shuffle = true)
+                            onOpenNowPlaying()
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_shuffle),
+                            contentDescription = stringResource(R.string.shuffle_play),
+                            tint = brand.accent
+                        )
+                    }
                 }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.playlist_rename)) },
-                        onClick = {
-                            menuExpanded = false
-                            onRename()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.playlist_delete),
-                                color = MaterialTheme.colorScheme.error
+            }
+        )
+
+        if (favorites.isEmpty()) {
+            TechyStatePanel(
+                title = stringResource(R.string.no_favorites_title),
+                message = stringResource(R.string.home_no_favorites),
+                icon = painterResource(R.drawable.ic_music_note)
+            )
+        } else {
+            PlaylistHeaderActions(
+                itemCount = favorites.size,
+                onPlay = {
+                    viewModel.playCollection(favorites, shuffle = false)
+                    onOpenNowPlaying()
+                },
+                onShuffle = {
+                    viewModel.playCollection(favorites, shuffle = true)
+                    onOpenNowPlaying()
+                },
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                item {
+                    TechyGroup {
+                        favorites.forEachIndexed { index, track ->
+                            TrackRow(
+                                track = track,
+                                isCurrent = track.id == currentTrack?.id,
+                                isFavorite = true,
+                                onClick = {
+                                    viewModel.playCollection(
+                                        favorites,
+                                        shuffle = false,
+                                        startIndex = index
+                                    )
+                                    onOpenNowPlaying()
+                                },
+                                onLongClick = { viewModel.toggleFavorite(track.id) },
+                                onToggleFavorite = { viewModel.toggleFavorite(track.id) },
+                                onMore = { viewModel.toggleFavorite(track.id) }
                             )
-                        },
-                        onClick = {
-                            menuExpanded = false
-                            onDelete()
+                            if (index != favorites.lastIndex) {
+                                TechyDivider(startIndent = 78.dp)
+                            }
                         }
-                    )
+                    }
                 }
             }
         }
     }
 }
+
+@Suppress("unused")
+private fun unusedWidth() = Modifier.width(0.dp)
+
+@Suppress("unused")
+private fun unusedTouch(track: AudioTrack) = track.id

@@ -92,10 +92,6 @@
     <string name="video_card_label">فيديو</string>
 
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_appearance">المظهر</string>
-    <string name="settings_theme_system">افتراضي النظام</string>
-    <string name="settings_theme_light">فاتح</string>
-    <string name="settings_theme_dark">داكن</string>
     <string name="settings_language">اللغة</string>
     <string name="settings_language_system">افتراضي النظام</string>
     <string name="language_arabic">العربية</string>
@@ -316,19 +312,6 @@
     <string name="lyrics_search_results">النتائج</string>
     <string name="lyrics_synced_badge">متزامنة</string>
 
-    <string name="settings_themes">السمات</string>
-    <string name="settings_themes_description">اختر مظهر Techy Player.</string>
-    <string name="settings_theme_system_description">اتباع إعداد الجهاز الفاتح أو الداكن.</string>
-    <string name="settings_theme_light_description">واجهة فاتحة ومشرقة.</string>
-    <string name="settings_theme_dark_description">واجهة داكنة مريحة.</string>
-    <string name="settings_theme_amoled">أسود AMOLED</string>
-    <string name="settings_theme_amoled_description">خلفيات سوداء بالكامل توفر الطاقة على شاشات OLED.</string>
-    <string name="settings_theme_ocean">المحيط</string>
-    <string name="settings_theme_ocean_description">درجات زرقاء باردة مستوحاة من البحر.</string>
-    <string name="settings_theme_sunset">الغروب</string>
-    <string name="settings_theme_sunset_description">درجات دافئة من البرتقالي والوردي.</string>
-    <string name="settings_theme_dynamic">ألوان ديناميكية</string>
-    <string name="settings_theme_dynamic_description">استخدام ألوان خلفية الجهاز (Android 12+).</string>
 
     <string name="notification_permission_missing">اسمح بالإشعارات لعرض عناصر التحكم في التشغيل والحفاظ على تشغيل موثوق في الخلفية.</string>
     <string name="notification_permission_allow">السماح بالإشعارات</string>
@@ -362,4 +345,56 @@
     <string name="widget_idle_title">Techy Player</string>
     <string name="widget_idle_subtitle">لا شيء قيد التشغيل</string>
     <string name="widget_album_art">غلاف الألبوم</string>
+
+
+    <!-- v1.2.0 interface -->
+    <string name="select_tracks">تحديد المقطوعات</string>
+    <string name="delete_action">حذف</string>
+    <string name="delete_media_title">حذف الملفات؟</string>
+    <string name="delete_permission_denied">لم يُسمح بالحذف. لم يتم حذف أي ملف.</string>
+    <string name="song_label">أغنية</string>
+    <string name="video_label">فيديو</string>
+    <string name="shuffle_play">تشغيل عشوائي</string>
+    <string name="home_subline">موسيقاك وفيديوهاتك، جاهزة دائمًا.</string>
+    <string name="no_favorites_title">لا توجد مفضلات بعد</string>
+    <string name="no_video_favorites_body">أضف فيديوهات إلى المفضلة لتظهر هنا.</string>
+    <string name="search_placeholder">ابحث في الموسيقى والفيديوهات</string>
+    <string name="search_title">ابحث في مكتبتك</string>
+    <string name="search_body">اكتب اسم أغنية أو فنان أو ألبوم أو فيديو.</string>
+    <string name="settings_library">المكتبة</string>
+    <string name="settings_songs">الأغاني</string>
+    <string name="settings_manage_media">إدارة الوسائط</string>
+    <string name="settings_manage_media_description">احذف الأغاني والفيديوهات من داخل المكتبة.</string>
+    <string name="settings_equalizer_description">اضبط الصوت بحسب ذوقك.</string>
+    <string name="settings_queue_description">اعرض قائمة التشغيل الحالية وأعد ترتيبها.</string>
+    <string name="settings_sleep_timer_description">أوقف التشغيل تلقائيًا بعد وقت محدد.</string>
+    <string name="video_playlists_empty_body">أنشئ قائمة تشغيل لتجميع فيديوهاتك.</string>
+
+    <plurals name="delete_media_body">
+        <item quantity="one">سيتم حذف %1$d ملف نهائيًا. لا يمكن التراجع.</item>
+        <item quantity="other">سيتم حذف %1$d ملفات نهائيًا. لا يمكن التراجع.</item>
+    </plurals>
+    <plurals name="delete_media_success">
+        <item quantity="one">تم حذف %1$d ملف.</item>
+        <item quantity="other">تم حذف %1$d ملفات.</item>
+    </plurals>
+    <plurals name="playlist_items_count">
+        <item quantity="one">%1$d %2$s</item>
+        <item quantity="other">%1$d %2$s</item>
+    </plurals>
+    <plurals name="playlist_added_count">
+        <item quantity="one">تمت إضافة %1$d أغنية إلى القائمة.</item>
+        <item quantity="other">تمت إضافة %1$d أغنية إلى القائمة.</item>
+    </plurals>
+    <plurals name="playlist_count">
+        <item quantity="one">%1$d قائمة تشغيل</item>
+        <item quantity="other">%1$d قوائم تشغيل</item>
+    </plurals>
+    <string name="settings_appearance">المظهر</string>
+    <string name="appearance_light">فاتح</string>
+    <string name="appearance_dark">داكن</string>
+    <string name="appearance_system">حسب النظام</string>
+    <string name="settings_appearance_description">اختر كيف يبدو Techy Player. يحتفظ الوضعان بهوية Techy Blue.</string>
+    <string name="delete_media_cancelled">تم إلغاء الحذف. لم يتم حذف أي ملف.</string>
+    <string name="delete_media_partial">تم حذف %1$d من %2$d ملف. تعذّر حذف الباقي.</string>
 </resources>

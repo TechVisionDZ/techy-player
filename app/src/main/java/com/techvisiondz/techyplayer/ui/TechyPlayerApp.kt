@@ -12,46 +12,59 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.ThemeMode
+import com.techvisiondz.techyplayer.media.model.VideoItem
 import com.techvisiondz.techyplayer.media.viewmodel.LyricsViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoPlayerViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoViewModel
 import com.techvisiondz.techyplayer.ui.component.MiniPlayer
+import com.techvisiondz.techyplayer.ui.component.TechyBackground
+import com.techvisiondz.techyplayer.ui.component.TechySheet
 import com.techvisiondz.techyplayer.ui.screen.EqualizerScreen
+import com.techvisiondz.techyplayer.ui.screen.FavoriteVideosScreen
+import com.techvisiondz.techyplayer.ui.screen.FavoritesScreen
 import com.techvisiondz.techyplayer.ui.screen.HomeScreen
 import com.techvisiondz.techyplayer.ui.screen.LyricsScreen
 import com.techvisiondz.techyplayer.ui.screen.MusicLibraryScreen
@@ -59,13 +72,22 @@ import com.techvisiondz.techyplayer.ui.screen.NowPlayingScreen
 import com.techvisiondz.techyplayer.ui.screen.PlaylistsScreen
 import com.techvisiondz.techyplayer.ui.screen.PrivacyPolicyScreen
 import com.techvisiondz.techyplayer.ui.screen.QueueSheetContent
+import com.techvisiondz.techyplayer.ui.screen.SearchScreen
 import com.techvisiondz.techyplayer.ui.screen.SettingsScreen
 import com.techvisiondz.techyplayer.ui.screen.SleepTimerDialog
-import com.techvisiondz.techyplayer.ui.screen.ThemeScreen
+import com.techvisiondz.techyplayer.ui.screen.VideoPlaylistsScreen
 import com.techvisiondz.techyplayer.ui.screen.VideoPlayerScreen
 import com.techvisiondz.techyplayer.ui.screen.VideosScreen
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Application shell of the v1.2.0 redesign.
+ *
+ * A floating, frosted tab bar with a mini player sits above the content; every
+ * secondary surface (player, playlists, favorites, search, equalizer, lyrics,
+ * privacy, queue and sleep timer) opens as a full-screen layer or sheet.
+ */
 @Composable
 fun TechyPlayerApp(
     playbackViewModel: PlaybackViewModel,
@@ -82,80 +104,106 @@ fun TechyPlayerApp(
     onRequestNotificationPermission: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
-    themeMode: ThemeMode,
     languageMode: LanguageMode,
-    onThemeModeChange: (ThemeMode) -> Unit,
-    onLanguageModeChange: (LanguageMode) -> Unit
+    onLanguageModeChange: (LanguageMode) -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(TechyDestination.HOME) }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     var showPlaylists by rememberSaveable { mutableStateOf(false) }
+    var showFavorites by rememberSaveable { mutableStateOf(false) }
+    var showSearch by rememberSaveable { mutableStateOf(false) }
     var showEqualizer by rememberSaveable { mutableStateOf(false) }
     var showLyrics by rememberSaveable { mutableStateOf(false) }
-    var showThemes by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
+    var showVideoPlaylists by rememberSaveable { mutableStateOf(false) }
+    var showVideoFavorites by rememberSaveable { mutableStateOf(false) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
     var showSleepTimer by rememberSaveable { mutableStateOf(false) }
+
     val saveableStateHolder = rememberSaveableStateHolder()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    val brand = LocalTechyBrand.current
+
     val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
     val playbackError by playbackViewModel.playbackError.collectAsStateWithLifecycle()
     val isVideoPlayerOpen by videoPlayerViewModel.isOpen.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     val audioPlaybackError = stringResource(R.string.audio_playback_error)
 
-    LaunchedEffect(playbackError) {
+    fun notify(message: String) {
+        coroutineScope.launch {
+            if (message.isNotBlank()) snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(playbackError) {
         if (playbackError) {
             snackbarHostState.showSnackbar(audioPlaybackError)
             playbackViewModel.consumePlaybackError()
         }
     }
 
-    BackHandler(enabled = selectedDestination != TechyDestination.HOME) {
+    val overlayOpen = showNowPlaying || showPlaylists || showFavorites || showSearch ||
+        showEqualizer || showLyrics || showPrivacy || showVideoPlaylists ||
+        showVideoFavorites
+
+    BackHandler(enabled = overlayOpen) {
+        when {
+            showLyrics -> showLyrics = false
+            showEqualizer -> showEqualizer = false
+            showPrivacy -> showPrivacy = false
+            showSearch -> showSearch = false
+            showFavorites -> showFavorites = false
+            showVideoFavorites -> showVideoFavorites = false
+            showVideoPlaylists -> showVideoPlaylists = false
+            showPlaylists -> showPlaylists = false
+            showNowPlaying -> showNowPlaying = false
+        }
+    }
+    BackHandler(enabled = !overlayOpen && selectedDestination != TechyDestination.HOME) {
         selectedDestination = TechyDestination.HOME
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    fun openVideo(videos: List<VideoItem>, index: Int) {
+        playbackViewModel.pausePlayback()
+        videoPlayerViewModel.open(videos, index)
+    }
+
+    TechyBackground {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.padding(bottom = 96.dp)
+                )
+            },
             bottomBar = {
-                Column(
-                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                ) {
-                    if (currentTrack != null) {
-                        MiniPlayerHost(
-                            viewModel = playbackViewModel,
-                            onClick = { showNowPlaying = true }
-                        )
-                    }
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp,
-                        windowInsets = NavigationBarDefaults.windowInsets
-                    ) {
-                        TechyDestination.entries.forEach { destination ->
-                            NavigationBarItem(
-                                selected = selectedDestination == destination,
-                                onClick = { selectedDestination = destination },
-                                icon = {
-                                    Icon(
-                                        painter = painterResource(destination.iconRes),
-                                        contentDescription = null
-                                    )
-                                },
-                                label = {
-                                    Text(text = stringResource(destination.labelRes))
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                if (!isVideoPlayerOpen) {
+                    Column(
+                        modifier = Modifier.background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Transparent,
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
+                                    MaterialTheme.colorScheme.background
                                 )
                             )
+                        )
+                    ) {
+                        if (currentTrack != null) {
+                            MiniPlayerSection(
+                                playbackViewModel = playbackViewModel,
+                                onOpen = { showNowPlaying = true }
+                            )
                         }
+                        TechyFloatingTabBar(
+                            selected = selectedDestination,
+                            onSelect = { selectedDestination = it }
+                        )
                     }
                 }
             }
@@ -169,19 +217,19 @@ fun TechyPlayerApp(
                     targetState = selectedDestination,
                     transitionSpec = {
                         val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                        (slideInHorizontally(animationSpec = tween(260)) { width ->
-                            direction * width / 12
-                        } + fadeIn(animationSpec = tween(220))) togetherWith
-                            (slideOutHorizontally(animationSpec = tween(210)) { width ->
-                                -direction * width / 12
-                            } + fadeOut(animationSpec = tween(170)))
+                        (fadeIn(tween(220)) + slideInHorizontally(tween(260)) { width ->
+                            direction * width / 16
+                        }) togetherWith
+                            (fadeOut(tween(160)) + slideOutHorizontally(tween(200)) { width ->
+                                -direction * width / 16
+                            })
                     },
-                    label = "main_tabs"
+                    label = "tabs"
                 ) { destination ->
                     saveableStateHolder.SaveableStateProvider(destination) {
                         when (destination) {
                             TechyDestination.HOME -> HomeScreen(
-                                viewModel = playbackViewModel,
+                                playbackViewModel = playbackViewModel,
                                 videoViewModel = videoViewModel,
                                 hasAudioPermission = hasAudioPermission,
                                 audioPermissionDenied = audioPermissionDenied,
@@ -191,6 +239,10 @@ fun TechyPlayerApp(
                                 onOpenMusic = { selectedDestination = TechyDestination.MUSIC },
                                 onOpenVideos = { selectedDestination = TechyDestination.VIDEOS },
                                 onOpenNowPlaying = { showNowPlaying = true },
+                                onOpenFavorites = { showFavorites = true },
+                                onOpenPlaylists = { showPlaylists = true },
+                                onOpenSearch = { showSearch = true },
+                                onPlayVideo = ::openVideo,
                                 modifier = Modifier.fillMaxSize()
                             )
 
@@ -202,6 +254,9 @@ fun TechyPlayerApp(
                                 onOpenSettings = onOpenAppSettings,
                                 onNowPlaying = { showNowPlaying = true },
                                 onOpenPlaylists = { showPlaylists = true },
+                                onOpenFavorites = { showFavorites = true },
+                                onOpenQueue = { showQueue = true },
+                                onMessage = ::notify,
                                 modifier = Modifier.fillMaxSize()
                             )
 
@@ -211,27 +266,30 @@ fun TechyPlayerApp(
                                 permissionDenied = videoPermissionDenied,
                                 onRequestPermission = onRequestVideoPermission,
                                 onOpenSettings = onOpenAppSettings,
-                                onPlayVideo = { videos, index ->
-                                    playbackViewModel.pausePlayback()
-                                    videoPlayerViewModel.open(videos, index)
-                                },
+                                onPlayVideo = ::openVideo,
+                                onOpenPlaylists = { showVideoPlaylists = true },
+                                onOpenFavorites = { showVideoFavorites = true },
+                                onMessage = ::notify,
                                 modifier = Modifier.fillMaxSize()
                             )
 
                             TechyDestination.SETTINGS -> SettingsScreen(
-                                themeMode = themeMode,
                                 languageMode = languageMode,
-                                onThemeModeChange = onThemeModeChange,
                                 onLanguageModeChange = onLanguageModeChange,
+                                themeMode = themeMode,
+                                onThemeModeChange = onThemeModeChange,
                                 playbackViewModel = playbackViewModel,
                                 hasNotificationPermission = hasNotificationPermission,
                                 onRequestNotificationPermission = onRequestNotificationPermission,
                                 onOpenNotificationSettings = onOpenNotificationSettings,
-                                onOpenThemes = { showThemes = true },
                                 onOpenPrivacyPolicy = { showPrivacy = true },
                                 onOpenEqualizer = { showEqualizer = true },
                                 onOpenQueue = { showQueue = true },
                                 onOpenSleepTimer = { showSleepTimer = true },
+                                onOpenSongs = { selectedDestination = TechyDestination.MUSIC },
+                                onOpenPlaylists = { showPlaylists = true },
+                                onOpenFavorites = { showFavorites = true },
+                                onOpenManageMedia = { selectedDestination = TechyDestination.MUSIC },
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -240,13 +298,8 @@ fun TechyPlayerApp(
             }
         }
 
-        AnimatedVisibility(
-            visible = showNowPlaying,
-            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
-                fadeIn(animationSpec = tween(220)),
-            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
-                fadeOut(animationSpec = tween(160))
-        ) {
+        // ── Full-screen layers ───────────────────────────────────────────────
+        SlideLayer(visible = showNowPlaying) {
             NowPlayingScreen(
                 viewModel = playbackViewModel,
                 onBack = { showNowPlaying = false },
@@ -257,13 +310,7 @@ fun TechyPlayerApp(
             )
         }
 
-        AnimatedVisibility(
-            visible = showPlaylists,
-            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
-                fadeIn(animationSpec = tween(220)),
-            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
-                fadeOut(animationSpec = tween(160))
-        ) {
+        SlideLayer(visible = showPlaylists) {
             PlaylistsScreen(
                 viewModel = playbackViewModel,
                 onBack = { showPlaylists = false },
@@ -274,26 +321,63 @@ fun TechyPlayerApp(
             )
         }
 
-        AnimatedVisibility(
-            visible = showEqualizer,
-            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
-                fadeIn(animationSpec = tween(220)),
-            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
-                fadeOut(animationSpec = tween(160))
-        ) {
+        SlideLayer(visible = showFavorites) {
+            FavoritesScreen(
+                viewModel = playbackViewModel,
+                onBack = { showFavorites = false },
+                onOpenNowPlaying = {
+                    showFavorites = false
+                    showNowPlaying = true
+                }
+            )
+        }
+
+        SlideLayer(visible = showSearch) {
+            SearchScreen(
+                playbackViewModel = playbackViewModel,
+                videoViewModel = videoViewModel,
+                onBack = { showSearch = false },
+                onOpenNowPlaying = {
+                    showSearch = false
+                    showNowPlaying = true
+                },
+                onPlayVideo = { videos, index ->
+                    showSearch = false
+                    openVideo(videos, index)
+                }
+            )
+        }
+
+        SlideLayer(visible = showVideoPlaylists) {
+            VideoPlaylistsScreen(
+                viewModel = videoViewModel,
+                onBack = { showVideoPlaylists = false },
+                onPlayVideo = { videos, index ->
+                    showVideoPlaylists = false
+                    openVideo(videos, index)
+                }
+            )
+        }
+
+        SlideLayer(visible = showVideoFavorites) {
+            FavoriteVideosScreen(
+                viewModel = videoViewModel,
+                onBack = { showVideoFavorites = false },
+                onPlayVideo = { videos, index ->
+                    showVideoFavorites = false
+                    openVideo(videos, index)
+                }
+            )
+        }
+
+        SlideLayer(visible = showEqualizer) {
             EqualizerScreen(
                 viewModel = playbackViewModel,
                 onBack = { showEqualizer = false }
             )
         }
 
-        AnimatedVisibility(
-            visible = showLyrics,
-            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
-                fadeIn(animationSpec = tween(220)),
-            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
-                fadeOut(animationSpec = tween(160))
-        ) {
+        SlideLayer(visible = showLyrics) {
             LyricsScreen(
                 playbackViewModel = playbackViewModel,
                 lyricsViewModel = lyricsViewModel,
@@ -301,34 +385,14 @@ fun TechyPlayerApp(
             )
         }
 
-        AnimatedVisibility(
-            visible = showThemes,
-            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
-                fadeIn(animationSpec = tween(220)),
-            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
-                fadeOut(animationSpec = tween(160))
-        ) {
-            ThemeScreen(
-                themeMode = themeMode,
-                onThemeModeChange = onThemeModeChange,
-                onBack = { showThemes = false }
-            )
-        }
-
-        AnimatedVisibility(
-            visible = showPrivacy,
-            enter = slideInVertically(animationSpec = tween(320)) { height -> height } +
-                fadeIn(animationSpec = tween(220)),
-            exit = slideOutVertically(animationSpec = tween(280)) { height -> height } +
-                fadeOut(animationSpec = tween(160))
-        ) {
+        SlideLayer(visible = showPrivacy) {
             PrivacyPolicyScreen(onBack = { showPrivacy = false })
         }
 
         if (showQueue) {
-            ModalBottomSheet(
-                onDismissRequest = { showQueue = false },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            TechySheet(
+                onDismiss = { showQueue = false },
+                title = stringResource(R.string.queue_title)
             ) {
                 QueueSheetContent(viewModel = playbackViewModel)
             }
@@ -343,8 +407,8 @@ fun TechyPlayerApp(
 
         AnimatedVisibility(
             visible = isVideoPlayerOpen,
-            enter = fadeIn(animationSpec = tween(220)),
-            exit = fadeOut(animationSpec = tween(160))
+            enter = fadeIn(tween(220)),
+            exit = fadeOut(tween(160))
         ) {
             VideoPlayerScreen(
                 viewModel = videoPlayerViewModel,
@@ -352,27 +416,127 @@ fun TechyPlayerApp(
                 modifier = Modifier.fillMaxSize()
             )
         }
+
+        @Suppress("UNUSED_EXPRESSION")
+        brand
     }
 }
 
+/**
+ * Owns the mini player and the position ticker so playback progress never
+ * recomposes the whole application shell or the content behind it.
+ */
 @Composable
-private fun MiniPlayerHost(
-    viewModel: PlaybackViewModel,
-    onClick: () -> Unit
+private fun MiniPlayerSection(
+    playbackViewModel: PlaybackViewModel,
+    onOpen: () -> Unit
 ) {
-    val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
-    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
-    val positionMs by viewModel.positionMs.collectAsStateWithLifecycle()
-    val durationMs by viewModel.durationMs.collectAsStateWithLifecycle()
-
-    val track = currentTrack ?: return
+    val track by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
+    val isPlaying by playbackViewModel.isPlaying.collectAsStateWithLifecycle()
+    val positionMs by playbackViewModel.positionMs.collectAsStateWithLifecycle()
+    val durationMs by playbackViewModel.durationMs.collectAsStateWithLifecycle()
+    val current = track ?: return
     MiniPlayer(
-        track = track,
+        track = current,
         isPlaying = isPlaying,
         positionMs = positionMs,
-        durationMs = durationMs.takeIf { it > 0L } ?: track.durationMs,
-        onPlayPause = viewModel::togglePlayPause,
-        onNext = viewModel::skipToNext,
-        onClick = onClick
+        durationMs = durationMs.takeIf { it > 0L } ?: current.durationMs,
+        onPlayPause = playbackViewModel::togglePlayPause,
+        onNext = playbackViewModel::skipToNext,
+        onClick = onOpen
     )
+}
+
+/** Slides a full-screen surface up from the bottom, iOS-sheet style. */
+@Composable
+private fun SlideLayer(
+    visible: Boolean,
+    content: @Composable () -> Unit
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically(tween(320)) { height -> height } + fadeIn(tween(200)),
+        exit = slideOutVertically(tween(260)) { height -> height } + fadeOut(tween(160))
+    ) {
+        content()
+    }
+}
+
+/**
+ * Floating tab bar: a rounded capsule with four destinations and an accent
+ * indicator for the selected item.
+ */
+@Composable
+private fun TechyFloatingTabBar(
+    selected: TechyDestination,
+    onSelect: (TechyDestination) -> Unit
+) {
+    val brand = LocalTechyBrand.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(26.dp),
+            color = brand.tabBar,
+            tonalElevation = 0.dp,
+            shadowElevation = 14.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TechyDestination.entries.forEach { destination ->
+                    val isSelected = destination == selected
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { onSelect(destination) }
+                            .padding(vertical = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .height(26.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(
+                                    if (isSelected) brand.accentSoft else Color.Transparent
+                                )
+                                .padding(horizontal = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(destination.iconRes),
+                                contentDescription = null,
+                                tint = if (isSelected) {
+                                    brand.accent
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(destination.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isSelected) {
+                                brand.accent
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

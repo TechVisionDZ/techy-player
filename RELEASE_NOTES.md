@@ -1,69 +1,38 @@
-# Techy Player v1.2.0 Release Notes
+# Techy Player v1.2.1 — Modern UI Release
 
-**Version:** 1.2.0 (versionCode 6)  
+**Version:** 1.2.1 (versionCode 7)  
 **Package:** `com.techvisiondz.techyplayer`  
 **Developer:** Tech Vision DZ  
-**Platform:** Android (Min SDK 23, Target/Compile SDK 37)  
+**Platform:** Android (Min SDK 23, Target/Compile SDK 37)
 
-Techy Player v1.2.0 is a milestone release delivering a complete **Premium Modern** UI/UX transformation. The entire interface has been redesigned from the ground up with an elegant, contemporary aesthetic, refined typography, and cohesive visual hierarchy while preserving the robust, local-first Media3 ExoPlayer architecture.
+Techy Player v1.2.1 is a corrected release that ships the intended modern Techy Blue UI redesign. The v1.2.0 GitHub release was built and signed correctly, but its published artifacts were produced from a source state that did not contain the intended modern UI. v1.2.1 fixes that packaging issue while keeping the same package identity and the same permanent production signing certificate.
 
----
+## What's Fixed in v1.2.1
 
-## Whatâ€™s New in v1.2.0
+- **Correct Modern UI Packaged:** The release artifacts now include the intended modern Techy Blue interface.
+- **Same App Identity:** Package name remains `com.techvisiondz.techyplayer`; the app updates in place for existing users.
+- **Same Signing Identity:** APK and AAB are signed with the same permanent owner-provided production certificate used for v1.2.0.
+- **No Feature Regression Intended:** Local playback, Media3 background service, playlists, favorites, queue, lyrics, equalizer, sleep timer, video playback, and multilingual support remain intact.
 
-### Premium Violet Visual Identity
-- Introduced a sophisticated **Premium Violet** color scheme (`#8B5CF6` / `#7C3AED`) with Electric Blue highlights (`#60A5FA`).
-- Cohesive typography scale featuring tightened display titles, comfortable reading line heights, and refined pill-label letter tracking.
-- Elevated surface architecture with subtle hairline top-edge highlights and tonal depth.
+## Modern UI Highlights
 
-### Complete Theme Suite
-- **7 Distinct Themes:** System Default, Dark, Light, AMOLED Black (pure OLED `#000000`), Ocean (cool cyan-teal), Sunset (warm amber/rose), and Dynamic Color (Android 12+ wallpaper Monet palette).
-- **Theme Screen:** Visual 4-color palette swatch preview cards with active selection indicators.
-- Full theme persistence across app restarts.
+- **Techy Blue Visual Identity:** Electric-blue accent, refined typography, rounded surfaces, and consistent light/dark appearance.
+- **Redesigned App Shell:** Floating tab bar with mini player and full-screen layers for Now Playing, Search, Playlists, Favorites, Lyrics, Equalizer, and Privacy.
+- **Unified Search:** Search songs and videos from one screen with instant filtering.
+- **Refined Screens:** Updated Home, Music Library, Videos, Now Playing, Queue, Lyrics, Playlists, and Settings screens.
+- **Modern Components:** New shared UI system (`TechyUI`) for surfaces, headers, rows, sheets, buttons, and state panels.
 
-### Flagship Now Playing Experience
-- **Hero Artwork Display:** Large 360 dp container with an ambient gradient glow reflecting the artwork.
-- **Crossfade Transitions:** Smooth animated transitions when skipping between songs.
-- **Redesigned Playback Controls:** 80 dp hero Play/Pause button with scale feedback, 58 dp Next/Previous buttons, and color-animated Shuffle and Repeat mode toggles.
-- **Interactive Seek Bar:** Violet-accented slider with real-time scrub state and duration tracking.
-- **Quick Action Bar:** Clean pill-style shortcuts for Queue, Equalizer, Lyrics, and Sleep Timer.
+## Included Since v1.2.0
 
-### Floating Mini Player
-- **Next Track Control:** Added a dedicated Next button directly to the mini-player for rapid browsing.
-- **Smooth Progress Bar:** Integrated animated linear progress indicator along the bottom edge.
-- **Elevated Card Surface:** Floats gracefully above the navigation bar with clear typography.
+- Owner-provided release signing wired through GitHub Actions secrets (no key material in the repo).
+- Pinned GitHub Actions release workflow with APK/AAB build, signature verification, checksum generation, and gated publishing.
+- README/release documentation updates for official artifact download and verification.
 
-### Redesigned Home Dashboard
-- **Dynamic Greeting Header:** Contextual time-of-day greetings (Good morning/afternoon/evening) with a gradient brand badge.
-- **Quick Access Shortcuts:** Modern dual-card shortcuts displaying live track and video library counts.
-- **Recently Played Carousel:** Horizontal scrollable card carousel with album artwork.
-- **Recently Added & Favorites:** High-polish rows and carousels with instant play and favorite toggling.
+## Verification
 
-### Refined Music Library
-- **Navigation Tabs:** All Songs, Artists, Albums, and Folders.
-- **Search:** Rounded pill search bar with instant filtering across title, artist, and album.
-- **Sorting Options:** Dropdown menu for sorting by Title, Artist, Album, Duration, and Recently Added.
-- **Folder Navigation:** Full breadcrumb directory navigation with a single-tap "Play All" action.
+- Version: `1.2.1` (`versionCode 7`)
+- Application ID: `com.techvisiondz.techyplayer`
+- Release tag: `v1.2.1`
+- Signing: verified against the same pinned production certificate SHA-256 used for v1.2.0
 
-### Synchronized Lyrics
-- **Embedded & Online Support:** Reads embedded ID3/FLAC/MP4 tags and searches free LRCLIB lyrics when needed.
-- **Real-Time Sync:** Auto-scrolling list highlighting the active lyric line with enlarged font and violet accent.
-- **Interactive Seeking:** Tap any timestamped lyric line to seek audio playback directly to that moment.
-- **Search Modal:** Dedicated bottom-sheet search dialog with synced badges.
-
-### Clean & Organized Settings
-- **Reorganized Categories:** Appearance & Themes, Playback Behavior, Audio Tools, Language Selection, Notifications, Privacy Policy, and About.
-- **Streamlined:** Completely removed the legacy App Updates section per design specifications.
-
-### Updated Android Widgets
-- Re-skinned both compact (2x1 / 3x2) and expanded (4x2+) home-screen widgets with the dark violet surface (`#F212121E`) and subtle outline.
-- Instant synchronization with background playback changes.
-
----
-
-## Release Validation
-
-- **Unit Tests:** 50 of 50 tests passed (100% pass rate).
-- **Static Analysis:** Android Lint verified with 0 errors.
-- **Target SDK:** Android 17 (compileSdk / targetSdk 37).
-- **Signing Integrity:** Secure gating requiring environment/local.properties keystore parameters.
+See `SHA256SUMS.txt` in this release for APK/AAB checksums.

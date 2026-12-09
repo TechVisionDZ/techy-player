@@ -40,14 +40,26 @@ import kotlinx.coroutines.withContext
  * artwork, and finally to the branded fallback tile.
  */
 private object ArtworkCache {
-    private val cache = object : LruCache<String, ImageBitmap>(12) {
+    /** Sized so a full screen of tiles plus the player stays resident. */
+    private val cache = object : LruCache<String, ImageBitmap>(40) {
         override fun sizeOf(key: String, value: ImageBitmap): Int = 1
+    }
+
+    /** Tracks known to have no artwork, so scrolling never retries them. */
+    private val missing = object : LruCache<String, Boolean>(200) {
+        override fun sizeOf(key: String, value: Boolean): Int = 1
     }
 
     fun get(trackId: String): ImageBitmap? = cache.get(trackId)
 
+    fun isMissing(trackId: String): Boolean = missing.get(trackId) == true
+
     fun put(trackId: String, image: ImageBitmap) {
         cache.put(trackId, image)
+    }
+
+    fun putMissing(trackId: String) {
+        missing.put(trackId, true)
     }
 }
 
@@ -63,8 +75,9 @@ fun AlbumArtwork(
         initialValue = ArtworkCache.get(track.id),
         key1 = track.id
     ) {
-        if (value == null) {
+        if (value == null && !ArtworkCache.isMissing(track.id)) {
             value = loadAlbumArtwork(context, track)
+            if (value == null) ArtworkCache.putMissing(track.id)
         }
     }
 

@@ -1,204 +1,312 @@
 package com.techvisiondz.techyplayer.ui.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.data.Playlist
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
 
+/**
+ * Bottom sheet listing every playlist with a "new playlist" action. Used when
+ * adding one or many songs (or videos) to a playlist.
+ */
 @Composable
-fun PlaylistNameDialog(
-    title: String,
-    confirmLabel: String,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-    initialName: String = ""
-) {
-    var name by rememberSaveable(initialName) { mutableStateOf(initialName) }
-    var touched by rememberSaveable { mutableStateOf(false) }
-    val isBlank = name.isBlank()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    name = it
-                    touched = true
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.playlist_name_hint)) },
-                singleLine = true,
-                isError = touched && isBlank,
-                supportingText = if (touched && isBlank) {
-                    { Text(stringResource(R.string.playlist_name_required)) }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(name.trim()) },
-                enabled = !isBlank
-            ) {
-                Text(confirmLabel)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        }
-    )
-}
-
-@Composable
-fun DeletePlaylistDialog(
-    playlist: Playlist,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.playlist_delete_title)) },
-        text = {
-            Text(stringResource(R.string.playlist_delete_body, playlist.name))
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(R.string.playlist_delete),
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        }
-    )
-}
-
-@Composable
-fun AddToPlaylistDialog(
+fun PlaylistPickerSheet(
     playlists: List<Playlist>,
-    trackTitle: String,
     onDismiss: () -> Unit,
-    onPickPlaylist: (Playlist) -> Unit,
-    onCreatePlaylist: (String) -> Unit
+    onPick: (Playlist) -> Unit,
+    onCreateNew: () -> Unit,
+    title: String,
+    itemLabel: String
 ) {
-    var showCreateDialog by rememberSaveable { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.playlist_add_to)) },
-        text = {
-            Column {
-                Text(
-                    text = trackTitle,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+    val brand = LocalTechyBrand.current
+    TechySheet(onDismiss = onDismiss, title = title) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            TechyGroup {
+                TechyRow(
+                    title = stringResource(R.string.playlist_create),
+                    leading = {
+                        TechyIconBadge(
+                            icon = Icons.Filled.Add,
+                            background = brand.accentSoft,
+                            tint = brand.accent
+                        )
+                    },
+                    onClick = onCreateNew
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                if (playlists.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.playlist_none),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.heightIn(max = 320.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        items(playlists, key = { it.id }) { playlist ->
-                            Surface(
-                                onClick = { onPickPlaylist(playlist) },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = playlist.name,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = pluralStringResource(
-                                                R.plurals.music_track_count,
-                                                playlist.trackCount,
-                                                playlist.trackCount
-                                            ),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            if (playlists.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.playlist_none),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
+                )
+            } else {
+                TechyGroup {
+                    playlists.forEachIndexed { index, playlist ->
+                        TechyRow(
+                            title = playlist.name,
+                            subtitle = pluralStringResource(
+                                R.plurals.playlist_items_count,
+                                playlist.trackCount,
+                                playlist.trackCount,
+                                itemLabel
+                            ),
+                            leading = {
+                                TechyIconBadge(
+                                    painter = painterResource(R.drawable.ic_playlist),
+                                    background = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            onClick = { onPick(playlist) }
+                        )
+                        if (index != playlists.lastIndex) {
+                            TechyDivider(startIndent = 16.dp)
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { showCreateDialog = true }) {
-                Text(stringResource(R.string.playlist_create))
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+
+/** Action sheet for a playlist: play, shuffle, rename or delete. */
+@Composable
+fun PlaylistActionsSheet(
+    playlist: Playlist,
+    onDismiss: () -> Unit,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    itemLabel: String
+) {
+    val brand = LocalTechyBrand.current
+    TechySheet(onDismiss = onDismiss, title = playlist.name) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(
+                text = pluralStringResource(
+                    R.plurals.playlist_items_count,
+                    playlist.trackCount,
+                    playlist.trackCount,
+                    itemLabel
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 10.dp)
+            )
+            TechyGroup {
+                TechyRow(
+                    title = stringResource(R.string.play_all),
+                    leading = {
+                        TechyIconBadge(
+                            painter = painterResource(R.drawable.ic_play),
+                            background = brand.accentSoft,
+                            tint = brand.accent
+                        )
+                    },
+                    onClick = onPlay
+                )
+                TechyDivider(startIndent = 16.dp)
+                TechyRow(
+                    title = stringResource(R.string.shuffle_play),
+                    leading = {
+                        TechyIconBadge(
+                            painter = painterResource(R.drawable.ic_shuffle),
+                            background = brand.accentSoft,
+                            tint = brand.accent
+                        )
+                    },
+                    onClick = onShuffle
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+            Spacer(modifier = Modifier.height(12.dp))
+            TechyGroup {
+                TechyRow(
+                    title = stringResource(R.string.playlist_rename),
+                    leading = {
+                        TechyIconBadge(
+                            icon = Icons.Filled.Edit,
+                            background = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    onClick = onRename
+                )
+                TechyDivider(startIndent = 16.dp)
+                TechyRow(
+                    title = stringResource(R.string.playlist_delete),
+                    leading = {
+                        TechyIconBadge(
+                            icon = Icons.Filled.Delete,
+                            background = brand.destructive.copy(alpha = 0.12f),
+                            tint = brand.destructive
+                        )
+                    },
+                    onClick = onDelete,
+                    destructive = true
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+
+/**
+ * Rounded playlist tile used by the audio and video playlist grids. The mosaic
+ * preview is built from the first four artworks (or a plain brand tile).
+ */
+@Composable
+fun PlaylistTile(
+    playlist: Playlist,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    artwork: (@Composable () -> Unit)? = null,
+    itemLabel: String
+) {
+    val brand = LocalTechyBrand.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(112.dp)
+                .background(
+                    color = brand.accentSoft,
+                    shape = RoundedCornerShape(20.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (artwork != null) {
+                artwork()
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.ic_playlist),
+                    contentDescription = null,
+                    tint = brand.accent,
+                    modifier = Modifier.size(34.dp)
+                )
             }
         }
-    )
-
-    if (showCreateDialog) {
-        PlaylistNameDialog(
-            title = stringResource(R.string.playlist_create_title),
-            confirmLabel = stringResource(R.string.create),
-            onDismiss = { showCreateDialog = false },
-            onConfirm = { name ->
-                showCreateDialog = false
-                onCreatePlaylist(name)
-            }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = playlist.name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = pluralStringResource(
+                R.plurals.playlist_items_count,
+                playlist.trackCount,
+                playlist.trackCount,
+                itemLabel
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
+
+/** Compact header for a playlist detail screen with play and shuffle actions. */
+@Composable
+fun PlaylistHeaderActions(
+    itemCount: Int,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val brand = LocalTechyBrand.current
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.material3.Button(
+            onClick = onPlay,
+            enabled = itemCount > 0,
+            shape = CircleShape,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = brand.accent,
+                contentColor = Color.White
+            ),
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_play),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(7.dp))
+            Text(stringResource(R.string.play_all), style = MaterialTheme.typography.labelLarge)
+        }
+        androidx.compose.material3.OutlinedButton(
+            onClick = onShuffle,
+            enabled = itemCount > 0,
+            shape = CircleShape,
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_shuffle),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(7.dp))
+            Text(stringResource(R.string.shuffle_play), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** Utility to render a small "more" affordance consistently. */
+@Composable
+fun MoreIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TechyIconButton(
+        icon = Icons.Filled.MoreVert,
+        contentDescription = stringResource(R.string.more_options),
+        onClick = onClick,
+        modifier = modifier
+    )
+}
+
+@Suppress("unused")
+private val unusedCheck = Icons.Filled.Check

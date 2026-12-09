@@ -92,10 +92,6 @@
     <string name="video_card_label">Video</string>
 
     <string name="settings_title">Settings</string>
-    <string name="settings_appearance">Appearance</string>
-    <string name="settings_theme_system">System default</string>
-    <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="language_arabic">العربية</string>
@@ -304,19 +300,6 @@
     <string name="lyrics_synced_badge">Synced</string>
 
     <!-- Themes -->
-    <string name="settings_themes">Themes</string>
-    <string name="settings_themes_description">Choose how Techy Player looks.</string>
-    <string name="settings_theme_system_description">Follow the device light or dark setting.</string>
-    <string name="settings_theme_light_description">A bright, clean interface.</string>
-    <string name="settings_theme_dark_description">A comfortable dark interface.</string>
-    <string name="settings_theme_amoled">AMOLED black</string>
-    <string name="settings_theme_amoled_description">Pure black backgrounds that save power on OLED screens.</string>
-    <string name="settings_theme_ocean">Ocean</string>
-    <string name="settings_theme_ocean_description">Cool blue tones inspired by the sea.</string>
-    <string name="settings_theme_sunset">Sunset</string>
-    <string name="settings_theme_sunset_description">Warm orange and pink tones.</string>
-    <string name="settings_theme_dynamic">Dynamic colors</string>
-    <string name="settings_theme_dynamic_description">Use colors from your device wallpaper (Android 12+).</string>
 
     <!-- Notification permission -->
     <string name="notification_permission_missing">Allow notifications to see playback controls and keep playback reliable when the app is in the background.</string>
@@ -353,4 +336,56 @@
     <string name="widget_idle_title">Techy Player</string>
     <string name="widget_idle_subtitle">Nothing playing</string>
     <string name="widget_album_art">Album artwork</string>
+
+
+    <!-- v1.2.0 interface -->
+    <string name="select_tracks">Select tracks</string>
+    <string name="delete_action">Delete</string>
+    <string name="delete_media_title">Delete files?</string>
+    <string name="delete_permission_denied">Deletion was not allowed. Nothing was removed.</string>
+    <string name="song_label">song</string>
+    <string name="video_label">video</string>
+    <string name="shuffle_play">Shuffle</string>
+    <string name="home_subline">Your music and videos, always ready.</string>
+    <string name="no_favorites_title">No favorites yet</string>
+    <string name="no_video_favorites_body">Add videos to favorites and they will appear here.</string>
+    <string name="search_placeholder">Search music and videos</string>
+    <string name="search_title">Search your library</string>
+    <string name="search_body">Type a song, artist, album or video name.</string>
+    <string name="settings_library">Library</string>
+    <string name="settings_songs">Songs</string>
+    <string name="settings_manage_media">Manage media</string>
+    <string name="settings_manage_media_description">Delete songs and videos from inside the library.</string>
+    <string name="settings_equalizer_description">Adjust the sound to your taste.</string>
+    <string name="settings_queue_description">View and reorder the current queue.</string>
+    <string name="settings_sleep_timer_description">Stop playback automatically after a set time.</string>
+    <string name="video_playlists_empty_body">Create a playlist to group your videos.</string>
+
+    <plurals name="delete_media_body">
+        <item quantity="one">%1$d file will be permanently deleted. This cannot be undone.</item>
+        <item quantity="other">%1$d files will be permanently deleted. This cannot be undone.</item>
+    </plurals>
+    <plurals name="delete_media_success">
+        <item quantity="one">%1$d file deleted.</item>
+        <item quantity="other">%1$d files deleted.</item>
+    </plurals>
+    <plurals name="playlist_items_count">
+        <item quantity="one">%1$d %2$s</item>
+        <item quantity="other">%1$d %2$s</item>
+    </plurals>
+    <plurals name="playlist_added_count">
+        <item quantity="one">%1$d song added to the playlist.</item>
+        <item quantity="other">%1$d songs added to the playlist.</item>
+    </plurals>
+    <plurals name="playlist_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="settings_appearance">Appearance</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_system">Follow system</string>
+    <string name="settings_appearance_description">Choose how Techy Player looks. Techy Blue is kept in both modes.</string>
+    <string name="delete_media_cancelled">Deletion cancelled. Nothing was removed.</string>
+    <string name="delete_media_partial">%1$d of %2$d files were deleted. The rest could not be removed.</string>
 </resources>

@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,23 +23,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -71,18 +61,22 @@ import com.techvisiondz.techyplayer.media.viewmodel.LyricsUiState
 import com.techvisiondz.techyplayer.media.viewmodel.LyricsViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.ui.component.AlbumArtwork
-import com.techvisiondz.techyplayer.ui.component.EmptyState
-import com.techvisiondz.techyplayer.ui.component.LoadingState
+import com.techvisiondz.techyplayer.ui.component.TechyGroup
+import com.techvisiondz.techyplayer.ui.component.TechyIconButton
+import com.techvisiondz.techyplayer.ui.component.TechyInlineBar
+import com.techvisiondz.techyplayer.ui.component.TechyLoadingState
+import com.techvisiondz.techyplayer.ui.component.TechySheet
+import com.techvisiondz.techyplayer.ui.component.TechyStatePanel
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
 import com.techvisiondz.techyplayer.ui.util.displayNameOrFallback
 
 /**
- * Premium Modern Lyrics experience.
+ * Lyrics experience in the new design language.
  *
- * Distinguishes synchronized (time-stamped) from static lyrics.
- * Synchronized lines automatically scroll with playback and feature
- * elegant scale/highlight transitions and tap-to-seek functionality.
+ * Synchronized lyrics highlight and scroll with playback and support
+ * tap-to-seek; plain lyrics are shown as a calm reading column. Manual online
+ * search opens in the shared bottom sheet.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LyricsScreen(
     playbackViewModel: PlaybackViewModel,
@@ -90,6 +84,7 @@ fun LyricsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val brand = LocalTechyBrand.current
     val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
     val positionMs by playbackViewModel.positionMs.collectAsStateWithLifecycle()
     val lyricsState by lyricsViewModel.state.collectAsStateWithLifecycle()
@@ -100,88 +95,56 @@ fun LyricsScreen(
         lyricsViewModel.loadForTrack(currentTrack)
     }
 
+    fun openSearch() {
+        lyricsViewModel.clearSearch()
+        showSearch = true
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        brand.heroStart.copy(alpha = 0.18f),
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.background
+                    )
+                )
+            )
     ) {
-        // Ambient background glow
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(300.dp)
-                .background(
-                    Brush.verticalGradient(
-                        0.0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
-                        1.0f to MaterialTheme.colorScheme.background
-                    )
-                )
-        )
-
         Column(modifier = Modifier.fillMaxSize()) {
-            // Header bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            TechyInlineBar(
+                title = stringResource(R.string.lyrics_title),
+                leading = {
+                    TechyIconButton(
+                        painter = painterResource(R.drawable.ic_arrow_back),
                         contentDescription = stringResource(R.string.back),
-                        tint = MaterialTheme.colorScheme.onSurface
+                        onClick = onBack
                     )
-                }
-                Text(
-                    text = stringResource(R.string.lyrics_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(
-                    onClick = {
-                        lyricsViewModel.clearSearch()
-                        showSearch = true
-                    },
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Search,
+                },
+                actions = {
+                    TechyIconButton(
+                        icon = Icons.Filled.Search,
                         contentDescription = stringResource(R.string.lyrics_search),
-                        tint = MaterialTheme.colorScheme.primary
+                        onClick = ::openSearch,
+                        tint = brand.accent
                     )
                 }
-            }
+            )
 
             val track = currentTrack
             if (track == null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EmptyState(
-                        iconRes = R.drawable.ic_music_note,
-                        title = stringResource(R.string.no_song_selected),
-                        description = stringResource(R.string.select_song_from_library)
-                    )
-                }
+                TechyStatePanel(
+                    title = stringResource(R.string.no_song_selected),
+                    message = stringResource(R.string.select_song_from_library),
+                    icon = painterResource(R.drawable.ic_music_note)
+                )
             } else {
                 val unknownTitle = stringResource(R.string.unknown_title)
                 val unknownArtist = stringResource(R.string.unknown_artist)
 
-                // Current track bar with source badge
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 6.dp),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    tonalElevation = 1.dp
-                ) {
+                TechyGroup(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -189,17 +152,17 @@ fun LyricsScreen(
                         AlbumArtwork(
                             track = track,
                             modifier = Modifier.size(50.dp),
-                            cornerRadius = 12.dp
+                            cornerRadius = 14.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = track.title.displayNameOrFallback(unknownTitle),
                                 style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = track.artist.displayNameOrFallback(unknownArtist),
                                 style = MaterialTheme.typography.bodySmall,
@@ -208,23 +171,23 @@ fun LyricsScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        val lyrics = lyricsState.lyrics
-                        if (lyrics != null) {
+                        lyricsState.lyrics?.let { lyrics ->
+                            val label = stringResource(
+                                if (lyrics.source == LyricsSource.EMBEDDED) {
+                                    R.string.lyrics_source_embedded
+                                } else {
+                                    R.string.lyrics_source_online
+                                }
+                            )
                             Surface(
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                                color = brand.accentSoft,
+                                contentColor = brand.accent
                             ) {
                                 Text(
-                                    text = stringResource(
-                                        if (lyrics.source == LyricsSource.EMBEDDED) {
-                                            R.string.lyrics_source_embedded
-                                        } else {
-                                            R.string.lyrics_source_online
-                                        }
-                                    ),
+                                    text = label,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
@@ -232,23 +195,21 @@ fun LyricsScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(8.dp))
+
                 when (lyricsState.status) {
-                    LyricsStatus.IDLE, LyricsStatus.LOADING -> {
-                        LoadingState(
-                            label = stringResource(R.string.lyrics_loading),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                    LyricsStatus.IDLE, LyricsStatus.LOADING -> TechyLoadingState(
+                        message = stringResource(R.string.lyrics_loading)
+                    )
 
                     LyricsStatus.READY -> {
                         val lyrics = lyricsState.lyrics
                         if (lyrics == null || lyrics.isEmpty) {
-                            LyricsUnavailable(
+                            LyricsMessage(
+                                title = stringResource(R.string.lyrics_not_found_title),
+                                message = stringResource(R.string.lyrics_not_found_body),
                                 onRetry = lyricsViewModel::retry,
-                                onSearch = {
-                                    lyricsViewModel.clearSearch()
-                                    showSearch = true
-                                }
+                                onSearch = ::openSearch
                             )
                         } else {
                             LyricsContent(
@@ -260,20 +221,18 @@ fun LyricsScreen(
                         }
                     }
 
-                    LyricsStatus.NOT_FOUND -> LyricsUnavailable(
+                    LyricsStatus.NOT_FOUND -> LyricsMessage(
+                        title = stringResource(R.string.lyrics_not_found_title),
+                        message = stringResource(R.string.lyrics_not_found_body),
                         onRetry = lyricsViewModel::retry,
-                        onSearch = {
-                            lyricsViewModel.clearSearch()
-                            showSearch = true
-                        }
+                        onSearch = ::openSearch
                     )
 
-                    LyricsStatus.ERROR -> LyricsError(
+                    LyricsStatus.ERROR -> LyricsMessage(
+                        title = stringResource(R.string.lyrics_error_title),
+                        message = stringResource(R.string.lyrics_error_body),
                         onRetry = lyricsViewModel::retry,
-                        onSearch = {
-                            lyricsViewModel.clearSearch()
-                            showSearch = true
-                        }
+                        onSearch = ::openSearch
                     )
                 }
             }
@@ -299,12 +258,31 @@ fun LyricsScreen(
 }
 
 @Composable
+private fun LyricsMessage(
+    title: String,
+    message: String,
+    onRetry: () -> Unit,
+    onSearch: () -> Unit
+) {
+    TechyStatePanel(
+        title = title,
+        message = message,
+        icon = painterResource(R.drawable.ic_lyrics),
+        primaryLabel = stringResource(R.string.lyrics_search),
+        onPrimary = onSearch,
+        secondaryLabel = stringResource(R.string.lyrics_retry),
+        onSecondary = onRetry
+    )
+}
+
+@Composable
 private fun LyricsContent(
     lyrics: Lyrics,
     positionMs: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val brand = LocalTechyBrand.current
     if (lyrics.synced) {
         val listState = rememberLazyListState()
         val currentLine = remember(lyrics, positionMs) {
@@ -318,140 +296,77 @@ private fun LyricsContent(
         LazyColumn(
             state = listState,
             modifier = modifier,
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             itemsIndexed(lyrics.lines) { index, line ->
                 val active = index == currentLine
-
                 val textColor by animateColorAsState(
-                    targetValue = if (active) MaterialTheme.colorScheme.primary
-                                  else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    animationSpec = tween(300),
-                    label = "lyric_color"
+                    targetValue = if (active) {
+                        brand.accent
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f)
+                    },
+                    animationSpec = tween(280),
+                    label = "lyricColor"
                 )
-
-                Surface(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable(enabled = line.timeMs != null) {
                             line.timeMs?.let(onSeek)
-                        },
-                    shape = MaterialTheme.shapes.medium,
-                    color = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                            else Color.Transparent
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = LyricsParser.formatTimestamp(line.timeMs ?: 0L),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                            modifier = Modifier.width(46.dp)
-                        )
-                        Text(
-                            text = line.text.ifBlank { "♪" },
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = if (active) 18.sp else 16.sp
-                            ),
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                            color = textColor
-                        )
-                    }
+                    Text(
+                        text = LyricsParser.formatTimestamp(line.timeMs ?: 0L),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (active) {
+                            brand.accent.copy(alpha = 0.8f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        },
+                        modifier = Modifier.width(44.dp)
+                    )
+                    Text(
+                        text = line.text.ifBlank { "♪" },
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = if (active) 18.sp else 15.sp
+                        ),
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                        color = textColor
+                    )
                 }
             }
         }
     } else {
         LazyColumn(
             modifier = modifier,
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 14.dp)
         ) {
-            itemsIndexed(lyrics.lines) { _, line ->
-                Text(
-                    text = line.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            item {
+                TechyGroup {
+                    Column(modifier = Modifier.padding(20.dp)) {
+                        lyrics.lines.forEach { line ->
+                            Text(
+                                text = line.text,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
 }
 
-@Composable
-private fun LyricsUnavailable(
-    onRetry: () -> Unit,
-    onSearch: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        EmptyState(
-            iconRes = R.drawable.ic_music_note,
-            title = stringResource(R.string.lyrics_not_found_title),
-            description = stringResource(R.string.lyrics_not_found_body)
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(onClick = onRetry) {
-                Text(stringResource(R.string.lyrics_retry))
-            }
-            Button(
-                onClick = onSearch,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Text(stringResource(R.string.lyrics_search))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LyricsError(
-    onRetry: () -> Unit,
-    onSearch: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        EmptyState(
-            iconRes = R.drawable.ic_info,
-            title = stringResource(R.string.lyrics_error_title),
-            description = stringResource(R.string.lyrics_error_body)
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(onClick = onRetry) {
-                Text(stringResource(R.string.lyrics_retry))
-            }
-            Button(
-                onClick = onSearch,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Text(stringResource(R.string.lyrics_search))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LyricsSearchSheet(
     state: LyricsUiState,
@@ -463,71 +378,53 @@ private fun LyricsSearchSheet(
 ) {
     var title by rememberSaveable(initialTitle) { mutableStateOf(initialTitle) }
     var artist by rememberSaveable(initialArtist) { mutableStateOf(initialArtist) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val brand = LocalTechyBrand.current
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.lyrics_search_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+    TechySheet(onDismiss = onDismiss, title = stringResource(R.string.lyrics_search_title)) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.lyrics_search_song_hint)) },
                 singleLine = true,
-                shape = MaterialTheme.shapes.large,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary
-                )
+                shape = RoundedCornerShape(14.dp)
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             OutlinedTextField(
                 value = artist,
                 onValueChange = { artist = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.lyrics_search_artist_hint)) },
                 singleLine = true,
-                shape = MaterialTheme.shapes.large,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary
-                )
+                shape = RoundedCornerShape(14.dp)
             )
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Button(
                 onClick = { onSearch(title, artist) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isSearching,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(containerColor = brand.accent)
             ) {
                 Text(stringResource(R.string.lyrics_search_action))
             }
             if (state.isSearching) {
-                Spacer(modifier = Modifier.height(16.dp))
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary
+                Spacer(modifier = Modifier.height(14.dp))
+                CircularProgressIndicator(
+                    color = brand.accent,
+                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(26.dp)
                 )
             }
             if (!state.isSearching && state.searchAttempted && state.searchResults.isEmpty()) {
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = stringResource(R.string.lyrics_no_results),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
             if (state.searchResults.isNotEmpty()) {
@@ -535,19 +432,12 @@ private fun LyricsSearchSheet(
                 Text(
                     text = stringResource(R.string.lyrics_search_results),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    color = brand.accent
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 340.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    itemsIndexed(state.searchResults) { _, result ->
-                        SearchResultRow(result = result, onClick = { onSelect(result) })
-                    }
+                state.searchResults.forEach { result ->
+                    SearchResultRow(result = result, onClick = { onSelect(result) })
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
@@ -559,28 +449,30 @@ private fun SearchResultRow(
     result: LyricsSearchResult,
     onClick: () -> Unit
 ) {
+    val brand = LocalTechyBrand.current
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = result.trackName,
                     style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = listOf(result.artistName, result.albumName)
                         .filter { it.isNotBlank() }
-                        .joinToString(" • "),
+                        .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -589,15 +481,12 @@ private fun SearchResultRow(
             }
             if (result.hasSyncedLyrics) {
                 Spacer(modifier = Modifier.width(10.dp))
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
+                Surface(shape = CircleShape, color = brand.accentSoft) {
                     Text(
                         text = stringResource(R.string.lyrics_synced_badge),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = brand.accent,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -605,3 +494,6 @@ private fun SearchResultRow(
         }
     }
 }
+
+@Suppress("unused")
+private val unusedColor = Color.Transparent

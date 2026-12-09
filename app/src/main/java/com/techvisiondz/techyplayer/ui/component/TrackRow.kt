@@ -1,269 +1,282 @@
 package com.techvisiondz.techyplayer.ui.component
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.media.model.AudioTrack
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
 import com.techvisiondz.techyplayer.ui.util.displayNameOrFallback
 import com.techvisiondz.techyplayer.ui.util.formatDuration
 
 /**
- * Premium track row component.
- *
- * Visual improvements over the original:
- * - Animated background colour when track is current
- * - Violet primary tint on active equalizer icon
- * - Refined padding and spacing
- * - Favorite icon uses tertiary (amber) tint for warmth
+ * The single song row used everywhere: library, playlist, favorites, search and
+ * queue. It shows selection state, the current-track accent and a favourite
+ * shortcut without changing its geometry.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TrackRow(
     track: AudioTrack,
     isCurrent: Boolean,
-    isPlaying: Boolean,
     isFavorite: Boolean,
-    onSelect: () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onMore: () -> Unit,
     modifier: Modifier = Modifier,
-    onPlayNext: (() -> Unit)? = null,
-    onAddToQueue: (() -> Unit)? = null,
-    onAddToPlaylist: (() -> Unit)? = null,
-    onRemoveFromPlaylist: (() -> Unit)? = null
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    showArtwork: Boolean = true,
+    trailingLabel: String? = null
 ) {
-    val unknownArtist = stringResource(R.string.unknown_artist)
-    val unknownTitle  = stringResource(R.string.unknown_title)
-    val artist        = track.artist.displayNameOrFallback(unknownArtist)
-    val title         = track.title.displayNameOrFallback(unknownTitle)
-
-    val hasMenu = onPlayNext != null || onAddToQueue != null ||
-        onAddToPlaylist != null || onRemoveFromPlaylist != null
-    var menuExpanded by remember { mutableStateOf(false) }
-
-    // Animate surface colour transition
-    val surfaceColor by animateColorAsState(
-        targetValue = if (isCurrent) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        } else {
-            Color.Transparent
-        },
-        animationSpec = tween(durationMillis = 300),
-        label = "trackrow_bg"
+    val brand = LocalTechyBrand.current
+    val titleColor by animateColorAsState(
+        targetValue = if (isCurrent) brand.accent else MaterialTheme.colorScheme.onSurface,
+        animationSpec = tween(180),
+        label = "trackTitle"
     )
+    val artistFallback = stringResource(R.string.unknown_artist)
+    val titleFallback = stringResource(R.string.unknown_title)
 
-    Surface(
-        onClick = onSelect,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = surfaceColor,
-        tonalElevation = 0.dp
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = stringResource(R.string.select_tracks)
+            )
+            .background(
+                if (selectionMode && selected) {
+                    brand.accentSoft
+                } else {
+                    androidx.compose.ui.graphics.Color.Transparent
+                }
+            )
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Artwork
+        if (selectionMode) {
+            SelectionMark(selected = selected)
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+
+        if (showArtwork) {
             AlbumArtwork(
                 track = track,
-                modifier = Modifier.size(50.dp),
-                cornerRadius = 11.dp
+                cornerRadius = 12.dp,
+                contentDescription = null,
+                modifier = Modifier.size(52.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
+        }
 
-            // Title + artist
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (isCurrent) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isCurrent) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_equalizer),
+                        contentDescription = null,
+                        tint = brand.accent,
+                        modifier = Modifier
+                            .size(14.dp)
+                            .padding(end = 2.dp)
                     )
-                    // Animated equalizer badge when this track is active
-                    if (isCurrent && isPlaying) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            painter = painterResource(R.drawable.ic_equalizer),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(5.dp))
                 }
                 Text(
-                    text = artist,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isCurrent) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    text = track.title.displayNameOrFallback(titleFallback),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-
-            // Duration
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.height(1.dp))
             Text(
-                text = formatDuration(track.durationMs),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                text = track.artist.displayNameOrFallback(artistFallback),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
+        }
 
-            // Favourite toggle
-            IconButton(
-                onClick = onToggleFavorite,
-                modifier = Modifier.size(38.dp)
+        if (!selectionMode) {
+            val label = trailingLabel ?: formatDuration(track.durationMs)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        onClick = onToggleFavorite,
+                        onLongClick = onMore
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isFavorite) Icons.Filled.Favorite
-                    else Icons.Filled.FavoriteBorder,
+                    imageVector = Icons.Filled.Favorite,
                     contentDescription = stringResource(
                         if (isFavorite) R.string.remove_from_favorites
                         else R.string.add_to_favorites
                     ),
-                    tint = if (isFavorite) {
-                        MaterialTheme.colorScheme.tertiary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    },
-                    modifier = Modifier.size(18.dp)
+                    tint = if (isFavorite) brand.accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                    modifier = Modifier.size(17.dp)
                 )
             }
-
-            // Overflow menu
-            if (hasMenu) {
-                Box {
-                    IconButton(
-                        onClick = { menuExpanded = true },
-                        modifier = Modifier.size(38.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.MoreVert,
-                            contentDescription = stringResource(R.string.more_options),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
-                    ) {
-                        onPlayNext?.let { action ->
-                            TrackMenuItem(
-                                label = stringResource(R.string.queue_play_next),
-                                onClick = { menuExpanded = false; action() }
-                            )
-                        }
-                        onAddToQueue?.let { action ->
-                            TrackMenuItem(
-                                label = stringResource(R.string.queue_add),
-                                onClick = { menuExpanded = false; action() }
-                            )
-                        }
-                        onAddToPlaylist?.let { action ->
-                            TrackMenuItem(
-                                label = stringResource(R.string.playlist_add_to),
-                                onClick = { menuExpanded = false; action() }
-                            )
-                        }
-                        onRemoveFromPlaylist?.let { action ->
-                            TrackMenuItem(
-                                label = stringResource(R.string.playlist_remove_track),
-                                onClick = { menuExpanded = false; action() }
-                            )
-                        }
-                    }
-                }
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .combinedClickable(onClick = onMore, onLongClick = onMore),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.MoreVert,
+                    contentDescription = stringResource(R.string.more_options),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(19.dp)
+                )
             }
         }
     }
 }
 
+/** Animated circular selection indicator shared by every selectable library. */
 @Composable
-private fun TrackMenuItem(label: String, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(label) },
-        onClick = onClick
-    )
-}
-
-/**
- * Compact card used in Home screen carousels (Recently Played, Favorites).
- */
-@Composable
-fun CompactTrackCard(
-    track: AudioTrack,
-    onClick: () -> Unit,
+fun SelectionMark(
+    selected: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val unknownArtist = stringResource(R.string.unknown_artist)
-    val unknownTitle  = stringResource(R.string.unknown_title)
+    val brand = LocalTechyBrand.current
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.9f,
+        animationSpec = tween(140),
+        label = "selectionScale"
+    )
+    Box(
+        modifier = modifier
+            .size(24.dp)
+            .scale(scale)
+            .clip(CircleShape)
+            .background(
+                if (selected) brand.accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                tint = androidx.compose.ui.graphics.Color.White,
+                modifier = Modifier.size(15.dp)
+            )
+        }
+    }
+}
+
+/** Compact album/artist tile used by the horizontal rows on Home and Albums. */
+@Composable
+fun AlbumTile(
+    track: AudioTrack?,
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 152.dp
+) {
     Column(
         modifier = modifier
-            .width(132.dp)
-            .clickable(onClick = onClick)
+            .width(size)
+            .clip(RoundedCornerShape(20.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onClick)
     ) {
-        AlbumArtwork(
-            track = track,
-            modifier = Modifier.size(132.dp),
-            cornerRadius = 16.dp
-        )
-        Spacer(modifier = Modifier.size(8.dp))
+        if (track != null) {
+            AlbumArtwork(
+                track = track,
+                cornerRadius = 18.dp,
+                contentDescription = null,
+                modifier = Modifier.size(size)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(size)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            )
+        }
+        Spacer(modifier = Modifier.height(9.dp))
         Text(
-            text = track.title.displayNameOrFallback(unknownTitle),
+            text = title,
             style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Text(
-            text = track.artist.displayNameOrFallback(unknownArtist),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (!subtitle.isNullOrBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Small helper row used in horizontal card carousels. */
+@Composable
+fun TileRow(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        content()
     }
 }

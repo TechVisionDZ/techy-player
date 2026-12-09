@@ -1,9 +1,7 @@
 package com.techvisiondz.techyplayer.ui.screen
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,45 +13,60 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
+import com.techvisiondz.techyplayer.media.model.AudioTrack
+import com.techvisiondz.techyplayer.media.model.VideoItem
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoViewModel
-import com.techvisiondz.techyplayer.ui.component.CompactTrackCard
-import com.techvisiondz.techyplayer.ui.component.EmptyState
-import com.techvisiondz.techyplayer.ui.component.LoadingState
-import com.techvisiondz.techyplayer.ui.component.PermissionPrompt
-import com.techvisiondz.techyplayer.ui.component.SectionHeader
-import com.techvisiondz.techyplayer.ui.component.TrackRow
-import com.techvisiondz.techyplayer.ui.util.Greeting
+import com.techvisiondz.techyplayer.ui.component.AlbumArtwork
+import com.techvisiondz.techyplayer.ui.component.AlbumTile
+import com.techvisiondz.techyplayer.ui.component.TechyIconButton
+import com.techvisiondz.techyplayer.ui.component.TechyLargeHeader
+import com.techvisiondz.techyplayer.ui.component.TechyRoundAction
+import com.techvisiondz.techyplayer.ui.component.TechySectionHeader
+import com.techvisiondz.techyplayer.ui.component.TechyStatePanel
+import com.techvisiondz.techyplayer.ui.component.VideoCard
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
+import com.techvisiondz.techyplayer.ui.util.displayNameOrFallback
+import com.techvisiondz.techyplayer.ui.util.formatDuration
 import com.techvisiondz.techyplayer.ui.util.greetingForHour
 import java.util.Calendar
 
+/**
+ * Home dashboard. It opens with the apple-style large greeting, then a hero
+ * card for the current track, quick shortcuts and horizontally scrolling rows
+ * of recently played, recently added and video content.
+ */
 @Composable
 fun HomeScreen(
-    viewModel: PlaybackViewModel,
+    playbackViewModel: PlaybackViewModel,
     videoViewModel: VideoViewModel,
     hasAudioPermission: Boolean,
     audioPermissionDenied: Boolean,
@@ -63,349 +76,468 @@ fun HomeScreen(
     onOpenMusic: () -> Unit,
     onOpenVideos: () -> Unit,
     onOpenNowPlaying: () -> Unit,
+    onOpenFavorites: () -> Unit,
+    onOpenPlaylists: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onPlayVideo: (List<VideoItem>, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tracks        by viewModel.tracks.collectAsStateWithLifecycle()
-    val isLoading     by viewModel.isLoading.collectAsStateWithLifecycle()
-    val loadError     by viewModel.loadError.collectAsStateWithLifecycle()
-    val recentTracks  by viewModel.recentTracks.collectAsStateWithLifecycle()
-    val favoriteIds   by viewModel.favoriteIds.collectAsStateWithLifecycle()
-    val currentTrack  by viewModel.currentTrack.collectAsStateWithLifecycle()
-    val isPlaying     by viewModel.isPlaying.collectAsStateWithLifecycle()
-    val videos        by videoViewModel.videos.collectAsStateWithLifecycle()
-    val videosLoading by videoViewModel.isLoading.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+    val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
-    val context = LocalContext.current
-    val audioPermission = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            Manifest.permission.READ_MEDIA_AUDIO
-        else Manifest.permission.READ_EXTERNAL_STORAGE
+    val tracks by playbackViewModel.tracks.collectAsStateWithLifecycle()
+    val isLoading by playbackViewModel.isLoading.collectAsStateWithLifecycle()
+    val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
+    val recentTracks by playbackViewModel.recentTracks.collectAsStateWithLifecycle()
+    val favoriteIds by playbackViewModel.favoriteIds.collectAsStateWithLifecycle()
+    val videos by videoViewModel.videos.collectAsStateWithLifecycle()
+
+    val greeting = when (greetingForHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))) {
+        com.techvisiondz.techyplayer.ui.util.Greeting.MORNING ->
+            stringResource(R.string.home_greeting_morning)
+        com.techvisiondz.techyplayer.ui.util.Greeting.AFTERNOON ->
+            stringResource(R.string.home_greeting_afternoon)
+        com.techvisiondz.techyplayer.ui.util.Greeting.EVENING ->
+            stringResource(R.string.home_greeting_evening)
     }
-    val showRationale = (context as? ComponentActivity)
-        ?.shouldShowRequestPermissionRationale(audioPermission) == true
 
     val recentlyAdded = remember(tracks) {
-        tracks.sortedByDescending { it.dateAddedMs }.take(5)
+        tracks.sortedByDescending { it.dateAddedMs }
+            .distinctBy { it.album to it.artist }
+            .take(12)
     }
-    val favoriteTracks = remember(tracks, favoriteIds) {
-        tracks.filter { it.id in favoriteIds }
+    val favorites = remember(tracks, favoriteIds) {
+        tracks.filter { favoriteIds.contains(it.id) }
     }
+    val heroTrack = currentTrack ?: recentTracks.firstOrNull() ?: tracks.firstOrNull()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            contentPadding = PaddingValues(bottom = 24.dp)
         ) {
-            // ── Header ──────────────────────────────────────────────────
-            item { HomeHeader() }
-
-            // ── Quick access cards ──────────────────────────────────────
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickAccessCard(
-                        iconRes = R.drawable.ic_music_note,
-                        title = stringResource(R.string.home_quick_music),
-                        subtitle = when {
-                            !hasAudioPermission -> stringResource(R.string.home_browse)
-                            isLoading -> stringResource(R.string.loading)
-                            else -> pluralStringResource(
-                                R.plurals.music_track_count, tracks.size, tracks.size
-                            )
-                        },
-                        onClick = onOpenMusic,
-                        modifier = Modifier.weight(1f)
-                    )
-                    QuickAccessCard(
-                        iconRes = R.drawable.ic_video_library,
-                        title = stringResource(R.string.home_quick_videos),
-                        subtitle = when {
-                            !hasVideoPermission -> stringResource(R.string.home_browse)
-                            videosLoading -> stringResource(R.string.loading)
-                            else -> pluralStringResource(
-                                R.plurals.videos_count, videos.size, videos.size
-                            )
-                        },
-                        onClick = onOpenVideos,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                TechyLargeHeader(
+                    title = greeting,
+                    subtitle = stringResource(R.string.home_subline),
+                    collapsed = collapsed,
+                    actions = {
+                        TechyIconButton(
+                            icon = Icons.Filled.Search,
+                            contentDescription = stringResource(R.string.search),
+                            onClick = onOpenSearch,
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                )
             }
 
-            // ── State-dependent content ─────────────────────────────────
-            when {
-                !hasAudioPermission -> item {
-                    PermissionPrompt(
-                        iconRes = R.drawable.ic_music_note,
+            if (!hasAudioPermission) {
+                item {
+                    TechyStatePanel(
                         title = stringResource(R.string.audio_permission_title),
-                        description = stringResource(
+                        message = stringResource(
                             if (audioPermissionDenied) R.string.audio_permission_denied
-                            else R.string.audio_permission_required
+                            else R.string.audio_permission_explanation
                         ),
-                        actionLabel = stringResource(R.string.retry_permission),
-                        onAction = onRequestAudioPermission,
-                        showSettingsHint = audioPermissionDenied && !showRationale,
-                        settingsLabel = stringResource(R.string.open_app_settings),
-                        onOpenSettings = onOpenAppSettings
+                        icon = painterResource(R.drawable.ic_music_note),
+                        primaryLabel = stringResource(R.string.retry_permission),
+                        onPrimary = onRequestAudioPermission,
+                        secondaryLabel = stringResource(R.string.open_app_settings),
+                        onSecondary = onOpenAppSettings
                     )
                 }
-
-                isLoading -> item {
-                    LoadingState(label = stringResource(R.string.home_loading))
-                }
-
-                loadError && tracks.isEmpty() -> item {
-                    EmptyState(
-                        iconRes = R.drawable.ic_info,
-                        title = stringResource(R.string.library_load_error_title),
-                        description = stringResource(R.string.library_load_error_body),
-                        actionLabel = stringResource(R.string.refresh),
-                        onAction = viewModel::loadTracks
+            } else if (isLoading && tracks.isEmpty()) {
+                item {
+                    com.techvisiondz.techyplayer.ui.component.TechyLoadingState(
+                        message = stringResource(R.string.home_loading)
                     )
                 }
-
-                tracks.isEmpty() -> item {
-                    EmptyState(
-                        iconRes = R.drawable.ic_music_note,
+            } else if (tracks.isEmpty()) {
+                item {
+                    TechyStatePanel(
                         title = stringResource(R.string.home_library_empty_title),
-                        description = stringResource(R.string.home_library_empty_body),
-                        actionLabel = stringResource(R.string.refresh),
-                        onAction = viewModel::loadTracks
+                        message = stringResource(R.string.home_library_empty_body),
+                        icon = painterResource(R.drawable.ic_music_note),
+                        primaryLabel = stringResource(R.string.retry_permission),
+                        onPrimary = playbackViewModel::loadTracks
                     )
                 }
-
-                else -> {
-                    // Recently played carousel
+            } else {
+                if (heroTrack != null) {
                     item {
-                        SectionHeader(
-                            title = stringResource(R.string.home_recently_played),
-                            actionLabel = stringResource(R.string.see_all),
-                            onAction = onOpenMusic
+                        LiveHeroCard(
+                            playbackViewModel = playbackViewModel,
+                            heroTrack = heroTrack,
+                            onOpen = onOpenNowPlaying,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        if (recentTracks.isEmpty()) {
-                            SectionHint(stringResource(R.string.home_no_recent))
-                        } else {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                items(recentTracks, key = { it.id }) { track ->
-                                    CompactTrackCard(
-                                        track = track,
-                                        onClick = {
-                                            viewModel.selectTrack(track)
-                                            onOpenNowPlaying()
-                                        }
-                                    )
-                                }
-                            }
-                        }
                     }
+                }
 
-                    // Recently added list
-                    item {
-                        SectionHeader(title = stringResource(R.string.home_recently_added))
-                        Spacer(modifier = Modifier.height(12.dp))
-                        if (recentlyAdded.isEmpty()) {
-                            SectionHint(stringResource(R.string.home_no_recent_added))
-                        } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                recentlyAdded.forEach { track ->
-                                    TrackRow(
-                                        track = track,
-                                        isCurrent = currentTrack?.id == track.id,
-                                        isPlaying = isPlaying,
-                                        isFavorite = track.id in favoriteIds,
-                                        onSelect = {
-                                            viewModel.selectTrack(track)
-                                            onOpenNowPlaying()
-                                        },
-                                        onToggleFavorite = { viewModel.toggleFavorite(track.id) }
-                                    )
-                                }
-                            }
+                item {
+                    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 22.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ShortcutTile(
+                                title = stringResource(R.string.home_favorites),
+                                subtitle = pluralStringResource(
+                                    R.plurals.music_track_count,
+                                    favorites.size,
+                                    favorites.size
+                                ),
+                                icon = painterResource(R.drawable.ic_music_note),
+                                onClick = onOpenFavorites,
+                                modifier = Modifier.weight(1f)
+                            )
+                            ShortcutTile(
+                                title = stringResource(R.string.playlists_title),
+                                subtitle = stringResource(R.string.playlists_open),
+                                icon = painterResource(R.drawable.ic_playlist),
+                                onClick = onOpenPlaylists,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ShortcutTile(
+                                title = stringResource(R.string.nav_music),
+                                subtitle = pluralStringResource(
+                                    R.plurals.music_track_count,
+                                    tracks.size,
+                                    tracks.size
+                                ),
+                                icon = painterResource(R.drawable.ic_music_note),
+                                onClick = onOpenMusic,
+                                modifier = Modifier.weight(1f)
+                            )
+                            ShortcutTile(
+                                title = stringResource(R.string.nav_videos),
+                                subtitle = pluralStringResource(
+                                    R.plurals.videos_count,
+                                    videos.size,
+                                    videos.size
+                                ),
+                                icon = painterResource(R.drawable.ic_video_library),
+                                onClick = onOpenVideos,
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
+                }
 
-                    // Favorites carousel
+                if (recentTracks.isNotEmpty()) {
                     item {
-                        SectionHeader(title = stringResource(R.string.home_favorites))
-                        Spacer(modifier = Modifier.height(12.dp))
-                        if (favoriteTracks.isEmpty()) {
-                            SectionHint(stringResource(R.string.home_no_favorites))
-                        } else {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                items(favoriteTracks, key = { it.id }) { track ->
-                                    CompactTrackCard(
-                                        track = track,
-                                        onClick = {
-                                            viewModel.selectTrack(track)
-                                            onOpenNowPlaying()
-                                        }
-                                    )
-                                }
+                        TechySectionHeader(
+                            title = stringResource(R.string.home_recently_played),
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+                    item {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            items(recentTracks, key = { it.id }) { track ->
+                                AlbumTile(
+                                    track = track,
+                                    title = track.title.displayNameOrFallback(
+                                        stringResource(R.string.unknown_title)
+                                    ),
+                                    subtitle = track.artist.displayNameOrFallback(
+                                        stringResource(R.string.unknown_artist)
+                                    ),
+                                    onClick = {
+                                        playbackViewModel.selectTrack(track)
+                                        onOpenNowPlaying()
+                                    }
+                                )
                             }
                         }
                     }
+                }
+
+                if (recentlyAdded.isNotEmpty()) {
+                    item {
+                        TechySectionHeader(
+                            title = stringResource(R.string.home_recently_added),
+                            actionLabel = stringResource(R.string.see_all),
+                            onAction = onOpenMusic,
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+                    item {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            items(recentlyAdded, key = { "album-${it.id}" }) { track ->
+                                AlbumTile(
+                                    track = track,
+                                    title = track.album.displayNameOrFallback(
+                                        stringResource(R.string.unknown_album)
+                                    ),
+                                    subtitle = track.artist.displayNameOrFallback(
+                                        stringResource(R.string.unknown_artist)
+                                    ),
+                                    onClick = { playbackViewModel.selectTrack(track) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (videos.isNotEmpty() && hasVideoPermission) {
+                    item {
+                        TechySectionHeader(
+                            title = stringResource(R.string.nav_videos),
+                            actionLabel = stringResource(R.string.see_all),
+                            onAction = onOpenVideos,
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+                    item {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            items(videos.take(8).withIndex().toList(), key = { it.value.id }) { entry ->
+                                VideoCard(
+                                    video = entry.value,
+                                    isFavorite = false,
+                                    onClick = { onPlayVideo(videos, entry.index) },
+                                    onLongClick = { onPlayVideo(videos, entry.index) },
+                                    onToggleFavorite = { videoViewModel.toggleFavorite(entry.value.id) },
+                                    modifier = Modifier.width(230.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(28.dp))
+                Text(
+                    text = stringResource(R.string.about_copyright),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(
+    track: AudioTrack,
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    onOpen: () -> Unit,
+    onPlayPause: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val brand = LocalTechyBrand.current
+    val progress = if (durationMs > 0L) {
+        (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(brand.heroStart, brand.heroEnd)
+                )
+            )
+            .clickable(onClick = onOpen)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AlbumArtwork(
+                track = track,
+                cornerRadius = 18.dp,
+                contentDescription = null,
+                modifier = Modifier.size(86.dp)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.now_playing).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.78f),
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = track.title.displayNameOrFallback(
+                        stringResource(R.string.unknown_title)
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = track.artist.displayNameOrFallback(
+                        stringResource(R.string.unknown_artist)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.25f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progress)
+                            .height(3.dp)
+                            .background(Color.White)
+                    )
+                }
+                if (durationMs > 0L) {
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Text(
+                        text = "${formatDuration(positionMs)} / ${formatDuration(durationMs)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            androidx.compose.material3.Surface(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .clickable(onClick = onPlayPause),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = Color.White,
+                contentColor = brand.heroStart,
+                shadowElevation = 4.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(
+                            if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
+                        ),
+                        contentDescription = stringResource(
+                            if (isPlaying) R.string.pause else R.string.play
+                        ),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// HomeHeader — greeting + app title with violet accent
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Subscribes to the playback ticker on its own so the 500 ms progress update
+ * recomposes only the hero card, not the whole Home list.
+ */
 @Composable
-private fun HomeHeader() {
-    val greeting = remember {
-        greetingForHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
-    }
-    val greetingText = stringResource(
-        when (greeting) {
-            Greeting.MORNING   -> R.string.home_greeting_morning
-            Greeting.AFTERNOON -> R.string.home_greeting_afternoon
-            Greeting.EVENING   -> R.string.home_greeting_evening
-        }
+private fun LiveHeroCard(
+    playbackViewModel: PlaybackViewModel,
+    heroTrack: AudioTrack,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
+    val isPlaying by playbackViewModel.isPlaying.collectAsStateWithLifecycle()
+    val positionMs by playbackViewModel.positionMs.collectAsStateWithLifecycle()
+    val durationMs by playbackViewModel.durationMs.collectAsStateWithLifecycle()
+    val isCurrent = currentTrack?.id == heroTrack.id
+    HeroCard(
+        track = heroTrack,
+        isPlaying = isPlaying && isCurrent,
+        positionMs = if (isCurrent) positionMs else 0L,
+        durationMs = if (isCurrent && durationMs > 0L) durationMs else heroTrack.durationMs,
+        onOpen = onOpen,
+        onPlayPause = {
+            if (isCurrent) playbackViewModel.togglePlayPause()
+            else playbackViewModel.selectTrack(heroTrack)
+        },
+        modifier = modifier
     )
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            // Greeting pill label
-            Text(
-                text = greetingText,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(5.dp))
-            Text(
-                text = stringResource(R.string.home_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        // Gradient icon badge
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.secondary
-                        )
-                    ),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_music_note),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-    }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// QuickAccessCard — music / video library shortcut cards
-// ─────────────────────────────────────────────────────────────────────────────
 @Composable
-private fun QuickAccessCard(
-    iconRes: Int,
+private fun ShortcutTile(
     title: String,
     subtitle: String,
+    icon: androidx.compose.ui.graphics.painter.Painter,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 2.dp
+    val brand = LocalTechyBrand.current
+    androidx.compose.material3.Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 0.dp
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                        CircleShape
-                    ),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(brand.accentSoft),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(iconRes),
+                    painter = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
+                    tint = brand.accent,
+                    modifier = Modifier.size(18.dp)
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// SectionHint — small inline hint when section is empty
-// ─────────────────────────────────────────────────────────────────────────────
-@Composable
-private fun SectionHint(text: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_music_note),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(16.dp)
-            )
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

@@ -16,6 +16,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
@@ -34,6 +35,7 @@ import com.techvisiondz.techyplayer.media.service.PlaybackService
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -118,19 +120,40 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     private var pendingSelection: AudioTrack? = null
     private var lastRecordedMediaId: String? = null
 
+    /** Id -> track index, rebuilt only when the library changes. */
+    private var tracksById: Map<String, AudioTrack> = emptyMap()
+
+    /** Set when the player timeline changes so the queue is not rebuilt per tick. */
+    private var queueDirty = true
+
+    /** Coalesces the bursts of MediaStore notifications into one reload. */
+    private var reloadJob: Job? = null
+
     /**
      * Keeps All/Artists/Albums/Folders synchronized when files are added,
      * removed or renamed outside the app.
      */
     private val libraryObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
-            loadTracks()
+            reloadJob?.cancel()
+            reloadJob = viewModelScope.launch {
+                delay(LIBRARY_RELOAD_DEBOUNCE_MS)
+                loadTracks()
+            }
         }
     }
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             syncPlaybackState()
+        }
+
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            queueDirty = true
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            queueDirty = true
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -201,6 +224,8 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
                     audioRepository.getAllTracks()
                 }
                 _tracks.value = discoveredTracks
+                tracksById = discoveredTracks.associateBy { it.id }
+                queueDirty = true
                 refreshRecentTracks()
                 syncPlaybackState()
             } catch (exception: CancellationException) {
@@ -397,9 +422,37 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         publishPlaylists(playlistRepository.removeTrack(playlistId, trackId))
     }
 
-    fun tracksForPlaylist(playlist: Playlist): List<AudioTrack> {
-        val tracksById = _tracks.value.associateBy { it.id }
-        return playlist.trackIds.mapNotNull { tracksById[it] }
+    fun tracksForPlaylist(playlist: Playlist): List<AudioTrack> =
+        playlist.trackIds.mapNotNull { tracksById[it] }
+
+    /** Bulk add used by the library multi-selection toolbar. */
+    fun addTracksToPlaylist(playlistId: String, trackIds: List<String>) {
+        if (trackIds.isEmpty()) return
+        publishPlaylists(playlistRepository.addTracks(playlistId, trackIds))
+    }
+
+    /** Resolves a set of track ids against the current library. */
+    fun tracksForIds(ids: Collection<String>): List<AudioTrack> {
+        if (ids.isEmpty()) return emptyList()
+        return ids.mapNotNull { tracksById[it] }
+    }
+
+    val favoriteTracks: List<AudioTrack>
+        get() {
+            val favorites = _favoriteIds.value
+            return _tracks.value.filter { favorites.contains(it.id) }
+        }
+
+    /** Starts a collection with an explicit shuffle preference. */
+    fun playCollection(tracks: List<AudioTrack>, shuffle: Boolean, startIndex: Int = 0) {
+        if (tracks.isEmpty()) return
+        setShuffleEnabled(shuffle)
+        playTracks(tracks, startIndex.coerceIn(0, tracks.lastIndex))
+    }
+
+    /** Reloads the library after files were deleted through MediaStore. */
+    fun refreshAfterDeletion() {
+        loadTracks()
     }
 
     fun playPlaylist(playlist: Playlist, startTrackId: String? = null) {
@@ -535,7 +588,6 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun refreshRecentTracks() {
-        val tracksById = _tracks.value.associateBy { it.id }
         _recentTracks.value = _recentTrackIds.value.mapNotNull { tracksById[it] }
     }
 
@@ -560,7 +612,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
             _recentTrackIds.value = appPreferences.recordPlayed(mediaId)
             refreshRecentTracks()
         }
-        _currentTrack.value = _tracks.value.firstOrNull { it.id == mediaId }
+        _currentTrack.value = mediaId?.let { tracksById[it] }
         syncQueue(player)
         updateSleepTimerRemaining()
     }
@@ -573,24 +625,29 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         }
 
         val count = player.mediaItemCount
-        val tracksById = _tracks.value.associateBy { it.id }
-        val entries = buildList(count) {
-            for (index in 0 until count) {
-                val item = player.getMediaItemAt(index)
-                val track = tracksById[item.mediaId]
-                add(
-                    QueueEntry(
-                        index = index,
-                        mediaId = item.mediaId,
-                        track = track,
-                        title = track?.title ?: item.mediaMetadata.title?.toString().orEmpty(),
-                        artist = track?.artist ?: item.mediaMetadata.artist?.toString().orEmpty(),
-                        durationMs = track?.durationMs ?: 0L
+        if (queueDirty || _queue.value.size != count) {
+            queueDirty = false
+            val index = tracksById
+            val entries = buildList(count) {
+                for (position in 0 until count) {
+                    val item = player.getMediaItemAt(position)
+                    val track = index[item.mediaId]
+                    add(
+                        QueueEntry(
+                            index = position,
+                            mediaId = item.mediaId,
+                            track = track,
+                            title = track?.title
+                                ?: item.mediaMetadata.title?.toString().orEmpty(),
+                            artist = track?.artist
+                                ?: item.mediaMetadata.artist?.toString().orEmpty(),
+                            durationMs = track?.durationMs ?: 0L
+                        )
                     )
-                )
+                }
             }
+            if (_queue.value != entries) _queue.value = entries
         }
-        if (_queue.value != entries) _queue.value = entries
         val currentIndex =
             player.currentMediaItemIndex.takeIf { it in 0 until count } ?: -1
         if (_currentQueueIndex.value != currentIndex) {
@@ -644,5 +701,6 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
 
     private companion object {
         const val TAG = "PlaybackViewModel"
+        const val LIBRARY_RELOAD_DEBOUNCE_MS = 350L
     }
 }

@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.techvisiondz.techyplayer.data.AppPreferences
+import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.viewmodel.LyricsViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
 import com.techvisiondz.techyplayer.media.viewmodel.VideoPlayerViewModel
@@ -41,8 +42,8 @@ class MainActivity : BaseActivity() {
             val videoPlayerViewModel: VideoPlayerViewModel = viewModel()
             val lyricsViewModel: LyricsViewModel = viewModel()
             val preferences = remember { AppPreferences(this) }
-            var themeMode by remember { mutableStateOf(preferences.themeMode) }
             var languageMode by remember { mutableStateOf(preferences.languageMode) }
+            var themeMode by remember { mutableStateOf(preferences.themeMode) }
 
             val audioPermission = remember { audioPermissionForCurrentApi() }
             val videoPermission = remember { videoPermissionForCurrentApi() }
@@ -129,6 +130,11 @@ class MainActivity : BaseActivity() {
                 }
             }
 
+            LaunchedEffect(Unit) {
+                // Clean up the preference key left behind by the removed themes system.
+                preferences.cleanupLegacyPreferences()
+            }
+
             TechyPlayerTheme(themeMode = themeMode) {
                 TechyPlayerApp(
                     playbackViewModel = playbackViewModel,
@@ -155,18 +161,18 @@ class MainActivity : BaseActivity() {
                     },
                     onOpenAppSettings = ::openAppSettings,
                     onOpenNotificationSettings = ::openNotificationSettings,
-                    themeMode = themeMode,
                     languageMode = languageMode,
-                    onThemeModeChange = { mode ->
-                        preferences.themeMode = mode
-                        themeMode = mode
-                    },
                     onLanguageModeChange = { mode ->
                         if (mode != languageMode) {
                             preferences.languageMode = mode
                             languageMode = mode
                             this@MainActivity.recreate()
                         }
+                    },
+                    themeMode = themeMode,
+                    onThemeModeChange = { mode: ThemeMode ->
+                        preferences.themeMode = mode
+                        themeMode = mode
                     }
                 )
             }

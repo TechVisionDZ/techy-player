@@ -1,10 +1,9 @@
 package com.techvisiondz.techyplayer.ui.screen
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,283 +11,246 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
-import com.techvisiondz.techyplayer.media.model.EqualizerBand
+import com.techvisiondz.techyplayer.media.PlaybackCommands
 import com.techvisiondz.techyplayer.media.viewmodel.PlaybackViewModel
-import com.techvisiondz.techyplayer.ui.component.EmptyState
-import com.techvisiondz.techyplayer.ui.component.LoadingState
+import com.techvisiondz.techyplayer.ui.component.TechyBackground
+import com.techvisiondz.techyplayer.ui.component.TechyDivider
+import com.techvisiondz.techyplayer.ui.component.TechyGroup
+import com.techvisiondz.techyplayer.ui.component.TechyIconBadge
+import com.techvisiondz.techyplayer.ui.component.TechyIconButton
+import com.techvisiondz.techyplayer.ui.component.TechyInlineBar
+import com.techvisiondz.techyplayer.ui.component.TechyStatePanel
+import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
 import com.techvisiondz.techyplayer.ui.util.formatBandFrequency
 import com.techvisiondz.techyplayer.ui.util.formatBandLevelDb
-import kotlin.math.roundToInt
 
 /**
- * Full-screen equalizer overlay. The actual effect lives in PlaybackService;
- * this screen only observes a snapshot and sends session commands.
+ * Equalizer screen: an enable switch, horizontally scrolling presets and one
+ * slider per frequency band, all rendered with the new card and control style.
  */
 @Composable
 fun EqualizerScreen(
     viewModel: PlaybackViewModel,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    onBack: () -> Unit
 ) {
+    val brand = LocalTechyBrand.current
     val state by viewModel.equalizerState.collectAsStateWithLifecycle()
 
-    BackHandler(onBack = onBack)
-    LaunchedEffect(Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) {
         viewModel.refreshEqualizer()
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back)
-                )
-            }
-            Text(
-                text = stringResource(R.string.equalizer_title),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f)
+    TechyBackground(accentAlpha = 0.08f) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TechyInlineBar(
+                title = stringResource(R.string.equalizer_title),
+                leading = {
+                    TechyIconButton(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.back),
+                        onClick = onBack
+                    )
+                }
             )
-            Spacer(modifier = Modifier.size(48.dp))
-        }
 
-        when {
-            !state.queried -> {
-                LoadingState(
-                    label = stringResource(R.string.equalizer_loading),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            !state.supported -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
+            when {
+                !state.queried -> Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 60.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    EmptyState(
-                        iconRes = R.drawable.ic_equalizer,
-                        title = stringResource(R.string.equalizer_unavailable_title),
-                        description = stringResource(R.string.equalizer_unavailable_body),
-                        actionLabel = stringResource(R.string.refresh),
-                        onAction = viewModel::refreshEqualizer
+                    CircularProgressIndicator(
+                        color = brand.accent,
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(28.dp)
                     )
-                }
-            }
-
-            else -> {
-                EqualizerContent(
-                    enabled = state.enabled,
-                    bands = state.bands,
-                    presets = state.presets,
-                    presetIndex = state.presetIndex,
-                    minLevelMb = state.minLevelMb,
-                    maxLevelMb = state.maxLevelMb,
-                    onEnabledChange = viewModel::setEqualizerEnabled,
-                    onPresetSelected = viewModel::setEqualizerPreset,
-                    onBandLevelCommitted = viewModel::setEqualizerBandLevel
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EqualizerContent(
-    enabled: Boolean,
-    bands: List<EqualizerBand>,
-    presets: List<String>,
-    presetIndex: Int,
-    minLevelMb: Int,
-    maxLevelMb: Int,
-    onEnabledChange: (Boolean) -> Unit,
-    onPresetSelected: (Int) -> Unit,
-    onBandLevelCommitted: (Int, Int) -> Unit
-) {
-    var localLevels by remember(bands) {
-        mutableStateOf(bands.associate { it.index to it.levelMb })
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, bottom = 28.dp)
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .background(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.shapes.medium
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_equalizer),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                    Spacer(modifier = Modifier.height(14.dp))
                     Text(
-                        text = stringResource(R.string.equalizer_enable),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Text(
-                        text = stringResource(R.string.equalizer_enable_description),
-                        style = MaterialTheme.typography.bodySmall,
+                        text = stringResource(R.string.equalizer_loading),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(checked = enabled, onCheckedChange = onEnabledChange)
-            }
-        }
 
-        if (presets.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = stringResource(R.string.equalizer_presets),
-                style = MaterialTheme.typography.titleSmall
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                itemsIndexed(presets) { index, preset ->
-                    FilterChip(
-                        selected = presetIndex == index,
-                        onClick = { onPresetSelected(index) },
-                        label = { Text(preset) }
-                    )
-                }
-            }
-            if (presetIndex == -1) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.equalizer_custom_tuning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                !state.supported -> TechyStatePanel(
+                    title = stringResource(R.string.equalizer_unavailable_title),
+                    message = stringResource(R.string.equalizer_unavailable_body),
+                    icon = painterResource(R.drawable.ic_equalizer)
                 )
-            }
-        }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        bands.forEach { band ->
-            EqualizerBandSlider(
-                band = band,
-                levelMb = localLevels[band.index] ?: band.levelMb,
-                minLevelMb = minLevelMb,
-                maxLevelMb = maxLevelMb,
-                onLevelChange = { level ->
-                    localLevels = localLevels + (band.index to level)
-                },
-                onLevelChangeFinished = {
-                    onBandLevelCommitted(
-                        band.index,
-                        localLevels[band.index] ?: band.levelMb
-                    )
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 26.dp)
+                ) {
+                    item {
+                        TechyGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TechyIconBadge(painter = painterResource(R.drawable.ic_equalizer))
+                                Spacer(modifier = Modifier.width(13.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.equalizer_enable),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.equalizer_enable_description),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = state.enabled,
+                                    onCheckedChange = { viewModel.setEqualizerEnabled(it) }
+                                )
+                            }
+                            TechyDivider(startIndent = 16.dp)
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = stringResource(R.string.equalizer_presets),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    itemsIndexed(state.presets) { index, preset ->
+                                        val selected = state.presetIndex == index &&
+                                            state.presetIndex != PlaybackCommands.CUSTOM_PRESET
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (selected) {
+                                                        brand.accent
+                                                    } else {
+                                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                                    }
+                                                )
+                                                .clickable(enabled = state.enabled) {
+                                                    viewModel.setEqualizerPreset(index)
+                                                }
+                                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                        ) {
+                                            Text(
+                                                text = preset,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (selected) {
+                                                    androidx.compose.ui.graphics.Color.White
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurface
+                                                },
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        Text(
+                            text = stringResource(R.string.equalizer_custom_tuning),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(start = 22.dp, top = 24.dp, bottom = 10.dp)
+                        )
+                    }
+
+                    item {
+                        val range = state.minLevelMb.toFloat()..state.maxLevelMb.toFloat()
+                        TechyGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            state.bands.forEachIndexed { index, band ->
+                                val description = stringResource(
+                                    R.string.equalizer_band_content_description,
+                                    formatBandFrequency(band.centerMhz)
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = formatBandFrequency(band.centerMhz),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.width(58.dp)
+                                    )
+                                    Slider(
+                                        value = band.levelMb.toFloat().coerceIn(range),
+                                        onValueChange = {
+                                            viewModel.setEqualizerBandLevel(index, it.toInt())
+                                        },
+                                        valueRange = range,
+                                        enabled = state.enabled,
+                                        colors = SliderDefaults.colors(
+                                            thumbColor = brand.accent,
+                                            activeTrackColor = brand.accent,
+                                            inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 6.dp)
+                                            .semanticsDescription(description)
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.equalizer_level_db,
+                                            formatBandLevelDb(band.levelMb)
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.width(52.dp),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.End
+                                    )
+                                }
+                                if (index != state.bands.lastIndex) {
+                                    TechyDivider(startIndent = 16.dp)
+                                }
+                            }
+                        }
+                    }
                 }
-            )
-        }
-    }
-}
-
-@Composable
-private fun EqualizerBandSlider(
-    band: EqualizerBand,
-    levelMb: Int,
-    minLevelMb: Int,
-    maxLevelMb: Int,
-    onLevelChange: (Int) -> Unit,
-    onLevelChangeFinished: () -> Unit
-) {
-    val label = formatBandFrequency(band.centerMhz)
-    val bandDescription = stringResource(R.string.equalizer_band_content_description, label)
-    val rangeStart = minLevelMb.toFloat()
-    val rangeEnd = maxLevelMb.toFloat().takeIf { it > rangeStart } ?: (rangeStart + 1f)
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = stringResource(
-                    R.string.equalizer_level_db,
-                    formatBandLevelDb(levelMb)
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Slider(
-            value = levelMb.toFloat().coerceIn(rangeStart, rangeEnd),
-            onValueChange = { onLevelChange(it.roundToInt()) },
-            onValueChangeFinished = onLevelChangeFinished,
-            valueRange = rangeStart..rangeEnd,
-            modifier = Modifier.semantics {
-                contentDescription = bandDescription
             }
-        )
+        }
     }
 }
+
+private fun Modifier.semanticsDescription(description: String): Modifier =
+    this.semantics {
+        contentDescription = description
+    }

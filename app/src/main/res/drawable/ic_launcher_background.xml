@@ -13,12 +13,10 @@
                 android:endX="108"
                 android:endY="108"
                 android:type="linear">
-                <item android:offset="0.0" android:color="#FF0B162C" />
-                <item android:offset="0.5" android:color="#FF1E3A8A" />
-                <item android:offset="1.0" android:color="#FF030712" />
+                <item android:offset="0.0" android:color="#FF2FC3FF" />
+                <item android:offset="0.45" android:color="#FF0A6CFF" />
+                <item android:offset="1.0" android:color="#FF04208F" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Subtle glass reflection arc -->
-    <path android:pathData="M15,0 C50,15 85,15 108,0 L108,50 C85,65 50,65 15,50 Z" android:fillColor="#15FFFFFF" />
 </vector>

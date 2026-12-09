@@ -92,10 +92,6 @@
     <string name="video_card_label">Vidéo</string>
 
     <string name="settings_title">Paramètres</string>
-    <string name="settings_appearance">Apparence</string>
-    <string name="settings_theme_system">Par défaut du système</string>
-    <string name="settings_theme_light">Clair</string>
-    <string name="settings_theme_dark">Sombre</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Par défaut du système</string>
     <string name="language_arabic">العربية</string>
@@ -302,19 +298,6 @@
     <string name="lyrics_search_results">Résultats</string>
     <string name="lyrics_synced_badge">Synchronisées</string>
 
-    <string name="settings_themes">Thèmes</string>
-    <string name="settings_themes_description">Choisissez l’apparence de Techy Player.</string>
-    <string name="settings_theme_system_description">Suivre le réglage clair ou sombre de l’appareil.</string>
-    <string name="settings_theme_light_description">Une interface claire et lumineuse.</string>
-    <string name="settings_theme_dark_description">Une interface sombre confortable.</string>
-    <string name="settings_theme_amoled">Noir AMOLED</string>
-    <string name="settings_theme_amoled_description">Fonds entièrement noirs qui économisent l’énergie sur les écrans OLED.</string>
-    <string name="settings_theme_ocean">Océan</string>
-    <string name="settings_theme_ocean_description">Des tons bleus inspirés de la mer.</string>
-    <string name="settings_theme_sunset">Coucher de soleil</string>
-    <string name="settings_theme_sunset_description">Des tons orange et rose chaleureux.</string>
-    <string name="settings_theme_dynamic">Couleurs dynamiques</string>
-    <string name="settings_theme_dynamic_description">Utiliser les couleurs du fond d’écran (Android 12+).</string>
 
     <string name="notification_permission_missing">Autorisez les notifications pour voir les commandes de lecture et assurer une lecture fiable en arrière-plan.</string>
     <string name="notification_permission_allow">Autoriser les notifications</string>
@@ -348,4 +331,56 @@
     <string name="widget_idle_title">Techy Player</string>
     <string name="widget_idle_subtitle">Aucune lecture</string>
     <string name="widget_album_art">Pochette de l’album</string>
+
+
+    <!-- v1.2.0 interface -->
+    <string name="select_tracks">Sélectionner des titres</string>
+    <string name="delete_action">Supprimer</string>
+    <string name="delete_media_title">Supprimer les fichiers ?</string>
+    <string name="delete_permission_denied">La suppression a été refusée. Rien n’a été supprimé.</string>
+    <string name="song_label">titre</string>
+    <string name="video_label">vidéo</string>
+    <string name="shuffle_play">Lecture aléatoire</string>
+    <string name="home_subline">Votre musique et vos vidéos, toujours prêtes.</string>
+    <string name="no_favorites_title">Aucun favori</string>
+    <string name="no_video_favorites_body">Ajoutez des vidéos aux favoris pour les retrouver ici.</string>
+    <string name="search_placeholder">Rechercher musique et vidéos</string>
+    <string name="search_title">Rechercher dans votre bibliothèque</string>
+    <string name="search_body">Saisissez un titre, un artiste, un album ou une vidéo.</string>
+    <string name="settings_library">Bibliothèque</string>
+    <string name="settings_songs">Titres</string>
+    <string name="settings_manage_media">Gérer les médias</string>
+    <string name="settings_manage_media_description">Supprimez des titres et des vidéos depuis la bibliothèque.</string>
+    <string name="settings_equalizer_description">Ajustez le son à votre goût.</string>
+    <string name="settings_queue_description">Affichez et réorganisez la file de lecture.</string>
+    <string name="settings_sleep_timer_description">Arrêtez la lecture automatiquement.</string>
+    <string name="video_playlists_empty_body">Créez une liste pour regrouper vos vidéos.</string>
+
+    <plurals name="delete_media_body">
+        <item quantity="one">%1$d fichier sera supprimé définitivement. Cette action est irréversible.</item>
+        <item quantity="other">%1$d fichiers seront supprimés définitivement. Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="delete_media_success">
+        <item quantity="one">%1$d fichier supprimé.</item>
+        <item quantity="other">%1$d fichiers supprimés.</item>
+    </plurals>
+    <plurals name="playlist_items_count">
+        <item quantity="one">%1$d %2$s</item>
+        <item quantity="other">%1$d %2$s</item>
+    </plurals>
+    <plurals name="playlist_added_count">
+        <item quantity="one">%1$d titre ajouté à la liste.</item>
+        <item quantity="other">%1$d titres ajoutés à la liste.</item>
+    </plurals>
+    <plurals name="playlist_count">
+        <item quantity="one">%1$d liste de lecture</item>
+        <item quantity="other">%1$d listes de lecture</item>
+    </plurals>
+    <string name="settings_appearance">Apparence</string>
+    <string name="appearance_light">Clair</string>
+    <string name="appearance_dark">Sombre</string>
+    <string name="appearance_system">Suivre le système</string>
+    <string name="settings_appearance_description">Choisissez l’apparence de Techy Player. Techy Blue est conservé dans les deux modes.</string>
+    <string name="delete_media_cancelled">Suppression annulée. Rien n’a été supprimé.</string>
+    <string name="delete_media_partial">%1$d fichiers sur %2$d ont été supprimés. Les autres n’ont pas pu être supprimés.</string>
 </resources>
