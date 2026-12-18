@@ -1,0 +1,273 @@
+name: Google ADI Verification APK
+
+# Builds and signs the Google Android Developer Verification (ADI) APK for Techy Player.
+#
+# This workflow is triggered manually via workflow_dispatch. It injects the required
+# Google ADI registration properties file (adi-registration.properties) into assets,
+# builds a release APK using the production Keystore secrets, performs rigorous
+# automated validation of signature, certificate fingerprint, package name, and
+# ADI registration property, and produces a downloadable verification artifact.
+#
+# Required repository secrets:
+#   ANDROID_KEYSTORE_BASE64    base64 of the owner-provided .jks Keystore
+#   ANDROID_KEYSTORE_PASSWORD  Keystore password
+#   ANDROID_KEY_ALIAS          key alias inside the Keystore
+#   ANDROID_KEY_PASSWORD       key password
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'Optional note for this verification build'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adi-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-adi-verification:
+    name: Build and Verify Google ADI APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Install required Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "build-tools;37.0.0" > /dev/null
+          sdkmanager --install "platforms;android-37" > /dev/null 2>&1 ||
+            sdkmanager --install "platforms;android-37.0" > /dev/null
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Validate required secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Missing required repository secret(s): ${missing[*]}. Configure them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "All four required signing secrets are present."
+
+      - name: Decode owner-provided Keystore into temporary storage
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          SIGNING_DIR="$RUNNER_TEMP/signing"
+          mkdir -p "$SIGNING_DIR"
+          chmod 700 "$SIGNING_DIR"
+          KEYSTORE="$SIGNING_DIR/techy-player-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          if [ ! -s "$KEYSTORE" ]; then
+            echo "::error::Decoded Keystore is empty. ANDROID_KEYSTORE_BASE64 is invalid."
+            exit 1
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "Keystore decoded to temporary protected directory."
+
+      - name: Validate signing credentials and read certificate identity
+        env:
+          EXPECTED_FINGERPRINT_VARIABLE: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          REPORT="$RUNNER_TEMP/keytool-report.txt"
+          ERROR_REPORT="$RUNNER_TEMP/keytool-error.txt"
+          if ! keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_KEY_ALIAS" > "$REPORT" 2> "$ERROR_REPORT"; then
+            echo "::error::Could not open the Keystore with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS."
+            sed -n '1,5p' "$ERROR_REPORT"
+            exit 1
+          %fi
+
+          EXPECTED_SHA256="$(grep -Eo 'SHA256: [0-9A-Fa-f:]+' "$REPORT" | head -n 1 | sed 's/^SHA256: //' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          CERT_DN="$(grep -m 1 '^Owner:' "$REPORT" | sed 's/^Owner: //')"
+          if [ -z "$EXPECTED_SHA256" ] || [ -z "$CERT_DN" ]; then
+            echo "::error::Keystore does not expose a usable certificate for alias '$ANDROID_KEY_ALIAS'."
+            exit 1
+          fi
+
+          # Expected production fingerprint for Techy Player
+          PINNED_FINGERPRINT="51FB02C52AA147F54A828EC44908045E3472F0FC3F36D4506518193C2DD701FF"
+          if [ "$EXPECTED_SHA256" != "$PINNED_FINGERPRINT" ]; then
+            echo "::error::Keystore SHA-256 ($EXPECTED_SHA256) does not match expected production fingerprint ($PINNED_FINGERPRINT)."
+            exit 1
+          fi
+
+          {
+            echo "EXPECTED_CERT_SHA256=$EXPECTED_SHA256"
+            echo "EXPECTED_CERT_DN=$CERT_DN"
+          } >> "$GITHUB_ENV"
+
+      - name: Read version metadata
+        run: |
+          set -euo pipefail
+          INFO="$(./gradlew -q :app:printVersionInfo --no-daemon --console=plain | tr -d '\r')"
+          APPLICATION_ID="$(printf '%s\n' "$INFO" | sed -n 's/^applicationId=//p')"
+          VERSION_CODE="$(printf '%s\n' "$INFO" | sed -n 's/^versionCode=//p')"
+          VERSION_NAME="$(printf '%s\n' "$INFO" | sed -n 's/^versionName=//p')"
+          if [ -z "$APPLICATION_ID" ] || [ -z "$VERSION_CODE" ] || [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not read applicationId/versionCode/versionName from the build."
+            exit 1
+          fi
+          {
+            echo "APPLICATION_ID=$APPLICATION_ID"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "VERSION_NAME=$VERSION_NAME"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed Google ADI verification APK
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          printf 'CWS2H7PVKML5YAAAAAAAAAAAAA\n' > app/src/main/assets/adi-registration.properties
+          echo "Generated adi-registration.properties in app/src/main/assets."
+
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
+
+      - name: Verify APK signature, package identity, and ADI registration property
+        run: |
+          set -euo pipefail
+          APK_DIR="app/build/outputs/apk/release"
+          APK=""
+          for candidate in "$APK_DIR/app-release.apk" "$APK_DIR"/*.apk; do
+            if [ -f "$candidate" ]; then
+              APK="$candidate"
+              break
+            fi
+          done
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "::error::No release APK was produced."
+            exit 1
+          fi
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          AAPT2="$BUILD_TOOLS/aapt2"
+          REPORT="$RUNNER_TEMP/apksigner-report.txt"
+
+          "$APKSIGNER" verify --verbose --print-certs --min-sdk-version 23 "$APK" > "$REPORT"
+          grep -q 'Number of signers: 1' "$REPORT" || {
+            echo "::error::Verification APK must have exactly one signer."
+            exit 1
+          }
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$REPORT" || {
+            echo "::error::Verification APK is not verified with APK Signature Scheme v2."
+            exit 1
+          }
+
+          ACTUAL_SHA256="$(grep -Eo 'certificate SHA-256 digest: [0-9A-Fa-f:]+' "$REPORT" | head -n 1 | sed 's/.*digest: //' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          ACTUAL_DN="$(grep -Eo 'certificate DN: .*' "$REPORT" | head -n 1 | sed 's/^certificate DN: //')"
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::APK signing certificate SHA-256 ($ACTUAL_SHA256) does not match expected ($EXPECTED_CERT_SHA256)."
+            exit 1
+          fi
+
+          BADGING="$("$AAPT2" dump badging "$APK" | head -n 1)"
+          ACTUAL_PACKAGE="$(printf '%s\n' "$BADGING" | grep -o "name='[^']*'" | head -n 1 | cut -d"'" -f2)"
+          [ "$ACTUAL_PACKAGE" = "$APPLICATION_ID" ] || {
+            echo "::error::APK package '$ACTUAL_PACKAGE' does not match expected '$APPLICATION_ID'."
+            exit 1
+          }
+
+          # Verify adi-registration.properties inside APK
+          EXTRACTED_PROPS="$RUNNER_TEMP/adi-registration.properties"
+          if ! unzip -q -c "$APK" assets/adi-registration.properties > "$EXTRACTED_PROPS"; then
+            echo "::error::adi-registration.properties not found inside APK assets."
+            exit 1
+          fi
+
+          REGISTRATION_VALUE="$(tr -d '\r' < "$EXTRACTED_PROPS" | head -n 1)"
+          if [ "$REGISTRATION_VALUE" != "CWS2H7PVKML5YAAAAAAAAAAAAA" ]; then
+            echo "::error::adi-registration.properties content '$REGISTRATION_VALUE' does not match expected 'CWS2H7PVKML5YAAAAAAAAAAAAA'."
+            exit 1
+          fi
+
+          {
+            echo "### Google ADI Verification APK Validation"
+            echo ""
+            echo "- Application Name: \`Techy Player\`"
+            echo "- Package Name: \`$ACTUAL_PACKAGE\`"
+            echo "- Version: \`$VERSION_NAME\` (versionCode \`$VERSION_CODE\`)"
+            echo "- ADI Identifier: \`CWS2H7PVKML5YAAAAAAAAAAAAA\` (verified in APK assets)"
+            echo "- Signer DN: \`$ACTUAL_DN\`"
+            echo "- Signer SHA-256: \`$ACTUAL_SHA256\`"
+            echo "- APK Signature Scheme v2: verified"
+            echo "- Status: SUCCESS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage verification APK and calculate SHA-256 checksum
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ARTIFACT_NAME="techy-player-adi-verification-$VERSION_NAME.apk"
+          cp "$APK" "dist/$ARTIFACT_NAME"
+          (
+            cd dist
+            sha256sum "$ARTIFACT_NAME" > SHA256SUMS.txt
+          )
+          cat dist/SHA256SUMS.txt
+          {
+            echo "### Artifact Checksum"
+            echo ""
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Google ADI Verification APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: techy-player-adi-verification-${{ env.VERSION_NAME }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Clean up temporary files and signing material
+        if: always()
+        run: |
+          rm -f "${ANDROID_KEYSTORE_PATH:-$RUNNER_TEMP/signing/techy-player-release.jks}"
+          rm -rf "$RUNNER_TEMP/signing"
+          rm -f "$RUNNER_TEMP/keytool-report.txt" "$RUNNER_TEMP/keytool-error.txt" "$RUNNER_TEMP/apksigner-report.txt" "$RUNNER_TEMP/adi-registration.properties"
+          rm -f app/src/main/assets/adi-registration.properties
+          rmdir app/src/main/assets 2>/dev/null || true
+          echo "Cleanup completed."
