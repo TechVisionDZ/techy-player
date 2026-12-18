@@ -116,7 +116,7 @@ jobs:
             echo "::error::Could not open the Keystore with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS."
             sed -n '1,5p' "$ERROR_REPORT"
             exit 1
-          %fi
+          fi
 
           EXPECTED_SHA256="$(grep -Eo 'SHA256: [0-9A-Fa-f:]+' "$REPORT" | head -n 1 | sed 's/^SHA256: //' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           CERT_DN="$(grep -m 1 '^Owner:' "$REPORT" | sed 's/^Owner: //')"
