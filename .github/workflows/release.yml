@@ -312,14 +312,25 @@ jobs:
           fi
 
           echo "Extracting package identity and version metadata..."
-          ACTUAL_PACKAGE="$(grep -m 1 -o "name='[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
-          ACTUAL_VERSION_CODE="$(grep -m 1 -o "versionCode='[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
-          ACTUAL_VERSION_NAME="$(grep -m 1 -o "versionName='[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
-          ACTUAL_MIN_SDK="$(grep -m 1 -o "sdkVersion:'[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
-
-          if [ -z "$ACTUAL_MIN_SDK" ]; then
-            ACTUAL_MIN_SDK="$(grep -m 1 -o "minSdkVersion:'[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
+          PACKAGE_LINE="$(grep -m 1 '^package:' <<< "$ALL_BADGING" || true)"
+          if [ -z "$PACKAGE_LINE" ]; then
+            echo "::error::Could not find 'package:' header line in aapt2 dump badging output."
+            exit 1
           fi
+
+          ACTUAL_PACKAGE="$(sed -n "s/^package:.* name='\([^']*\)'.*/\1/p" <<< "$PACKAGE_LINE")"
+          ACTUAL_VERSION_CODE="$(sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" <<< "$PACKAGE_LINE")"
+          ACTUAL_VERSION_NAME="$(sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" <<< "$PACKAGE_LINE")"
+
+          SDK_LINE="$(grep -m 1 '^sdkVersion:' <<< "$ALL_BADGING" || true)"
+          if [ -z "$SDK_LINE" ]; then
+            SDK_LINE="$(grep -m 1 '^minSdkVersion:' <<< "$ALL_BADGING" || true)"
+          fi
+          if [ -z "$SDK_LINE" ]; then
+            echo "::error::Could not find sdkVersion or minSdkVersion line in aapt2 dump badging output."
+            exit 1
+          fi
+          ACTUAL_MIN_SDK="$(sed -n "s/.*'\(.*\)'.*/\1/p" <<< "$SDK_LINE")"
 
           echo "Extracted Package:      ${ACTUAL_PACKAGE:-<MISSING>}"
           echo "Extracted versionCode:  ${ACTUAL_VERSION_CODE:-<MISSING>}"
@@ -398,9 +409,16 @@ jobs:
           }
 
           keytool -printcert -jarfile "$AAB" > "$RUNNER_TEMP/aab-cert.txt"
-          AAB_SHA256="$(grep -Eo 'SHA256: [0-9A-Fa-f:]+' "$RUNNER_TEMP/aab-cert.txt" | head -n 1 | sed 's/^SHA256: //' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          echo "Extracting AAB signing certificate SHA-256 fingerprint..."
+          AAB_SHA256="$(grep -m 1 -Eo 'SHA256: [0-9A-Fa-f:]+' "$RUNNER_TEMP/aab-cert.txt" | sed 's/^SHA256: //' | tr -d ':' | tr '[:lower:]' '[:upper:]' || true)"
+          if [ -z "$AAB_SHA256" ]; then
+            echo "::error::Failed to extract SHA-256 fingerprint from AAB certificate report."
+            exit 1
+          fi
+          echo "Extracted AAB Certificate SHA-256: $AAB_SHA256"
+
           if [ "$AAB_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
-            echo "::error::AAB signing certificate SHA-256 ($AAB_SHA256) does not match the supplied Keystore ($EXPECTED_CERT_SHA256)."
+            echo "::error::AAB signing certificate SHA-256 ($AAB_SHA256) does not match expected Keystore SHA-256 ($EXPECTED_CERT_SHA256)."
             exit 1
           fi
 
