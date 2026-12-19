@@ -18,11 +18,11 @@ All specifications below have been verified directly against the project configu
 - **Android Gradle Plugin (AGP):** `9.5.1`
 - **Compose BOM Version:** `2026.02.01`
 - **AndroidX Media3 Version:** `1.5.0`
-- **Minimum SDK (`minSdk`):** `23` (Android 6.0 Marshmallow)
+- **Minimum SDK (`minSdk`):** `24` (Android 7.0 Nougat)
 - **Compile SDK (`compileSdk`):** `37`
 - **Target SDK (`targetSdk`):** `37`
-- **Version Code (`versionCode`):** `5`
-- **Version Name (`versionName`):** `"1.1.2"`
+- **Version Code (`versionCode`):** `8`
+- **Version Name (`versionName`):** `"1.2.2"`
 - **Architecture:** MVVM with Kotlin Coroutines & StateFlow
 - **UI Framework:** Jetpack Compose and Material 3
 - **Media Engine:** AndroidX Media3 (ExoPlayer & MediaSession)
