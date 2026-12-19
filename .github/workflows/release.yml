@@ -264,52 +264,101 @@ jobs:
           fi
           echo "apksigner verification succeeded."
 
+          echo "Verifying signer count..."
           grep -q 'Number of signers: 1' "$REPORT" || {
             echo "::error::Release APK must have exactly one signer."
             exit 1
           }
+          echo "Signer count verified: 1 signer."
+
+          echo "Verifying APK Signature Scheme v2..."
           grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$REPORT" || {
             echo "::error::Release APK is not verified with APK Signature Scheme v2."
             exit 1
           }
+          echo "APK Signature Scheme v2 verified."
 
-          ACTUAL_SHA256="$(grep -Eo 'certificate SHA-256 digest: [0-9A-Fa-f:]+' "$REPORT" | head -n 1 | sed 's/.*digest: //' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
-          ACTUAL_DN="$(grep -Eo 'certificate DN: .*' "$REPORT" | head -n 1 | sed 's/^certificate DN: //')"
+          echo "Extracting certificate SHA-256 fingerprint..."
+          ACTUAL_SHA256="$(grep -m 1 -Eo 'certificate SHA-256 digest: [0-9A-Fa-f:]+' "$REPORT" | sed 's/.*digest: //' | tr -d ':' | tr '[:lower:]' '[:upper:]' || true)"
+          if [ -z "$ACTUAL_SHA256" ]; then
+            echo "::error::Failed to extract certificate SHA-256 digest from apksigner report."
+            exit 1
+          fi
+          echo "Extracted Certificate SHA-256: $ACTUAL_SHA256"
+
           if [ "$ACTUAL_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
-            echo "::error::APK signing certificate SHA-256 ($ACTUAL_SHA256) does not match the supplied Keystore ($EXPECTED_CERT_SHA256). Signing verification failed."
+            echo "::error::APK signing certificate SHA-256 ($ACTUAL_SHA256) does not match expected Keystore SHA-256 ($EXPECTED_CERT_SHA256). Signing verification failed."
             exit 1
           fi
+
+          echo "Extracting certificate DN..."
+          ACTUAL_DN="$(grep -m 1 -Eo 'certificate DN: .*' "$REPORT" | sed 's/^certificate DN: //' || true)"
+          if [ -z "$ACTUAL_DN" ]; then
+            echo "::error::Failed to extract certificate DN from apksigner report."
+            exit 1
+          fi
+          echo "Extracted Certificate DN: $ACTUAL_DN"
+
           if [ "$ACTUAL_DN" != "$EXPECTED_CERT_DN" ]; then
-            echo "::error::APK signer DN ($ACTUAL_DN) does not match the supplied Keystore ($EXPECTED_CERT_DN)."
+            echo "::error::APK signer DN ($ACTUAL_DN) does not match expected Keystore DN ($EXPECTED_CERT_DN)."
             exit 1
           fi
 
+          echo "Dumping APK badging with aapt2..."
           ALL_BADGING="$("$AAPT2" dump badging "$APK")"
-          BADGING="$(printf '%s\n' "$ALL_BADGING" | head -n 1)"
-          ACTUAL_PACKAGE="$(printf '%s\n' "$BADGING" | grep -o "name='[^']*'" | head -n 1 | cut -d"'" -f2)"
-          ACTUAL_VERSION_CODE="$(printf '%s\n' "$BADGING" | grep -o "versionCode='[^']*'" | head -n 1 | cut -d"'" -f2)"
-          ACTUAL_VERSION_NAME="$(printf '%s\n' "$BADGING" | grep -o "versionName='[^']*'" | head -n 1 | cut -d"'" -f2)"
-          ACTUAL_MIN_SDK="$(printf '%s\n' "$ALL_BADGING" | grep -o "sdkVersion:'[^']*'" | head -n 1 | cut -d"'" -f2)"
-          if [ -z "$ACTUAL_MIN_SDK" ]; then
-            ACTUAL_MIN_SDK="$(printf '%s\n' "$ALL_BADGING" | grep -o "minSdkVersion:'[^']*'" | head -n 1 | cut -d"'" -f2)"
+          if [ -z "$ALL_BADGING" ]; then
+            echo "::error::aapt2 dump badging produced no output."
+            exit 1
           fi
 
-          [ "$ACTUAL_PACKAGE" = "$APPLICATION_ID" ] || {
+          echo "Extracting package identity and version metadata..."
+          ACTUAL_PACKAGE="$(grep -m 1 -o "name='[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
+          ACTUAL_VERSION_CODE="$(grep -m 1 -o "versionCode='[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
+          ACTUAL_VERSION_NAME="$(grep -m 1 -o "versionName='[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
+          ACTUAL_MIN_SDK="$(grep -m 1 -o "sdkVersion:'[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
+
+          if [ -z "$ACTUAL_MIN_SDK" ]; then
+            ACTUAL_MIN_SDK="$(grep -m 1 -o "minSdkVersion:'[^']*'" <<< "$ALL_BADGING" | cut -d"'" -f2 || true)"
+          fi
+
+          echo "Extracted Package:      ${ACTUAL_PACKAGE:-<MISSING>}"
+          echo "Extracted versionCode:  ${ACTUAL_VERSION_CODE:-<MISSING>}"
+          echo "Extracted versionName:  ${ACTUAL_VERSION_NAME:-<MISSING>}"
+          echo "Extracted minSdkVersion:${ACTUAL_MIN_SDK:-<MISSING>}"
+
+          if [ -z "$ACTUAL_PACKAGE" ]; then
+            echo "::error::Could not extract package name from APK badging."
+            exit 1
+          fi
+          if [ -z "$ACTUAL_VERSION_CODE" ]; then
+            echo "::error::Could not extract versionCode from APK badging."
+            exit 1
+          fi
+          if [ -z "$ACTUAL_VERSION_NAME" ]; then
+            echo "::error::Could not extract versionName from APK badging."
+            exit 1
+          fi
+          if [ -z "$ACTUAL_MIN_SDK" ]; then
+            echo "::error::Could not extract minSdkVersion/sdkVersion from APK badging."
+            exit 1
+          fi
+
+          if [ "$ACTUAL_PACKAGE" != "$APPLICATION_ID" ]; then
             echo "::error::APK package '$ACTUAL_PACKAGE' does not match expected '$APPLICATION_ID'."
             exit 1
-          }
-          [ "$ACTUAL_VERSION_CODE" = "$VERSION_CODE" ] || {
+          fi
+          if [ "$ACTUAL_VERSION_CODE" != "$VERSION_CODE" ]; then
             echo "::error::APK versionCode '$ACTUAL_VERSION_CODE' does not match expected '$VERSION_CODE'."
             exit 1
-          }
-          [ "$ACTUAL_VERSION_NAME" = "$VERSION_NAME" ] || {
+          fi
+          if [ "$ACTUAL_VERSION_NAME" != "$VERSION_NAME" ]; then
             echo "::error::APK versionName '$ACTUAL_VERSION_NAME' does not match expected '$VERSION_NAME'."
             exit 1
-          }
-          [ "$ACTUAL_MIN_SDK" = "24" ] || {
+          fi
+          if [ "$ACTUAL_MIN_SDK" != "24" ]; then
             echo "::error::APK minSdkVersion '$ACTUAL_MIN_SDK' does not match expected '24'."
             exit 1
-          }
+          fi
 
           {
             echo "### APK verification"
