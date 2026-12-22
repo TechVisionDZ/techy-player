@@ -9,7 +9,13 @@ import com.appodeal.ads.Appodeal
 import com.appodeal.ads.InterstitialCallbacks
 import com.appodeal.ads.initializing.ApdInitializationError
 import com.appodeal.ads.utils.Log as AppodealLog
+import com.appodeal.consent.ConsentDebugGeography
+import com.appodeal.consent.ConsentDebugSettings
+import com.appodeal.consent.ConsentInfoUpdateCallback
 import com.appodeal.consent.ConsentManager
+import com.appodeal.consent.ConsentManagerError
+import com.appodeal.consent.ConsentUpdateRequestParameters
+import com.appodeal.consent.OnConsentFormDismissedListener
 import com.techvisiondz.techyplayer.BuildConfig
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * Responsibilities:
  *  - initialize Appodeal once per application process (Appodeal-mediated, interstitial-only);
+ *  - request consent info update and present Stack Consent Manager (UMP) forms when required;
  *  - track the currently resumed Activity without leaking it;
  *  - apply consent, availability, cooldown and duplicate-display guards;
  *  - survive missing keys, failed initialization, failed loads and failed shows.
@@ -117,6 +124,23 @@ object AppodealInterstitialManager {
     }
 
     /**
+     * Configures test geography for verifying GDPR/EEA and CCPA/US consent flows.
+     * Active ONLY when BuildConfig.DEBUG is true.
+     */
+    fun setDebugGeography(
+        geography: ConsentDebugGeography?,
+        testDeviceIds: List<String> = emptyList()
+    ) {
+        if (BuildConfig.DEBUG) {
+            runCatching {
+                ConsentManager.debugSettings = geography?.let {
+                    ConsentDebugSettings(geography = it, testDeviceIds = testDeviceIds)
+                }
+            }
+        }
+    }
+
+    /**
      * Initializes the SDK once per process. Safe to call from every
      * Activity.onCreate (configuration changes and locale recreation included).
      */
@@ -149,6 +173,53 @@ object AppodealInterstitialManager {
             // Never enable SDK verbose logging: it could print build-time credentials.
             Appodeal.setLogLevel(AppodealLog.LogLevel.none)
             Appodeal.setInterstitialCallbacks(interstitialCallbacks)
+
+            val params = ConsentUpdateRequestParameters(
+                activity = activity,
+                key = appKey,
+                tagForUnderAgeOfConsent = false,
+                sdk = "Appodeal",
+                sdkVersion = Appodeal.getVersion()
+            )
+
+            ConsentManager.requestConsentInfoUpdate(
+                parameters = params,
+                callback = object : ConsentInfoUpdateCallback {
+                    override fun onUpdated() {
+                        refreshPrivacyOptionsAvailability()
+                        if (activity.isFinishing || activity.isDestroyed) {
+                            startAppodealSdk(activity, appKey)
+                            return
+                        }
+                        ConsentManager.loadAndShowConsentFormIfRequired(
+                            activity = activity,
+                            dismissedListener = object : OnConsentFormDismissedListener {
+                                override fun onConsentFormDismissed(error: ConsentManagerError?) {
+                                    refreshPrivacyOptionsAvailability()
+                                    startAppodealSdk(activity, appKey)
+                                }
+                            }
+                        )
+                    }
+
+                    override fun onFailed(error: ConsentManagerError) {
+                        Log.w(TAG, "Consent info update failed: ${error.message}")
+                        refreshPrivacyOptionsAvailability()
+                        startAppodealSdk(activity, appKey)
+                    }
+                }
+            )
+        }.onFailure { error ->
+            Log.w(TAG, "Appodeal initialization failed", error)
+            synchronized(lock) {
+                initializationState = InitializationState.FAILED
+                interstitialLoaded = false
+            }
+        }
+    }
+
+    private fun startAppodealSdk(activity: Activity, appKey: String) {
+        runCatching {
             Appodeal.initialize(
                 activity,
                 appKey,
@@ -157,7 +228,7 @@ object AppodealInterstitialManager {
                 onInitializationFinished(errors)
             }
         }.onFailure { error ->
-            Log.w(TAG, "Appodeal initialization failed", error)
+            Log.w(TAG, "Appodeal SDK initialization failed", error)
             synchronized(lock) {
                 initializationState = InitializationState.FAILED
                 interstitialLoaded = false
@@ -260,10 +331,15 @@ object AppodealInterstitialManager {
             return
         }
         val started = runCatching {
-            ConsentManager.showPrivacyOptionsForm(activity) { error ->
-                refreshPrivacyOptionsAvailability()
-                onFinished(PrivacyOptionsPolicy.classifyOutcome(error))
-            }
+            ConsentManager.showPrivacyOptionsForm(
+                activity,
+                object : OnConsentFormDismissedListener {
+                    override fun onConsentFormDismissed(error: ConsentManagerError?) {
+                        refreshPrivacyOptionsAvailability()
+                        onFinished(PrivacyOptionsPolicy.classifyOutcome(error))
+                    }
+                }
+            )
         }
         started.onFailure { error ->
             Log.w(TAG, "Privacy options form failed to open", error)
