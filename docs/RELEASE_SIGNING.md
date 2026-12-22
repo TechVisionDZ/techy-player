@@ -189,7 +189,7 @@ and verification work before creating a tag.
 
 Publication only happens when **all** of these are true:
 
-1. A tag matching `vMAJOR.MINOR.PATCH` is pushed (e.g. `v1.2.0`).
+1. A tag matching `vMAJOR.MINOR.PATCH` is pushed (e.g. `v1.2.3`).
 2. Every secret is present and the Keystore opens with the supplied passwords.
 3. Unit tests pass.
 4. The release APK and AAB are signed by the expected certificate.
@@ -200,13 +200,13 @@ Publication only happens when **all** of these are true:
 
 ```bash
 # Only after the owner approves the version and tag:
-git tag -a v1.2.0 -m "Techy Player v1.2.0"
-git push origin v1.2.0
+git tag -a v1.2.3 -m "Techy Player v1.2.3"
+git push origin v1.2.3
 ```
 
 ### Manual publication of an existing tag
 
-Run **Release** with `tag = v1.2.0`, `publish = true` and `build_only` unchecked.
+Run **Release** with `tag = v1.2.3`, `publish = true` and `build_only` unchecked.
 The tag must already exist and must point to the commit that was built;
 otherwise the publish job fails. Existing releases are never overwritten
 automatically.
@@ -239,20 +239,20 @@ Expected SHA-256:
 
 ```bash
 # build-tools 37.0.0 (or the newest installed version)
-apksigner verify --print-certs Techy-Player-1.2.0.apk
+apksigner verify --print-certs techy-player-1.2.3.apk
 ```
 
 Compare `Signer #1 certificate SHA-256 digest` with the value above. Optionally
 also check the package and version:
 
 ```bash
-aapt2 dump badging Techy-Player-1.2.0.apk | head -n 1
+aapt2 dump badging techy-player-1.2.3.apk | head -n 1
 ```
 
 ### From a downloaded AAB
 
 ```bash
-keytool -printcert -jarfile Techy-Player-1.2.0.aab
+keytool -printcert -jarfile techy-player-1.2.3.aab
 ```
 
 ### Verifying the published checksums
@@ -295,7 +295,7 @@ its passwords; never generate a new key to "fix" the pipeline.
 - Increment `versionCode` by at least 1 for every published build. Current
   repository history: v1.0.0 → 1, v1.1.0 → 2, v1.1.1 → 3, v1.1.2 → 4,
   v1.2.0 → 6 (versionCode 5 was consumed by an earlier, unpublished v1.2.0
-  build tag).
+  build tag), v1.2.1 → 7, v1.2.2 → 8, v1.2.3 → 9.
 - Do not recreate the Keystore, change the alias, or re-key unless you
   deliberately accept a signing-identity rotation.
 - If the app is ever distributed through Google Play, the same identity must be

@@ -21,8 +21,8 @@ All specifications below have been verified directly against the project configu
 - **Minimum SDK (`minSdk`):** `24` (Android 7.0 Nougat)
 - **Compile SDK (`compileSdk`):** `37`
 - **Target SDK (`targetSdk`):** `37`
-- **Version Code (`versionCode`):** `8`
-- **Version Name (`versionName`):** `"1.2.2"`
+- **Version Code (`versionCode`):** `9`
+- **Version Name (`versionName`):** `"1.2.3"`
 - **Architecture:** MVVM with Kotlin Coroutines & StateFlow
 - **UI Framework:** Jetpack Compose and Material 3
 - **Media Engine:** AndroidX Media3 (ExoPlayer & MediaSession)

@@ -1,11 +1,20 @@
 # Techy Player
 
-[![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.1)
-[![Platform](https://img.shields.io/badge/Platform-Android_6.0%2B_%28API_23%2B%29-brightgreen?style=flat-square)](https://developer.android.com)
+[![GitHub Release](https://img.shields.io/github/v/release/TechVisionDZ/techy-player?include_prereleases&style=flat-square&color=blue)](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.3)
+[![Platform](https://img.shields.io/badge/Platform-Android_7.0%2B_%28API_24%2B%29-brightgreen?style=flat-square)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.x-purple?style=flat-square)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-blue?style=flat-square)](https://developer.android.com/jetpack/compose)
 
 Techy Player is a native Android music and video player for browsing and playing media stored on your device. It brings local media libraries, playback tools, and personal settings together in a modern Material 3 interface.
+
+---
+
+## What’s New in v1.2.3 — Ads and Privacy Update
+
+- **Consent-Gated Interstitial Ads:** Adds Appodeal mediation with interstitial ads only. Ads can appear after you explicitly close a video or leave Now Playing. Playback remains ad-free.
+- **Privacy Disclosures:** Adds Appodeal advertising and consent details to the in-app Privacy Policy and documentation.
+- **Privacy Options:** Adds a Privacy Options entry under **Settings → Privacy** when the active consent configuration requires it.
+- **Version:** 1.2.3 (versionCode 9). Minimum Android version: Android 7.0 (API 24).
 
 ---
 
@@ -93,23 +102,23 @@ Techy Player is designed around secure local media playback:
 
 | Item | Details |
 | --- | --- |
-| Latest Release | **v1.2.1** |
+| Latest Release | **v1.2.3** (versionCode 9) |
 | Platform | Android |
-| Minimum Android Version | Android 6.0 (API 23) |
+| Minimum Android Version | Android 7.0 (API 24) |
 | Target / Compile SDK | Android 37 |
 | Package ID | `com.techvisiondz.techyplayer` |
-| Release Artifact | `techy-player-1.2.1.apk` |
+| Release Artifact | `techy-player-1.2.3.apk` |
 
 ---
 
 ## Download and Install
 
-Download **`techy-player-1.2.1.apk`** from the official [Techy Player v1.2.1 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.1). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.2.1/techy-player-1.2.1.apk). Each release also includes the signed AAB and a `SHA256SUMS.txt` checksum file.
+Download **`techy-player-1.2.3.apk`** from the official [Techy Player v1.2.3 Release](https://github.com/TechVisionDZ/techy-player/releases/tag/v1.2.3). You can also [download the APK directly](https://github.com/TechVisionDZ/techy-player/releases/download/v1.2.3/techy-player-1.2.3.apk). Each release also includes the signed AAB and a `SHA256SUMS.txt` checksum file.
 
-**Upgrade note:** v1.2.0 was the first release signed with the new permanent production identity. If you are upgrading from a pre-v1.2.0 version, uninstall the old version first. If you are on v1.2.0, v1.2.1 installs as a normal update (same package and same signing certificate).
+**Upgrade note:** v1.2.0 was the first release signed with the new permanent production identity. If you are upgrading from a pre-v1.2.0 version, uninstall the old version first. Later v1.2.x releases, including v1.2.3, install as normal updates over v1.2.0 or later (same package and same signing certificate).
 
 ### Installation Steps:
-1. Download `techy-player-1.2.1.apk` to your Android device.
+1. Download `techy-player-1.2.3.apk` to your Android device.
 2. Open the downloaded file via your file manager or browser.
 3. When prompted, allow installation from unknown sources in your Android security settings.
 4. Complete the installation and launch Techy Player.
