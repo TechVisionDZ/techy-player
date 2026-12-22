@@ -55,6 +55,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
 import com.techvisiondz.techyplayer.ads.AppodealInterstitialManager
 import com.techvisiondz.techyplayer.ads.InterstitialPlacement
+import com.techvisiondz.techyplayer.ads.PrivacyOptionsAvailability
+import com.techvisiondz.techyplayer.ads.PrivacyOptionsOutcome
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.model.VideoItem
@@ -133,10 +135,16 @@ fun TechyPlayerApp(
     val context = LocalContext.current
     val hostActivity = remember(context) { context.findActivity() }
 
+    val privacyOptionsAvailability by AppodealInterstitialManager.privacyOptionsAvailability
+        .collectAsStateWithLifecycle()
+    var privacyOptionsOpening by remember { mutableStateOf(false) }
+
     val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
     val playbackError by playbackViewModel.playbackError.collectAsStateWithLifecycle()
     val isVideoPlayerOpen by videoPlayerViewModel.isOpen.collectAsStateWithLifecycle()
     val audioPlaybackError = stringResource(R.string.audio_playback_error)
+    val privacyOptionsUnavailable = stringResource(R.string.privacy_options_unavailable)
+    val privacyOptionsError = stringResource(R.string.privacy_options_error)
 
     fun notify(message: String) {
         coroutineScope.launch {
@@ -170,6 +178,26 @@ fun TechyPlayerApp(
         videoPlayerViewModel.close()
         if (wasOpen) {
             requestInterstitial(InterstitialPlacement.VIDEO_SESSION_CLOSED)
+        }
+    }
+
+    fun openPrivacyOptions() {
+        if (privacyOptionsOpening) return
+        val activity = hostActivity
+        if (activity == null) {
+            notify(privacyOptionsUnavailable)
+            return
+        }
+        privacyOptionsOpening = true
+        AppodealInterstitialManager.showPrivacyOptions(activity) { outcome ->
+            coroutineScope.launch {
+                privacyOptionsOpening = false
+                when (outcome) {
+                    PrivacyOptionsOutcome.DISMISSED -> Unit
+                    PrivacyOptionsOutcome.NOT_AVAILABLE -> notify(privacyOptionsUnavailable)
+                    PrivacyOptionsOutcome.ERROR -> notify(privacyOptionsError)
+                }
+            }
         }
     }
 
@@ -318,6 +346,10 @@ fun TechyPlayerApp(
                                 onRequestNotificationPermission = onRequestNotificationPermission,
                                 onOpenNotificationSettings = onOpenNotificationSettings,
                                 onOpenPrivacyPolicy = { showPrivacy = true },
+                                privacyOptionsRequired =
+                                    privacyOptionsAvailability == PrivacyOptionsAvailability.REQUIRED,
+                                privacyOptionsOpening = privacyOptionsOpening,
+                                onOpenPrivacyOptions = ::openPrivacyOptions,
                                 onOpenEqualizer = { showEqualizer = true },
                                 onOpenQueue = { showQueue = true },
                                 onOpenSleepTimer = { showSleepTimer = true },
