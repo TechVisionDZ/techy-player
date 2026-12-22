@@ -78,6 +78,12 @@ Configure these under **Settings → Secrets and variables → Actions → Secre
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
 | `ANDROID_KEY_ALIAS` | `techy-player` |
 | `ANDROID_KEY_PASSWORD` | Password for the `techy-player` key |
+| `APPODEAL_APP_KEY` | Optional Appodeal application key passed to Gradle as a build-time `BuildConfig` field. It is never printed or committed. When absent or empty, the build still succeeds and advertising stays disabled. |
+
+`APPODEAL_APP_KEY` is not a signing credential and is not required for a
+successful build or release. Both `release.yml` and `adi-verification-apk.yml`
+pass it to Gradle through the `APPODEAL_APP_KEY` environment variable and only
+log whether it is configured, never its value.
 
 Optional **repository variable** (Settings → Secrets and variables → Actions →
 Variables):
@@ -152,6 +158,14 @@ a local release build or a locally stored signing credential.
 For local development, use debug builds only (`./gradlew :app:assembleDebug`) or
 run unit tests (`./gradlew :app:testDebugUnitTest`). These do not require the
 production Keystore.
+
+### Appodeal application key
+
+The Gradle build resolves `APPODEAL_APP_KEY` from the environment first and then
+from a `-PAPPODEAL_APP_KEY=...` Gradle property (useful for debug testing with an
+Appodeal test key). It is written into `BuildConfig.APPODEAL_APP_KEY` at build
+time. When the value is missing or blank, the value is empty and Appodeal is not
+initialized; no advertising is shown and the build does not fail.
 
 ---
 
@@ -303,6 +317,7 @@ its passwords; never generate a new key to "fix" the pipeline.
 | `Missing required repository secret(s)` | One or more secrets are absent or empty | Add all four under Settings → Secrets and variables → Actions |
 | `Decoded Keystore is empty` | `ANDROID_KEYSTORE_BASE64` is not valid base64 | Re-encode the `.jks` file (section 2) |
 | `Could not open the Keystore with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS` | Wrong Keystore password, wrong alias, or corrupted upload | Compare the backup Keystore fingerprint with the documented value using `keytool -list` on your offline copy; re-upload the correct secret |
+| `APPODEAL_APP_KEY is not configured` warning | Optional Appodeal secret is absent or empty | Add `APPODEAL_APP_KEY` under Settings → Secrets and variables → Actions → Secrets. The build still succeeds with advertising disabled |
 | APK SHA-256 does not match Keystore | A different Keystore signed the build | Confirm the decoded Keystore is the owner's file; never substitute a new key |
 | `A GitHub Release for 'vX.Y.Z' already exists` | Release already published | Do not overwrite historical releases; bump the version or get owner approval to handle the old release manually |
 | `Tag ... points to ... but the verified build is ...` | Manual dispatch of a tag that is not the current commit | Run from the tagged commit or push the tag |

@@ -20,6 +20,10 @@ name: Release
 #   ANDROID_KEYSTORE_PASSWORD  Keystore password
 #   ANDROID_KEY_ALIAS          key alias inside the Keystore
 #   ANDROID_KEY_PASSWORD       key password
+#
+# Optional repository secret:
+#   APPODEAL_APP_KEY           Appodeal application key. When absent or empty the
+#                              build still succeeds and advertising stays disabled.
 
 on:
   push:
@@ -59,6 +63,7 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      APPODEAL_APP_KEY: ${{ secrets.APPODEAL_APP_KEY }}
     outputs:
       application_id: ${{ steps.metadata.outputs.application_id }}
       version_name: ${{ steps.metadata.outputs.version_name }}
@@ -118,6 +123,11 @@ jobs:
             exit 1
           fi
           echo "All four required signing secrets are present."
+          if [ -z "${APPODEAL_APP_KEY:-}" ]; then
+            echo "::warning::APPODEAL_APP_KEY is not configured. Advertising will remain disabled in this build."
+          else
+            echo "APPODEAL_APP_KEY is configured."
+          fi
 
       - name: Decode owner-provided Keystore into temporary storage
         env:

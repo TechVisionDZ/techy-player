@@ -46,12 +46,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
+import com.techvisiondz.techyplayer.ads.AppodealInterstitialManager
+import com.techvisiondz.techyplayer.ads.InterstitialPlacement
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.model.VideoItem
@@ -79,6 +82,7 @@ import com.techvisiondz.techyplayer.ui.screen.VideoPlaylistsScreen
 import com.techvisiondz.techyplayer.ui.screen.VideoPlayerScreen
 import com.techvisiondz.techyplayer.ui.screen.VideosScreen
 import com.techvisiondz.techyplayer.ui.theme.LocalTechyBrand
+import com.techvisiondz.techyplayer.ui.util.findActivity
 import kotlinx.coroutines.launch
 
 /**
@@ -126,6 +130,8 @@ fun TechyPlayerApp(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val brand = LocalTechyBrand.current
+    val context = LocalContext.current
+    val hostActivity = remember(context) { context.findActivity() }
 
     val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
     val playbackError by playbackViewModel.playbackError.collectAsStateWithLifecycle()
@@ -135,6 +141,35 @@ fun TechyPlayerApp(
     fun notify(message: String) {
         coroutineScope.launch {
             if (message.isNotBlank()) snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    /**
+     * Evaluates the interstitial gate after an explicit playback exit. The
+     * manager re-checks audio/video state, consent, availability and cooldown
+     * and never shows an ad while playback is active.
+     */
+    fun requestInterstitial(placement: InterstitialPlacement) {
+        if (hostActivity == null) return
+        AppodealInterstitialManager.maybeShow(
+            placement = placement,
+            audioPlaybackActive = playbackViewModel.isPlaybackActive.value,
+            videoPlayerOpen = videoPlayerViewModel.isOpen.value,
+            videoPlaying = videoPlayerViewModel.uiState.value.isPlaying
+        )
+    }
+
+    fun closeNowPlaying() {
+        if (!showNowPlaying) return
+        showNowPlaying = false
+        requestInterstitial(InterstitialPlacement.NOW_PLAYING_EXITED)
+    }
+
+    fun closeVideoPlayer() {
+        val wasOpen = videoPlayerViewModel.isOpen.value
+        videoPlayerViewModel.close()
+        if (wasOpen) {
+            requestInterstitial(InterstitialPlacement.VIDEO_SESSION_CLOSED)
         }
     }
 
@@ -159,7 +194,7 @@ fun TechyPlayerApp(
             showVideoFavorites -> showVideoFavorites = false
             showVideoPlaylists -> showVideoPlaylists = false
             showPlaylists -> showPlaylists = false
-            showNowPlaying -> showNowPlaying = false
+            showNowPlaying -> closeNowPlaying()
         }
     }
     BackHandler(enabled = !overlayOpen && selectedDestination != TechyDestination.HOME) {
@@ -302,7 +337,7 @@ fun TechyPlayerApp(
         SlideLayer(visible = showNowPlaying) {
             NowPlayingScreen(
                 viewModel = playbackViewModel,
-                onBack = { showNowPlaying = false },
+                onBack = { closeNowPlaying() },
                 onOpenQueue = { showQueue = true },
                 onOpenEqualizer = { showEqualizer = true },
                 onOpenSleepTimer = { showSleepTimer = true },
@@ -412,7 +447,7 @@ fun TechyPlayerApp(
         ) {
             VideoPlayerScreen(
                 viewModel = videoPlayerViewModel,
-                onClose = videoPlayerViewModel::close,
+                onClose = { closeVideoPlayer() },
                 modifier = Modifier.fillMaxSize()
             )
         }

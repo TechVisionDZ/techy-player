@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.techvisiondz.techyplayer.ads.AppodealInterstitialManager
 import com.techvisiondz.techyplayer.data.AppPreferences
 import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.viewmodel.LyricsViewModel
@@ -36,6 +37,8 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Initializes once per application process; no-op when already initialized.
+        AppodealInterstitialManager.initialize(this)
         setContent {
             val playbackViewModel: PlaybackViewModel = viewModel()
             val videoViewModel: VideoViewModel = viewModel()

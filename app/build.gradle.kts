@@ -41,6 +41,35 @@ val releaseStorePassword = signingValues["ANDROID_KEYSTORE_PASSWORD"]
 val releaseKeyAlias = signingValues["ANDROID_KEY_ALIAS"]
 val releaseKeyPassword = signingValues["ANDROID_KEY_PASSWORD"]
 
+/*
+ * Appodeal application key.
+ *
+ * Supplied through the APPODEAL_APP_KEY environment variable (GitHub Actions
+ * secret) or a -P Gradle property for local debug builds. It is never printed,
+ * never committed, and defaults to an empty string so the application still
+ * builds and runs with advertising disabled when the value is absent.
+ */
+fun javaStringLiteral(value: String): String = buildString {
+    append('"')
+    value.forEach { character ->
+        when (character) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> append(character)
+        }
+    }
+    append('"')
+}
+
+val appodealAppKey = (
+    providers.environmentVariable("APPODEAL_APP_KEY").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.gradleProperty("APPODEAL_APP_KEY").orNull?.takeIf { it.isNotBlank() }
+        ?: ""
+    ).trim()
+
 // Tasks that produce, install or aggregate production artifacts. These must
 // never run without the production signing identity.
 val productionTaskNames = setOf(
@@ -91,6 +120,8 @@ android {
         versionName = "1.2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "APPODEAL_APP_KEY", javaStringLiteral(appodealAppKey))
     }
 
     signingConfigs {
@@ -122,6 +153,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -158,6 +190,19 @@ dependencies {
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.ui)
+    implementation(libs.appodeal.core)
+    implementation(libs.appodeal.adapter.iab)
+    implementation(libs.appodeal.adapter.applovin) {
+        // The AppLovin adapter POM pulls legacy ExoPlayer 2.17.1 transitively,
+        // but neither the adapter nor AppLovin SDK references it. Media3 is used instead.
+        exclude(group = "com.google.android.exoplayer")
+    }
+    implementation(libs.appodeal.adapter.bigo.ads)
+    implementation(libs.appodeal.adapter.dt.exchange)
+    implementation(libs.appodeal.adapter.mintegral)
+    implementation(libs.appodeal.adapter.mobilefuse)
+    implementation(libs.appodeal.adapter.unity.ads)
+    implementation(libs.appodeal.adapter.vungle)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

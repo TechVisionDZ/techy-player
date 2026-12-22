@@ -62,6 +62,13 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
 
+    /**
+     * True while audio is playing or is about to play (including buffering).
+     * Used by playback-safe UI decisions; false when paused, idle or ended.
+     */
+    private val _isPlaybackActive = MutableStateFlow(false)
+    val isPlaybackActive: StateFlow<Boolean> = _isPlaybackActive.asStateFlow()
+
     private val _currentTrack = MutableStateFlow<AudioTrack?>(null)
     val currentTrack: StateFlow<AudioTrack?> = _currentTrack.asStateFlow()
 
@@ -285,7 +292,13 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
 
     fun togglePlayPause() {
         controller?.let { player ->
-            if (player.isPlaying || player.playWhenReady) player.pause() else player.play()
+            if (player.isPlaying || player.playWhenReady) {
+                player.pause()
+                _isPlaybackActive.value = false
+            } else {
+                player.play()
+                _isPlaybackActive.value = true
+            }
         }
     }
 
@@ -295,7 +308,10 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
      */
     fun pausePlayback() {
         controller?.let { player ->
-            if (player.isPlaying || player.playWhenReady) player.pause()
+            if (player.isPlaying || player.playWhenReady) {
+                player.pause()
+                _isPlaybackActive.value = false
+            }
         }
     }
 
@@ -596,6 +612,10 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         val wasPlaying = _isPlaying.value
         val nowPlaying = player?.isPlaying == true
         _isPlaying.value = nowPlaying
+        _isPlaybackActive.value = player != null &&
+            player.playbackState != Player.STATE_IDLE &&
+            player.playbackState != Player.STATE_ENDED &&
+            (player.isPlaying || player.playWhenReady)
         _positionMs.value = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
         _durationMs.value = player?.duration?.takeIf { it >= 0L } ?: 0L
         if (player != null) {

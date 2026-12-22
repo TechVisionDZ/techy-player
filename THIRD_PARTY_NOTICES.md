@@ -27,7 +27,31 @@ Techy Player incorporates or relies upon various open-source software libraries,
 
 ---
 
-## 2. External Services
+## 2. Third-Party Services & SDKs
+
+### Appodeal Advertising SDK
+- **SDK:** Appodeal Android SDK Core (`com.appodeal.ads.sdk:core:4.4.0`, interstitial ads only; internal `advertising`, `analytics`, `consent`, `ext`, and `network` modules at `4.4.0`)
+- **Provider:** Appodeal
+- **Mediation & Adapters:** Appodeal mediation with the following approved adapters and resolved network SDKs:
+
+| Adapter | Adapter version | Resolved network SDK |
+| --- | --- | --- |
+| IAB | `1.8.1.1` | `com.explorestack:iab:1.8.1` |
+| AppLovin | `13.6.3.0` | `com.applovin:applovin-sdk:13.6.3` |
+| Bigo Ads | `5.9.0.0` | `com.bigossp:bigo-ads:5.9.0` |
+| DT Exchange | `8.4.6.0` | `com.fyber:marketplace-sdk:8.4.6`, `com.fyber.omsdk:om-sdk:1.5.4` |
+| Mintegral | `17.1.61.0` | `com.mbridge.msdk.oversea:mbridge_android_sdk:17.1.61` |
+| MobileFuse | `1.11.0.0` | `com.mobilefuse.sdk:mobilefuse-sdk-core:1.11.0` (plus `common`, `mraid`, `omsdk`, `telemetry`, `vast`, and `mobilefuse-video-player` `1.11.0`) |
+| Unity Ads | `4.17.0.0` | `com.unity3d.ads:unity-ads:4.17.0` |
+| Vungle | `7.7.4.0` | `com.vungle:vungle-ads:7.7.4` |
+
+- **Transitive Google Components:** Google Play services `play-services-ads-identifier:18.3.0`, `play-services-appset:16.0.2`, `play-services-base:18.5.0`, `play-services-basement:18.9.0`, `play-services-tasks:18.2.0`, and `play-services-cronet:18.0.1`; Google User Messaging Platform (`com.google.android.ump:user-messaging-platform:4.0.0`).
+- **Other Transitive Support Libraries:** `androidx.work:work-runtime:2.7.0` (via Unity Ads), `org.chromium.net:cronet-api:72.3626.96`, `com.explorestack:protobuf-java:3.16.0`, `com.appodeal:protobuf-models:1.4.4`.
+- **Excluded Dependencies:** AdMob, Meta Audience Network, Amazon, Google Ad Manager, Yandex, alternative mediation engines, and analytics/attribution adapters are not included. The AppLovin adapter’s legacy `com.google.android.exoplayer:exoplayer:2.17.1` transitive dependency is excluded; the app uses Media3 `1.5.0` instead.
+- **Analytics & Crash Reporting:** Appodeal includes its own internal `analytics:4.4.0` module, and the AppLovin SDK contains a native crash reporter. The app does not add separate third-party analytics or crash-reporting SDKs.
+- **Purpose:** Displays occasional interstitial advertisements after the user explicitly closes a video session or pauses playback and exits the Now Playing screen. Consent is handled through Appodeal’s consent management (including Google UMP components), and the app checks `ConsentManager.canShowAds()` before every ad request. When required by the active CMP configuration, **Settings → Privacy** provides a Privacy Options entry.
+- **License:** Appodeal SDK License Agreement — https://appodeal.com/sdk-license-agreement/. Each mediated ad network SDK is governed by its own license terms.
+- **Privacy Policy:** https://www.appodeal.com/privacy-policy
 
 ### LRCLIB (`lrclib.net`)
 - **Purpose:** Used optionally to search and retrieve synchronized lyrics for music playback upon explicit user request.

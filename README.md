@@ -64,8 +64,27 @@ Techy Player is designed around secure local media playback:
 - **Local Access:** Audio and video libraries are accessed on-device using standard Android storage and media permissions.
 - **No Cloud Dependency:** There is no account sign-in, cloud media library, or media upload feature.
 - **Local Persistence:** Playlists, favorites, recent tracks, and settings remain on your device.
-- **No Tracking:** The app contains no advertising, analytics, or tracking SDKs.
-- **Explicit Network Usage:** Internet access is used exclusively when searching for online lyrics via LRCLIB (lrclib.net) with user-provided song titles and artists. No playback history or library metadata is transmitted.
+- **Advertising:** Occasional interstitial ads are provided by the Appodeal SDK (Core `4.4.0`, interstitial only) with Appodeal mediation and eight approved network adapters: IAB `1.8.1.1`, AppLovin `13.6.3.0`, Bigo Ads `5.9.0.0`, DT Exchange `8.4.6.0`, Mintegral `17.1.61.0`, MobileFuse `1.11.0.0`, Unity Ads `4.17.0.0`, and Vungle `7.7.4.0`. Appodeal and its mediated advertising partners may process device and advertising data, including the advertising ID, IP address, and app-set data, as described in the in-app Privacy Policy and Appodeal’s policy at https://www.appodeal.com/privacy-policy. Ads are only considered after you explicitly close a video or pause playback and leave the Now Playing screen; they never appear during music or video playback.
+- **Consent:** Appodeal’s consent management uses consent components including Google User Messaging Platform (UMP) and requests consent where required before ads are shown. When the active CMP configuration requires it, **Settings → Privacy** exposes a Privacy Options entry to review or change choices. Every ad request also checks `ConsentManager.canShowAds()`.
+- **Ad Network Scope:** The app does not include AdMob, Meta Audience Network, Amazon, Google Ad Manager, Yandex, other mediation engines, or analytics/attribution adapters. Appodeal’s internal analytics module and AppLovin’s built-in native crash reporter are included transitively with their SDKs; the app does not add separate third-party analytics or crash-reporting SDKs.
+- **Resolved Advertising Components:**
+
+| Component | Resolved dependency |
+| --- | --- |
+| Appodeal Core | `com.appodeal.ads.sdk:core:4.4.0` (internal `advertising`, `analytics`, `consent`, `ext`, `network` modules `4.4.0`) |
+| IAB | adapter `1.8.1.1` → `com.explorestack:iab:1.8.1` |
+| AppLovin | adapter `13.6.3.0` → `com.applovin:applovin-sdk:13.6.3` |
+| Bigo Ads | adapter `5.9.0.0` → `com.bigossp:bigo-ads:5.9.0` |
+| DT Exchange | adapter `8.4.6.0` → `com.fyber:marketplace-sdk:8.4.6`, `com.fyber.omsdk:om-sdk:1.5.4` |
+| Mintegral | adapter `17.1.61.0` → `com.mbridge.msdk.oversea:mbridge_android_sdk:17.1.61` |
+| MobileFuse | adapter `1.11.0.0` → `com.mobilefuse.sdk:mobilefuse-sdk-core:1.11.0` (plus `common`, `mraid`, `omsdk`, `telemetry`, `vast`, and `mobilefuse-video-player` `1.11.0`) |
+| Unity Ads | adapter `4.17.0.0` → `com.unity3d.ads:unity-ads:4.17.0` |
+| Vungle | adapter `7.7.4.0` → `com.vungle:vungle-ads:7.7.4` |
+| Google Play services (transitive) | `play-services-ads-identifier:18.3.0`, `play-services-appset:16.0.2`, `play-services-base:18.5.0`, `play-services-basement:18.9.0`, `play-services-tasks:18.2.0`, `play-services-cronet:18.0.1` |
+| Google UMP (transitive) | `com.google.android.ump:user-messaging-platform:4.0.0` |
+
+  Media3 remains at `1.5.0`; the AppLovin adapter’s legacy `com.google.android.exoplayer:exoplayer:2.17.1` transitive dependency is excluded and is not packaged.
+- **Explicit Network Usage:** Internet access is used for optional online lyrics search via LRCLIB (lrclib.net) and for Appodeal ad requests. Online lyrics search sends only the song title and artist you provide. No playback history or media library data is transmitted by Techy Player.
 - **Privacy Policy:** Accessible within the app under **Settings → Privacy**.
 
 ---
