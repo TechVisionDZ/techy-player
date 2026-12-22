@@ -9,8 +9,11 @@ name: Release
 #
 # Triggers:
 #   * push of a controlled version tag (vMAJOR.MINOR.PATCH) -> build, verify, publish
-#   * manual workflow_dispatch -> build and verify only, optionally publish an
-#     existing tag that points at the current commit
+#   * manual workflow_dispatch -> build and verify only by default; set
+#     build_only=true to guarantee that no Release is published and no tag is
+#     checked out, even if tag/publish inputs are supplied
+#   * manual workflow_dispatch with publish=true and an existing tag ->
+#     build, verify and publish that tag (only when build_only is false)
 #
 # Required repository secrets:
 #   ANDROID_KEYSTORE_BASE64    base64 of the owner-provided .jks Keystore
@@ -24,12 +27,17 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
+      build_only:
+        description: 'Build-only mode: build and verify signed APK/AAB, upload artifacts only. Never publishes a Release or creates/pushes tags, even if tag/publish are set.'
+        required: false
+        type: boolean
+        default: false
       tag:
-        description: 'Existing tag to publish (e.g. v1.2.0). Leave empty to only build and verify.'
+        description: 'Existing tag to publish (e.g. v1.2.0). Leave empty to only build and verify. Ignored when build_only is enabled.'
         required: false
         type: string
       publish:
-        description: 'Publish a GitHub Release for the tag above after verification.'
+        description: 'Publish a GitHub Release for the tag above after verification. Ignored when build_only is enabled.'
         required: false
         type: boolean
         default: false
@@ -63,7 +71,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' && inputs.tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.build_only != true && inputs.tag != '' && inputs.tag || github.ref }}
 
       - name: Record source commit SHA
         id: source_commit
@@ -462,7 +470,10 @@ jobs:
     needs: build
     if: |
       github.event_name == 'push' ||
-      (github.event_name == 'workflow_dispatch' && inputs.publish == true && inputs.tag != '')
+      (github.event_name == 'workflow_dispatch' &&
+       inputs.build_only != true &&
+       inputs.publish == true &&
+       inputs.tag != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -6,7 +6,7 @@ how to verify it, and how to keep it valid for future updates.
 
 - **Application ID:** `com.techvisiondz.techyplayer`
 - **Signing alias:** `techy-player`
-- **Keystore file (local only):** `techy-player-release.jks`
+- **Keystore file (owner offline copy only):** `techy-player-release.jks`
 - **Certificate DN:** `CN=Younes, OU=Development, O=TECH VISION DZ, L=Algiers, ST=Algeria, C=DZ`
 - **Certificate SHA-256:** `51:FB:02:C5:2A:A1:47:F5:4A:82:8E:C4:49:08:04:5E:34:72:F0:FC:3F:36:D4:50:65:18:19:3C:2D:D7:01:FF`
 - **Certificate validity:** 2026-12-09 → 2054-04-26
@@ -141,20 +141,17 @@ Production signing is not configured. Missing: ANDROID_KEYSTORE_PATH, ...
 
 No fallback key is generated and no debug signing is applied to release builds.
 
-### Local signed build
+### GitHub Actions-only production signing
 
-```bash
-export ANDROID_KEYSTORE_PATH="/absolute/path/to/techy-player-release.jks"
-read -rs ANDROID_KEYSTORE_PASSWORD && export ANDROID_KEYSTORE_PASSWORD
-export ANDROID_KEY_ALIAS="techy-player"
-read -rs ANDROID_KEY_PASSWORD && export ANDROID_KEY_PASSWORD
+Production APK and AAB artifacts are built and signed **exclusively** by the
+`Release` and `Google ADI Verification APK` workflows in GitHub Actions. Do not
+sign production releases locally. The GitHub Actions runners receive the four
+signing secrets described above; no workflow or documented procedure relies on
+a local release build or a locally stored signing credential.
 
-./gradlew :app:assembleRelease :app:bundleRelease
-```
-
-`read -rs` avoids leaving passwords in shell history. On Windows, set the four
-variables in the current PowerShell session (they disappear when the session
-closes).
+For local development, use debug builds only (`./gradlew :app:assembleDebug`) or
+run unit tests (`./gradlew :app:testDebugUnitTest`). These do not require the
+production Keystore.
 
 ---
 
@@ -162,14 +159,17 @@ closes).
 
 The workflow is `.github/workflows/release.yml`.
 
-### Manual validation (no publishing)
+### Manual validation (build-only, no publishing)
 
 1. Actions → **Release** → **Run workflow**.
-2. Leave `tag` empty and `publish` unchecked.
-3. The workflow builds, verifies and uploads the APK, AAB and `SHA256SUMS.txt`.
+2. Check **`build_only`** (`true`), leave `tag` empty and `publish` unchecked.
+3. The workflow builds, verifies and uploads the signed APK, AAB and
+   `SHA256SUMS.txt` as Actions artifacts only.
 
-Use this to confirm that secrets, signing and verification work before creating
-a tag.
+When `build_only` is enabled, `tag` and `publish` are ignored, the source is
+always checked out from `github.ref` (never a tag), and the publish job is
+skipped by its job-level condition. Use this to confirm that secrets, signing
+and verification work before creating a tag.
 
 ### Tag-based publication
 
@@ -192,9 +192,10 @@ git push origin v1.2.0
 
 ### Manual publication of an existing tag
 
-Run **Release** with `tag = v1.2.0` and `publish = true`. The tag must already
-exist and must point to the commit that was built; otherwise the publish job
-fails. Existing releases are never overwritten automatically.
+Run **Release** with `tag = v1.2.0`, `publish = true` and `build_only` unchecked.
+The tag must already exist and must point to the commit that was built;
+otherwise the publish job fails. Existing releases are never overwritten
+automatically.
 
 ---
 
@@ -265,7 +266,9 @@ Recommended backup policy:
 5. Record the certificate SHA-256 fingerprint so any restored copy can be
    verified.
 6. Restore test: copy the backup to a temporary directory, run the fingerprint
-   check in section 5, then run a local signed build.
+   check in section 5, then validate through a manual, build-only run of the
+   `Release` GitHub Actions workflow. Do not sign or build production releases
+   locally.
 
 If GitHub secrets must be recreated after a loss, use the backup Keystore and
 its passwords; never generate a new key to "fix" the pipeline.
@@ -299,13 +302,13 @@ its passwords; never generate a new key to "fix" the pipeline.
 | --- | --- | --- |
 | `Missing required repository secret(s)` | One or more secrets are absent or empty | Add all four under Settings → Secrets and variables → Actions |
 | `Decoded Keystore is empty` | `ANDROID_KEYSTORE_BASE64` is not valid base64 | Re-encode the `.jks` file (section 2) |
-| `Could not open the Keystore with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS` | Wrong Keystore password, wrong alias, or corrupted upload | Verify locally with `keytool -list -keystore ... -alias techy-player`; re-upload the correct secret |
+| `Could not open the Keystore with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS` | Wrong Keystore password, wrong alias, or corrupted upload | Compare the backup Keystore fingerprint with the documented value using `keytool -list` on your offline copy; re-upload the correct secret |
 | APK SHA-256 does not match Keystore | A different Keystore signed the build | Confirm the decoded Keystore is the owner's file; never substitute a new key |
 | `A GitHub Release for 'vX.Y.Z' already exists` | Release already published | Do not overwrite historical releases; bump the version or get owner approval to handle the old release manually |
 | `Tag ... points to ... but the verified build is ...` | Manual dispatch of a tag that is not the current commit | Run from the tagged commit or push the tag |
 | `Tag 'vX.Y.Z' does not exist` | Tag not created/pushed | Create the tag after owner approval |
 | `Production signing is not configured` in CI | Secrets were not passed to Gradle | Check the workflow env block and the secret names |
-| Release job skipped | `publish` unchecked on a manual run | Enable `publish` and provide an existing tag |
+| Release job skipped | `publish` unchecked or `build_only` enabled on a manual run | Enable `publish`, uncheck `build_only`, and provide an existing tag |
 
 ---
 
@@ -322,6 +325,10 @@ its passwords; never generate a new key to "fix" the pipeline.
   APK, AAB and `SHA256SUMS.txt` are.
 - Workflow permissions default to `contents: read`; only the publish job gets
   `contents: write`.
+- The publish job is the only job that can create a GitHub Release or use
+  `contents: write`. Setting `build_only = true` skips that job entirely, forces
+  checkout from `github.ref` (not a tag), and never creates, pushes or modifies
+  tags or releases.
 - Actions are pinned to immutable commit SHAs.
 - Signing verification is a hard gate before publication; there is no
   "publish anyway" path.
