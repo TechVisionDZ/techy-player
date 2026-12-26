@@ -10,18 +10,6 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 materialIconsVersion = "1.7.8"
 media3 = "1.11.2"
-appodeal = "4.4.1"
-appodealIab = "1.8.1.1"
-appodealApplovin = "13.7.1.0"
-appodealBidmachine = "3.8.0.1"
-appodealBigoAds = "6.3.0.0"
-appodealDtExchange = "8.5.2.0"
-appodealMintegral = "17.2.31.0"
-appodealMobileFuse = "1.13.1.0"
-appodealUnityAds = "4.22.0.0"
-appodealVungle = "7.8.1.0"
-bidmachineMintegral = "17.2.31.0"
-bidmachineVungle = "7.8.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,18 +33,6 @@ androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplaye
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 androidx-media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
-appodeal-core = { group = "com.appodeal.ads.sdk", name = "core", version.ref = "appodeal" }
-appodeal-adapter-iab = { group = "com.appodeal.ads.sdk.adapters", name = "iab", version.ref = "appodealIab" }
-appodeal-adapter-applovin = { group = "com.appodeal.ads.sdk.adapters", name = "applovin", version.ref = "appodealApplovin" }
-appodeal-adapter-bidmachine = { group = "com.appodeal.ads.sdk.adapters", name = "bidmachine", version.ref = "appodealBidmachine" }
-appodeal-adapter-bigo-ads = { group = "com.appodeal.ads.sdk.adapters", name = "bigo_ads", version.ref = "appodealBigoAds" }
-appodeal-adapter-dt-exchange = { group = "com.appodeal.ads.sdk.adapters", name = "dt_exchange", version.ref = "appodealDtExchange" }
-appodeal-adapter-mintegral = { group = "com.appodeal.ads.sdk.adapters", name = "mintegral", version.ref = "appodealMintegral" }
-appodeal-adapter-mobilefuse = { group = "com.appodeal.ads.sdk.adapters", name = "mobilefuse", version.ref = "appodealMobileFuse" }
-appodeal-adapter-unity-ads = { group = "com.appodeal.ads.sdk.adapters", name = "unity_ads", version.ref = "appodealUnityAds" }
-appodeal-adapter-vungle = { group = "com.appodeal.ads.sdk.adapters", name = "vungle", version.ref = "appodealVungle" }
-bidmachine-network-mintegral = { group = "io.bidmachine", name = "ads.networks.mintegral", version.ref = "bidmachineMintegral" }
-bidmachine-network-vungle = { group = "io.bidmachine", name = "ads.networks.vungle", version.ref = "bidmachineVungle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -69,9 +69,6 @@ fun SettingsScreen(
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
-    privacyOptionsRequired: Boolean,
-    privacyOptionsOpening: Boolean,
-    onOpenPrivacyOptions: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenQueue: () -> Unit,
     onOpenSleepTimer: () -> Unit,
@@ -364,25 +361,6 @@ fun SettingsScreen(
                     showChevron = true,
                     onClick = onOpenPrivacyPolicy
                 )
-                if (privacyOptionsRequired) {
-                    TechyDivider(startIndent = 16.dp)
-                    TechyRow(
-                        title = stringResource(R.string.privacy_options_title),
-                        subtitle = stringResource(
-                            if (privacyOptionsOpening) {
-                                R.string.privacy_options_loading
-                            } else {
-                                R.string.privacy_options_summary
-                            }
-                        ),
-                        leading = {
-                            TechyIconBadge(icon = Icons.Filled.Lock)
-                        },
-                        showChevron = true,
-                        enabled = !privacyOptionsOpening,
-                        onClick = onOpenPrivacyOptions
-                    )
-                }
             }
         }
 

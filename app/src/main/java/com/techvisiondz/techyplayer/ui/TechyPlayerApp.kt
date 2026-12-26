@@ -53,10 +53,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techvisiondz.techyplayer.R
-import com.techvisiondz.techyplayer.ads.AppodealInterstitialManager
-import com.techvisiondz.techyplayer.ads.InterstitialPlacement
-import com.techvisiondz.techyplayer.ads.PrivacyOptionsAvailability
-import com.techvisiondz.techyplayer.ads.PrivacyOptionsOutcome
 import com.techvisiondz.techyplayer.data.LanguageMode
 import com.techvisiondz.techyplayer.data.ThemeMode
 import com.techvisiondz.techyplayer.media.model.VideoItem
@@ -132,19 +128,11 @@ fun TechyPlayerApp(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val brand = LocalTechyBrand.current
-    val context = LocalContext.current
-    val hostActivity = remember(context) { context.findActivity() }
-
-    val privacyOptionsAvailability by AppodealInterstitialManager.privacyOptionsAvailability
-        .collectAsStateWithLifecycle()
-    var privacyOptionsOpening by remember { mutableStateOf(false) }
 
     val currentTrack by playbackViewModel.currentTrack.collectAsStateWithLifecycle()
     val playbackError by playbackViewModel.playbackError.collectAsStateWithLifecycle()
     val isVideoPlayerOpen by videoPlayerViewModel.isOpen.collectAsStateWithLifecycle()
     val audioPlaybackError = stringResource(R.string.audio_playback_error)
-    val privacyOptionsUnavailable = stringResource(R.string.privacy_options_unavailable)
-    val privacyOptionsError = stringResource(R.string.privacy_options_error)
 
     fun notify(message: String) {
         coroutineScope.launch {
@@ -152,53 +140,13 @@ fun TechyPlayerApp(
         }
     }
 
-    /**
-     * Evaluates the interstitial gate after an explicit playback exit. The
-     * manager re-checks audio/video state, consent, availability and cooldown
-     * and never shows an ad while playback is active.
-     */
-    fun requestInterstitial(placement: InterstitialPlacement) {
-        if (hostActivity == null) return
-        AppodealInterstitialManager.maybeShow(
-            placement = placement,
-            audioPlaybackActive = playbackViewModel.isPlaybackActive.value,
-            videoPlayerOpen = videoPlayerViewModel.isOpen.value,
-            videoPlaying = videoPlayerViewModel.uiState.value.isPlaying
-        )
-    }
-
     fun closeNowPlaying() {
         if (!showNowPlaying) return
         showNowPlaying = false
-        requestInterstitial(InterstitialPlacement.NOW_PLAYING_EXITED)
     }
 
     fun closeVideoPlayer() {
-        val wasOpen = videoPlayerViewModel.isOpen.value
         videoPlayerViewModel.close()
-        if (wasOpen) {
-            requestInterstitial(InterstitialPlacement.VIDEO_SESSION_CLOSED)
-        }
-    }
-
-    fun openPrivacyOptions() {
-        if (privacyOptionsOpening) return
-        val activity = hostActivity
-        if (activity == null) {
-            notify(privacyOptionsUnavailable)
-            return
-        }
-        privacyOptionsOpening = true
-        AppodealInterstitialManager.showPrivacyOptions(activity) { outcome ->
-            coroutineScope.launch {
-                privacyOptionsOpening = false
-                when (outcome) {
-                    PrivacyOptionsOutcome.DISMISSED -> Unit
-                    PrivacyOptionsOutcome.NOT_AVAILABLE -> notify(privacyOptionsUnavailable)
-                    PrivacyOptionsOutcome.ERROR -> notify(privacyOptionsError)
-                }
-            }
-        }
     }
 
     androidx.compose.runtime.LaunchedEffect(playbackError) {
@@ -346,10 +294,6 @@ fun TechyPlayerApp(
                                 onRequestNotificationPermission = onRequestNotificationPermission,
                                 onOpenNotificationSettings = onOpenNotificationSettings,
                                 onOpenPrivacyPolicy = { showPrivacy = true },
-                                privacyOptionsRequired =
-                                    privacyOptionsAvailability == PrivacyOptionsAvailability.REQUIRED,
-                                privacyOptionsOpening = privacyOptionsOpening,
-                                onOpenPrivacyOptions = ::openPrivacyOptions,
                                 onOpenEqualizer = { showEqualizer = true },
                                 onOpenQueue = { showQueue = true },
                                 onOpenSleepTimer = { showSleepTimer = true },

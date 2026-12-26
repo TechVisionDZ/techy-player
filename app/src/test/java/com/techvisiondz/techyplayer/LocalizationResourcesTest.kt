@@ -101,32 +101,13 @@ class LocalizationResourcesTest {
     @Test
     fun privacyDisclosuresAreConsistentAcrossAllLocales() {
         val requiredTokens = listOf(
-            "Appodeal",
-            "4.4.1",
-            "AppLovin",
-            "BidMachine",
-            "Bigo Ads",
-            "DT Exchange",
-            "Mintegral",
-            "MobileFuse",
-            "Unity Ads",
-            "Vungle",
-            "Google",
-            "UMP",
-            "https://www.appodeal.com/privacy-policy"
-        )
-        val privacyOptionKeys = listOf(
-            "privacy_options_title",
-            "privacy_options_summary",
-            "privacy_options_loading",
-            "privacy_options_unavailable",
-            "privacy_options_error"
+            "LRCLIB",
+            "lrclib.net"
         )
 
         (listOf("values") + locales.map { "values-$it" }).forEach { directory ->
             val strings = stringEntries(directory)
             val disclosures = buildString {
-                appendLine(strings.getValue("privacy_advertising_body"))
                 appendLine(strings.getValue("privacy_third_party_body"))
                 appendLine(strings.getValue("privacy_permissions_body"))
                 appendLine(strings.getValue("privacy_control_body"))
@@ -136,9 +117,6 @@ class LocalizationResourcesTest {
                     "$directory privacy disclosures are missing '$token'",
                     disclosures.contains(token)
                 )
-            }
-            privacyOptionKeys.forEach { key ->
-                assertTrue("$directory/$key is blank", strings.getValue(key).isNotBlank())
             }
         }
     }

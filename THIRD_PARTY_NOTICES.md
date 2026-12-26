@@ -27,32 +27,7 @@ Techy Player incorporates or relies upon various open-source software libraries,
 
 ---
 
-## 2. Third-Party Services & SDKs
-
-### Appodeal Advertising SDK
-- **SDK:** Appodeal Android SDK Core (`com.appodeal.ads.sdk:core:4.4.1`, interstitial ads only; internal `advertising`, `analytics`, `consent`, `ext`, and `network` modules at `4.4.1`)
-- **Provider:** Appodeal
-- **Mediation & Adapters:** Appodeal mediation with the following approved adapters and resolved network SDKs:
-
-| Adapter | Adapter version | Resolved network SDK |
-| --- | --- | --- |
-| IAB | `1.8.1.1` | `com.explorestack:iab:1.8.1` |
-| AppLovin | `13.7.1.0` | `com.applovin:applovin-sdk:13.7.1` |
-| BidMachine | `3.8.0.1` | `io.bidmachine:ads:3.8.0` (with `io.bidmachine:ads.networks.mintegral:17.2.31.0`, `io.bidmachine:ads.networks.vungle:7.8.1.0`, `io.bidmachine:ads.networks.gam:3.8.0.3`, and BidMachine Media3 artifacts `1.7.1.0`) |
-| Bigo Ads | `6.3.0.0` | `com.bigossp:bigo-ads:6.3.0` |
-| DT Exchange | `8.5.2.0` | `com.fyber:marketplace-sdk:8.5.2`, `com.fyber.omsdk:om-sdk:1.5.4` |
-| Mintegral | `17.2.31.0` | `com.mbridge.msdk.oversea:mbridge_android_sdk:17.2.31` |
-| MobileFuse | `1.13.1.0` | `com.mobilefuse.sdk:mobilefuse-sdk-core:1.13.1` (plus `common`, `mraid`, `omsdk`, `telemetry`, `vast`, and `mobilefuse-video-player` `1.13.1`) |
-| Unity Ads | `4.22.0.0` | `com.unity3d.ads:unity-ads:4.22.0` |
-| Vungle | `7.8.1.0` | `com.vungle:vungle-ads:7.8.1` |
-
-- **Transitive Google Components:** Google Play services `play-services-ads-identifier:18.3.0`, `play-services-appset:16.0.2`, `play-services-base:18.5.0`, `play-services-basement:18.9.0`, `play-services-tasks:18.2.0`, and `play-services-cronet:18.0.1`; Google User Messaging Platform (`com.google.android.ump:user-messaging-platform:4.0.0`).
-- **Other Transitive Support Libraries:** `androidx.work:work-runtime:2.7.0` (via Unity Ads), `org.chromium.net:cronet-api:72.3626.96`, `com.explorestack:protobuf-java:3.16.0`, `com.appodeal:protobuf-models:1.4.4`, `io.bidmachine:protobuf-models:1.59.0`, `com.explorestack:protobuf-models:1.59.0`, and `io.bidmachine:analytics:3.8.0`.
-- **Excluded Dependencies:** The standalone AdMob SDK, Meta Audience Network, Amazon, Yandex, alternative mediation engines, and analytics/attribution adapters are not included. BidMachine brings its own Google Ad Manager bidding modules (`io.bidmachine:ads.networks.gam*`). The AppLovin adapter’s legacy `com.google.android.exoplayer:exoplayer:2.17.1` transitive dependency is excluded; the app uses Media3 `1.11.2` instead.
-- **Analytics & Crash Reporting:** Appodeal includes its own internal `analytics:4.4.1` module, BidMachine includes `io.bidmachine:analytics:3.8.0`, and the AppLovin SDK contains a native crash reporter. The app does not add separate third-party analytics or crash-reporting SDKs.
-- **Purpose:** Displays occasional interstitial advertisements after the user explicitly closes a video session or pauses playback and exits the Now Playing screen. Consent is handled through Appodeal’s consent management (including Google UMP components), and the app checks `ConsentManager.canShowAds()` before every ad request. When required by the active CMP configuration, **Settings → Privacy** provides a Privacy Options entry.
-- **License:** Appodeal SDK License Agreement — https://appodeal.com/sdk-license-agreement/. Each mediated ad network SDK is governed by its own license terms.
-- **Privacy Policy:** https://www.appodeal.com/privacy-policy
+## 2. Third-Party Services & Web APIs
 
 ### LRCLIB (`lrclib.net`)
 - **Purpose:** Used optionally to search and retrieve synchronized lyrics for music playback upon explicit user request.

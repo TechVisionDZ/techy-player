@@ -16,11 +16,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Declared by Appodeal transitively; not used by the interstitial
-         integration and marked optional by Appodeal, so it is removed. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_WIFI_STATE"
-        tools:node="remove" />
 
     <application
         android:name=".TechyPlayerApplication"
