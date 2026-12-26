@@ -14,15 +14,17 @@ All specifications below have been verified directly against the project configu
 - **Project Name:** Techy Player
 - **Project Owner:** TECH VISION DZ (Younes Meliani)
 - **Application ID / Namespace:** `com.techvisiondz.techyplayer`
-- **Kotlin Version:** `2.2.10`
-- **Android Gradle Plugin (AGP):** `9.5.1`
-- **Compose BOM Version:** `2026.02.01`
-- **AndroidX Media3 Version:** `1.5.0`
+- **Kotlin Version:** `2.5.0`
+- **Android Gradle Plugin (AGP):** `9.5.3`
+- **Gradle Version:** `9.9.4`
+- **Compose BOM Version:** `2026.12.00`
+- **AndroidX Media3 Version:** `1.11.2`
+- **Appodeal SDK Version:** `4.4.1` (with BidMachine adapter `3.8.0.1`)
 - **Minimum SDK (`minSdk`):** `24` (Android 7.0 Nougat)
-- **Compile SDK (`compileSdk`):** `37`
-- **Target SDK (`targetSdk`):** `37`
-- **Version Code (`versionCode`):** `9`
-- **Version Name (`versionName`):** `"1.2.3"`
+- **Compile SDK (`compileSdk`):** `37.2`
+- **Target SDK (`targetSdk`):** `36` (Android 16)
+- **Version Code (`versionCode`):** `11`
+- **Version Name (`versionName`):** `"1.3.0"`
 - **Architecture:** MVVM with Kotlin Coroutines & StateFlow
 - **UI Framework:** Jetpack Compose and Material 3
 - **Media Engine:** AndroidX Media3 (ExoPlayer & MediaSession)

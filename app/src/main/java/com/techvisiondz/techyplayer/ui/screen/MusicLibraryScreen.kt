@@ -140,7 +140,7 @@ fun MusicLibraryScreen(
     val albums = remember(filtered) { LibraryOrganizer.groupByAlbum(filtered) }
     val artists = remember(filtered) { LibraryOrganizer.groupByArtist(filtered) }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val deleteAction = rememberMediaDeleteAction { outcome ->
         pendingDelete = emptyList()
         if (outcome.deleted > 0) {
@@ -149,7 +149,7 @@ fun MusicLibraryScreen(
             viewModel.refreshAfterDeletion()
             if (outcome.deleted == outcome.requested) {
                 onMessage(
-                    context.resources.getQuantityString(
+                    resources.getQuantityString(
                         R.plurals.delete_media_success,
                         outcome.deleted,
                         outcome.deleted
@@ -157,7 +157,7 @@ fun MusicLibraryScreen(
                 )
             } else {
                 onMessage(
-                    context.getString(
+                    resources.getString(
                         R.string.delete_media_partial,
                         outcome.deleted,
                         outcome.requested
@@ -165,9 +165,9 @@ fun MusicLibraryScreen(
                 )
             }
         } else if (outcome.cancelled) {
-            onMessage(context.getString(R.string.delete_media_cancelled))
+            onMessage(resources.getString(R.string.delete_media_cancelled))
         } else {
-            onMessage(context.getString(R.string.delete_permission_denied))
+            onMessage(resources.getString(R.string.delete_permission_denied))
         }
     }
 
@@ -429,7 +429,7 @@ fun MusicLibraryScreen(
                 selectionActive = false
                 selectedIds = emptySet()
                 onMessage(
-                    context.resources.getQuantityString(
+                    resources.getQuantityString(
                         R.plurals.playlist_added_count,
                         count,
                         count

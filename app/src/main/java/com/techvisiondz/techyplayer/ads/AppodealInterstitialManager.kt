@@ -3,7 +3,10 @@ package com.techvisiondz.techyplayer.ads
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.security.NetworkSecurityPolicy
 import android.util.Log
 import com.appodeal.ads.Appodeal
 import com.appodeal.ads.InterstitialCallbacks
@@ -92,14 +95,31 @@ object AppodealInterstitialManager {
     private val interstitialCallbacks = object : InterstitialCallbacks {
         override fun onInterstitialLoaded(isPrecache: Boolean) {
             synchronized(lock) { interstitialLoaded = true }
+            debugDiagnostic {
+                "interstitial callback onInterstitialLoaded: isPrecache=$isPrecache " +
+                    "${stateSnapshot()} isLoaded=${safeIsLoaded()} " +
+                    "isAutoCacheEnabled=${safeIsAutoCacheEnabled()} ${consentDiagnosticSnapshot()}"
+            }
         }
 
         override fun onInterstitialFailedToLoad() {
             synchronized(lock) { interstitialLoaded = false }
+            debugDiagnostic {
+                "interstitial callback onInterstitialFailedToLoad: " +
+                    "sdkErrorDetails=unavailable(callback has no error parameter) " +
+                    "${stateSnapshot()} isLoaded=${safeIsLoaded()} " +
+                    "isAutoCacheEnabled=${safeIsAutoCacheEnabled()} ${consentDiagnosticSnapshot()} " +
+                    networkDiagnosticSnapshot()
+            }
         }
 
         override fun onInterstitialShown() {
             synchronized(lock) { interstitialLoaded = false }
+            debugDiagnostic {
+                "interstitial callback onInterstitialShown: ${stateSnapshot()} " +
+                    "isLoaded=${safeIsLoaded()} isAutoCacheEnabled=${safeIsAutoCacheEnabled()} " +
+                    "${consentDiagnosticSnapshot()}"
+            }
         }
 
         override fun onInterstitialShowFailed() {
@@ -107,19 +127,37 @@ object AppodealInterstitialManager {
                 interstitialShowing = false
                 interstitialLoaded = safeIsLoaded()
             }
+            debugDiagnostic {
+                "interstitial callback onInterstitialShowFailed: " +
+                    "sdkErrorDetails=unavailable(callback has no error parameter) " +
+                    "${stateSnapshot()} isLoaded=${safeIsLoaded()} " +
+                    "isAutoCacheEnabled=${safeIsAutoCacheEnabled()} ${consentDiagnosticSnapshot()} " +
+                    networkDiagnosticSnapshot()
+            }
         }
 
-        override fun onInterstitialClicked() = Unit
+        override fun onInterstitialClicked() {
+            debugDiagnostic { "interstitial callback onInterstitialClicked: ${stateSnapshot()}" }
+        }
 
         override fun onInterstitialClosed() {
             synchronized(lock) {
                 interstitialShowing = false
                 interstitialLoaded = safeIsLoaded()
             }
+            debugDiagnostic {
+                "interstitial callback onInterstitialClosed: ${stateSnapshot()} " +
+                    "isLoaded=${safeIsLoaded()} isAutoCacheEnabled=${safeIsAutoCacheEnabled()} " +
+                    "${consentDiagnosticSnapshot()}"
+            }
         }
 
         override fun onInterstitialExpired() {
             synchronized(lock) { interstitialLoaded = false }
+            debugDiagnostic {
+                "interstitial callback onInterstitialExpired: ${stateSnapshot()} " +
+                    "isLoaded=${safeIsLoaded()} isAutoCacheEnabled=${safeIsAutoCacheEnabled()}"
+            }
         }
     }
 
@@ -148,6 +186,13 @@ object AppodealInterstitialManager {
         val appContext = activity.applicationContext
         val appKey = BuildConfig.APPODEAL_APP_KEY.trim()
 
+        debugDiagnostic {
+            "initialize requested: appKeyPresent=${appKey.isNotEmpty()} " +
+                "activityFinishing=${activity.isFinishing} activityDestroyed=${activity.isDestroyed} " +
+                "sdkVersion=${runCatching { Appodeal.getVersion() }.getOrElse { "unavailable" }}"
+        }
+
+        var initOutcome = "started"
         synchronized(lock) {
             if (applicationContext == null) {
                 applicationContext = appContext
@@ -159,10 +204,31 @@ object AppodealInterstitialManager {
             }
             if (appKey.isEmpty()) {
                 initializationState = InitializationState.FAILED
-                return
+                initOutcome = "aborted_app_key_missing"
+            } else if (initializationState != InitializationState.NOT_STARTED) {
+                initOutcome = "skipped_already_${initializationState.name}"
+            } else {
+                initializationState = InitializationState.INITIALIZING
             }
-            if (initializationState != InitializationState.NOT_STARTED) return
-            initializationState = InitializationState.INITIALIZING
+        }
+
+        if (initOutcome == "aborted_app_key_missing") {
+            debugDiagnostic {
+                "initialize aborted: appKeyPresent=false initializationState=FAILED"
+            }
+            return
+        }
+        if (initOutcome != "started") {
+            debugDiagnostic {
+                "initialize skipped: appKeyPresent=true initializationState=${initOutcome.removePrefix("skipped_")}"
+            }
+            return
+        }
+
+        debugDiagnostic {
+            "initialize: SDK initialization flow started; initializationState=INITIALIZING; " +
+                "testing=true sdkLogLevel=none; ${networkDiagnosticSnapshot()} " +
+                consentDiagnosticSnapshot()
         }
 
         runCatching {
@@ -182,19 +248,42 @@ object AppodealInterstitialManager {
                 sdkVersion = Appodeal.getVersion()
             )
 
+            debugDiagnostic {
+                "ConsentManager.requestConsentInfoUpdate invoked; " +
+                    consentDiagnosticSnapshot()
+            }
             ConsentManager.requestConsentInfoUpdate(
                 parameters = params,
                 callback = object : ConsentInfoUpdateCallback {
                     override fun onUpdated() {
+                        debugDiagnostic {
+                            "Consent info update succeeded; ${consentDiagnosticSnapshot()} " +
+                                "activityFinishing=${activity.isFinishing} " +
+                                "activityDestroyed=${activity.isDestroyed}"
+                        }
                         refreshPrivacyOptionsAvailability()
                         if (activity.isFinishing || activity.isDestroyed) {
+                            debugDiagnostic {
+                                "Consent form skipped because activity is finishing/destroyed; " +
+                                    "starting Appodeal SDK without presenting form; " +
+                                    consentDiagnosticSnapshot()
+                            }
                             startAppodealSdk(activity, appKey)
                             return
+                        }
+                        debugDiagnostic {
+                            "ConsentManager.loadAndShowConsentFormIfRequired invoked"
                         }
                         ConsentManager.loadAndShowConsentFormIfRequired(
                             activity = activity,
                             dismissedListener = object : OnConsentFormDismissedListener {
                                 override fun onConsentFormDismissed(error: ConsentManagerError?) {
+                                    debugDiagnostic {
+                                        "Consent form dismissed: error=${consentErrorDetails(error)}; " +
+                                            "${consentDiagnosticSnapshot()} " +
+                                            "privacyOptionsAvailability=${_privacyOptionsAvailability.value}; " +
+                                            "starting Appodeal SDK"
+                                    }
                                     refreshPrivacyOptionsAvailability()
                                     startAppodealSdk(activity, appKey)
                                 }
@@ -204,6 +293,10 @@ object AppodealInterstitialManager {
 
                     override fun onFailed(error: ConsentManagerError) {
                         Log.w(TAG, "Consent info update failed: ${error.message}")
+                        debugDiagnostic {
+                            "Consent info update failed: error=${consentErrorDetails(error)}; " +
+                                "${consentDiagnosticSnapshot()}; continuing to Appodeal SDK initialization"
+                        }
                         refreshPrivacyOptionsAvailability()
                         startAppodealSdk(activity, appKey)
                     }
@@ -215,10 +308,20 @@ object AppodealInterstitialManager {
                 initializationState = InitializationState.FAILED
                 interstitialLoaded = false
             }
+            debugDiagnostic {
+                "initialize failed before Appodeal SDK callback: " +
+                    "error=${error.javaClass.simpleName}: ${error.message}; " +
+                    "${stateSnapshot()} appKeyPresent=true"
+            }
         }
     }
 
     private fun startAppodealSdk(activity: Activity, appKey: String) {
+        debugDiagnostic {
+            "Appodeal.initialize invoked: adType=INTERSTITIAL appKeyPresent=${appKey.isNotEmpty()} " +
+                "activityFinishing=${activity.isFinishing} activityDestroyed=${activity.isDestroyed} " +
+                "${consentDiagnosticSnapshot()} ${networkDiagnosticSnapshot()}"
+        }
         runCatching {
             Appodeal.initialize(
                 activity,
@@ -232,6 +335,11 @@ object AppodealInterstitialManager {
             synchronized(lock) {
                 initializationState = InitializationState.FAILED
                 interstitialLoaded = false
+            }
+            debugDiagnostic {
+                "Appodeal SDK initialization threw before callback: " +
+                    "error=${error.javaClass.simpleName}: ${error.message}; " +
+                    "${stateSnapshot()} appKeyPresent=true"
             }
         }
     }
@@ -252,6 +360,19 @@ object AppodealInterstitialManager {
         if (!errors.isNullOrEmpty()) {
             Log.w(TAG, "Appodeal initialization finished with ${errors.size} error(s)")
         }
+        debugDiagnostic {
+            val errorDetails = errors?.joinToString(prefix = "[", postfix = "]") { error ->
+                runCatching { "${error::class.java.simpleName}: $error" }
+                    .getOrElse { "unprintable:${error.javaClass.simpleName}" }
+            } ?: "null"
+            "Appodeal initialization callback completed: success=$ready " +
+                "sdkInitialized=$sdkReady errorCount=${errors?.size ?: 0} errors=$errorDetails " +
+                "${stateSnapshot()} isLoaded=${safeIsLoaded()} " +
+                "isAutoCacheEnabled=${safeIsAutoCacheEnabled()} " +
+                "${consentDiagnosticSnapshot()} " +
+                "privacyOptionsAvailability=${_privacyOptionsAvailability.value} " +
+                networkDiagnosticSnapshot()
+        }
     }
 
     /**
@@ -267,10 +388,15 @@ object AppodealInterstitialManager {
         videoPlayerOpen: Boolean,
         videoPlaying: Boolean
     ) {
-        val activity: Activity
+        var activity: Activity? = null
+        var blockedDiagnostic: String? = null
+        var allowedDiagnostic: String? = null
+
         synchronized(lock) {
             val resumed = resumedActivityRef?.get()
             val initialized = initializationState == InitializationState.READY
+            val canShowAds = safeCanShowAds()
+            val loaded = safeIsLoaded()
             val now = System.currentTimeMillis()
             val gate = InterstitialGate(
                 audioPlaybackActive = audioPlaybackActive,
@@ -278,23 +404,57 @@ object AppodealInterstitialManager {
                 videoPlaying = videoPlaying,
                 appResumed = resumed != null && !resumed.isFinishing && !resumed.isDestroyed,
                 initialized = initialized,
-                consentAllowsAds = initialized && safeCanShowAds(),
-                loaded = initialized && safeIsLoaded(),
+                consentAllowsAds = initialized && canShowAds,
+                loaded = initialized && loaded,
                 showing = interstitialShowing,
                 nowMs = now,
                 lastImpressionAtMs = lastImpressionAtMs,
                 cooldownMs = COOLDOWN_MS
             )
-            if (resumed == null || !gate.allowsDisplay()) return
-            interstitialShowing = true
-            activity = resumed
+            val allowsDisplay = gate.allowsDisplay()
+            if (resumed == null || !allowsDisplay) {
+                if (BuildConfig.DEBUG) {
+                    blockedDiagnostic = buildDisplayDiagnostic(
+                        placement = placement,
+                        gate = gate,
+                        result = "BLOCKED",
+                        resumed = resumed,
+                        initialized = initialized,
+                        canShowAds = canShowAds,
+                        sdkLoaded = loaded
+                    )
+                }
+            } else {
+                interstitialShowing = true
+                activity = resumed
+                if (BuildConfig.DEBUG) {
+                    allowedDiagnostic = buildDisplayDiagnostic(
+                        placement = placement,
+                        gate = gate,
+                        result = "ALLOWED",
+                        resumed = resumed,
+                        initialized = initialized,
+                        canShowAds = canShowAds,
+                        sdkLoaded = loaded
+                    )
+                }
+            }
         }
 
-        if (BuildConfig.DEBUG) {
-            Log.d(TAG, "Requesting interstitial for $placement")
+        blockedDiagnostic?.let { diagnostic ->
+            debugDiagnostic { diagnostic }
+            return
         }
-        val shown = runCatching { Appodeal.show(activity, Appodeal.INTERSTITIAL) }
-            .onFailure { error -> Log.w(TAG, "Interstitial display failed", error) }
+
+        val targetActivity = activity ?: return
+        allowedDiagnostic?.let { diagnostic -> debugDiagnostic { diagnostic } }
+
+        var showError: Throwable? = null
+        val shown = runCatching { Appodeal.show(targetActivity, Appodeal.INTERSTITIAL) }
+            .onFailure { error ->
+                showError = error
+                Log.w(TAG, "Interstitial display failed", error)
+            }
             .getOrDefault(false)
 
         synchronized(lock) {
@@ -310,6 +470,50 @@ object AppodealInterstitialManager {
                 interstitialLoaded = safeIsLoaded()
             }
         }
+        debugDiagnostic {
+            "maybeShow result: placement=$placement shown=$shown " +
+                "showError=${showError?.let { "${it.javaClass.simpleName}: ${it.message}" } ?: "none"} " +
+                "impressionRecorded=$shown ${stateSnapshot()} isLoaded=${safeIsLoaded()} " +
+                "isAutoCacheEnabled=${safeIsAutoCacheEnabled()} ${consentDiagnosticSnapshot()} " +
+                networkDiagnosticSnapshot()
+        }
+    }
+
+    private fun buildDisplayDiagnostic(
+        placement: InterstitialPlacement,
+        gate: InterstitialGate,
+        result: String,
+        resumed: Activity?,
+        initialized: Boolean,
+        canShowAds: Boolean,
+        sdkLoaded: Boolean
+    ): String {
+        val blockingReasons = gate.blockingReasons()
+        val lastImpression = gate.lastImpressionAtMs
+        val cooldownRemainingMs = when {
+            lastImpression == null -> 0L
+            gate.nowMs < lastImpression -> -1L
+            else -> (gate.cooldownMs - (gate.nowMs - lastImpression)).coerceAtLeast(0L)
+        }
+        val activityState = when {
+            resumed == null -> "none"
+            resumed.isFinishing -> "finishing"
+            resumed.isDestroyed -> "destroyed"
+            else -> "resumed"
+        }
+        return "maybeShow $result placement=$placement blockingReasons=$blockingReasons " +
+            "initialized=$initialized ${stateSnapshot()} " +
+            "consentAllowsAds=${gate.consentAllowsAds} canShowAds=$canShowAds " +
+            "${consentDiagnosticSnapshot()} " +
+            "gateLoaded=${gate.loaded} sdkIsLoaded=$sdkLoaded " +
+            "isAutoCacheEnabled=${safeIsAutoCacheEnabled()} " +
+            "audioPlaybackActive=${gate.audioPlaybackActive} " +
+            "videoPlayerOpen=${gate.videoPlayerOpen} videoPlaying=${gate.videoPlaying} " +
+            "appResumed=${gate.appResumed} activityState=$activityState " +
+            "showing=${gate.showing} lastImpressionAtMs=${lastImpression ?: "none"} " +
+            "nowMs=${gate.nowMs} cooldownMs=${gate.cooldownMs} " +
+            "cooldownRemainingMs=$cooldownRemainingMs " +
+            networkDiagnosticSnapshot()
     }
 
     private fun safeIsLoaded(): Boolean =
@@ -317,6 +521,9 @@ object AppodealInterstitialManager {
 
     private fun safeCanShowAds(): Boolean =
         runCatching { ConsentManager.canShowAds() }.getOrDefault(false)
+
+    private fun safeIsAutoCacheEnabled(): Boolean =
+        runCatching { Appodeal.isAutoCacheEnabled(Appodeal.INTERSTITIAL) }.getOrDefault(false)
 
     /**
      * Requests the SDK's own privacy options form. The SDK decides whether a
@@ -326,7 +533,15 @@ object AppodealInterstitialManager {
         activity: Activity,
         onFinished: (PrivacyOptionsOutcome) -> Unit
     ) {
+        debugDiagnostic {
+            "Privacy options form requested; activityFinishing=${activity.isFinishing} " +
+                "activityDestroyed=${activity.isDestroyed} ${consentDiagnosticSnapshot()} " +
+                "privacyOptionsAvailability=${_privacyOptionsAvailability.value}"
+        }
         if (activity.isFinishing || activity.isDestroyed) {
+            debugDiagnostic {
+                "Privacy options form skipped: activity is finishing/destroyed"
+            }
             onFinished(PrivacyOptionsOutcome.ERROR)
             return
         }
@@ -335,8 +550,14 @@ object AppodealInterstitialManager {
                 activity,
                 object : OnConsentFormDismissedListener {
                     override fun onConsentFormDismissed(error: ConsentManagerError?) {
+                        val outcome = PrivacyOptionsPolicy.classifyOutcome(error)
                         refreshPrivacyOptionsAvailability()
-                        onFinished(PrivacyOptionsPolicy.classifyOutcome(error))
+                        debugDiagnostic {
+                            "Privacy options form dismissed: error=${consentErrorDetails(error)} " +
+                                "outcome=$outcome ${consentDiagnosticSnapshot()} " +
+                                "privacyOptionsAvailability=${_privacyOptionsAvailability.value}"
+                        }
+                        onFinished(outcome)
                     }
                 }
             )
@@ -344,6 +565,11 @@ object AppodealInterstitialManager {
         started.onFailure { error ->
             Log.w(TAG, "Privacy options form failed to open", error)
             refreshPrivacyOptionsAvailability()
+            debugDiagnostic {
+                "Privacy options form failed to open: " +
+                    "error=${error.javaClass.simpleName}: ${error.message}; " +
+                    "${consentDiagnosticSnapshot()}"
+            }
             onFinished(PrivacyOptionsOutcome.ERROR)
         }
     }
@@ -355,6 +581,56 @@ object AppodealInterstitialManager {
             )
         }.getOrDefault(PrivacyOptionsAvailability.UNKNOWN)
         _privacyOptionsAvailability.value = availability
+    }
+
+    private inline fun debugDiagnostic(message: () -> String) {
+        if (BuildConfig.DEBUG) {
+            runCatching { Log.d(TAG, message()) }
+        }
+    }
+
+    private fun stateSnapshot(): String = synchronized(lock) {
+        "initializationState=$initializationState interstitialLoaded=$interstitialLoaded " +
+            "interstitialShowing=$interstitialShowing"
+    }
+
+    private fun consentDiagnosticSnapshot(): String {
+        val status = runCatching { ConsentManager.status.name }
+            .getOrElse { "error:${it.javaClass.simpleName}" }
+        val canShowAds = runCatching { ConsentManager.canShowAds() }
+            .getOrElse { false }
+        val privacyRequirement = runCatching {
+            ConsentManager.getPrivacyOptionsRequirementStatus()?.name ?: "null"
+        }.getOrElse { "error:${it.javaClass.simpleName}" }
+        return "consentStatus=$status canShowAds=$canShowAds " +
+            "consentBlocking=${!canShowAds} privacyOptionsRequirement=$privacyRequirement"
+    }
+
+    private fun consentErrorDetails(error: ConsentManagerError?): String =
+        error?.let {
+            runCatching { "${it::class.java.simpleName}: ${it.message ?: it.toString()}" }
+                .getOrElse { it.javaClass.simpleName }
+        } ?: "none"
+
+    private fun networkDiagnosticSnapshot(): String {
+        val context = synchronized(lock) { applicationContext }
+        return runCatching {
+            val cleartextPermitted =
+                NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted()
+            val connectivityManager =
+                context?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val capabilities = connectivityManager?.activeNetwork?.let { network ->
+                connectivityManager.getNetworkCapabilities(network)
+            }
+            val networkAvailable = capabilities
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            val networkValidated = capabilities
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+            "networkAvailable=$networkAvailable networkValidated=$networkValidated " +
+                "cleartextTrafficPermitted=$cleartextPermitted"
+        }.getOrElse {
+            "networkDiagnostics=unavailable:${it.javaClass.simpleName}"
+        }
     }
 
     private fun readLastImpression(context: Context): Long? = runCatching {

@@ -9,6 +9,20 @@ enum class InterstitialPlacement {
     NOW_PLAYING_EXITED
 }
 
+/** Machine-readable reason an interstitial gate condition blocked a display request. */
+enum class InterstitialBlockReason {
+    AUDIO_PLAYBACK_ACTIVE,
+    VIDEO_PLAYER_OPEN,
+    VIDEO_PLAYING,
+    ACTIVITY_NOT_RESUMED,
+    SDK_NOT_INITIALIZED,
+    CONSENT_NOT_GRANTED_OR_UNKNOWN,
+    INTERSTITIAL_NOT_LOADED,
+    ANOTHER_AD_SHOWING,
+    COOLDOWN_NOT_ELAPSED,
+    COOLDOWN_CLOCK_MOVED_BACKWARDS
+}
+
 /**
  * Pure-JVM snapshot of every condition that must hold before an interstitial is
  * allowed to be displayed. Keeping the decision rule free of Android and SDK
@@ -34,6 +48,27 @@ data class InterstitialGate(
         // A clock moved backwards must never shorten the cooldown.
         if (nowMs < last) return false
         return nowMs - last >= cooldownMs.coerceAtLeast(0L)
+    }
+
+    /**
+     * Diagnostic-only mirror of [allowsDisplay]. Returns every condition that
+     * currently blocks display so debug logs can identify the exact blocker.
+     */
+    fun blockingReasons(): List<InterstitialBlockReason> = buildList {
+        if (audioPlaybackActive) add(InterstitialBlockReason.AUDIO_PLAYBACK_ACTIVE)
+        if (videoPlayerOpen) add(InterstitialBlockReason.VIDEO_PLAYER_OPEN)
+        if (videoPlaying) add(InterstitialBlockReason.VIDEO_PLAYING)
+        if (!appResumed) add(InterstitialBlockReason.ACTIVITY_NOT_RESUMED)
+        if (!initialized) add(InterstitialBlockReason.SDK_NOT_INITIALIZED)
+        if (!consentAllowsAds) add(InterstitialBlockReason.CONSENT_NOT_GRANTED_OR_UNKNOWN)
+        if (!loaded) add(InterstitialBlockReason.INTERSTITIAL_NOT_LOADED)
+        if (showing) add(InterstitialBlockReason.ANOTHER_AD_SHOWING)
+        val last = lastImpressionAtMs ?: return@buildList
+        if (nowMs < last) {
+            add(InterstitialBlockReason.COOLDOWN_CLOCK_MOVED_BACKWARDS)
+        } else if (nowMs - last < cooldownMs.coerceAtLeast(0L)) {
+            add(InterstitialBlockReason.COOLDOWN_NOT_ELAPSED)
+        }
     }
 
     companion object {

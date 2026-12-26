@@ -295,7 +295,7 @@ its passwords; never generate a new key to "fix" the pipeline.
 - Increment `versionCode` by at least 1 for every published build. Current
   repository history: v1.0.0 → 1, v1.1.0 → 2, v1.1.1 → 3, v1.1.2 → 4,
   v1.2.0 → 6 (versionCode 5 was consumed by an earlier, unpublished v1.2.0
-  build tag), v1.2.1 → 7, v1.2.2 → 8, v1.2.3 → 9.
+  build tag), v1.2.1 → 7, v1.2.2 → 8, v1.2.3 → 9, v1.2.4 → 10, v1.3.0 → 11.
 - Do not recreate the Keystore, change the alias, or re-key unless you
   deliberately accept a signing-identity rotation.
 - If the app is ever distributed through Google Play, the same identity must be

@@ -105,7 +105,9 @@ if (isProductionBuildRequested && releaseStoreFile != null && !releaseStoreFile.
 android {
     namespace = "com.techvisiondz.techyplayer"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     lint {
@@ -115,9 +117,9 @@ android {
     defaultConfig {
         applicationId = "com.techvisiondz.techyplayer"
         minSdk = 24
-        targetSdk = 37
-        versionCode = 10
-        versionName = "1.2.4"
+        targetSdk = 36
+        versionCode = 11
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -197,12 +199,15 @@ dependencies {
         // but neither the adapter nor AppLovin SDK references it. Media3 is used instead.
         exclude(group = "com.google.android.exoplayer")
     }
+    implementation(libs.appodeal.adapter.bidmachine)
     implementation(libs.appodeal.adapter.bigo.ads)
     implementation(libs.appodeal.adapter.dt.exchange)
     implementation(libs.appodeal.adapter.mintegral)
     implementation(libs.appodeal.adapter.mobilefuse)
     implementation(libs.appodeal.adapter.unity.ads)
     implementation(libs.appodeal.adapter.vungle)
+    implementation(libs.bidmachine.network.mintegral)
+    implementation(libs.bidmachine.network.vungle)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

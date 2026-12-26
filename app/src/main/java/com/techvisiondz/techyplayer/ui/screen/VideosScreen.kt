@@ -119,7 +119,7 @@ fun VideosScreen(
         }
     }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val deleteAction = rememberMediaDeleteAction { outcome ->
         pendingDelete = emptyList()
         if (outcome.deleted > 0) {
@@ -128,7 +128,7 @@ fun VideosScreen(
             viewModel.refresh()
             if (outcome.deleted == outcome.requested) {
                 onMessage(
-                    context.resources.getQuantityString(
+                    resources.getQuantityString(
                         R.plurals.delete_media_success,
                         outcome.deleted,
                         outcome.deleted
@@ -136,7 +136,7 @@ fun VideosScreen(
                 )
             } else {
                 onMessage(
-                    context.getString(
+                    resources.getString(
                         R.string.delete_media_partial,
                         outcome.deleted,
                         outcome.requested
@@ -144,9 +144,9 @@ fun VideosScreen(
                 )
             }
         } else if (outcome.cancelled) {
-            onMessage(context.getString(R.string.delete_media_cancelled))
+            onMessage(resources.getString(R.string.delete_media_cancelled))
         } else {
-            onMessage(context.getString(R.string.delete_permission_denied))
+            onMessage(resources.getString(R.string.delete_permission_denied))
         }
     }
 

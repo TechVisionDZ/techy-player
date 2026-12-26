@@ -102,8 +102,9 @@ class LocalizationResourcesTest {
     fun privacyDisclosuresAreConsistentAcrossAllLocales() {
         val requiredTokens = listOf(
             "Appodeal",
-            "4.4.0",
+            "4.4.1",
             "AppLovin",
+            "BidMachine",
             "Bigo Ads",
             "DT Exchange",
             "Mintegral",

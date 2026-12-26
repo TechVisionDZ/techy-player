@@ -1,5 +1,6 @@
 package com.techvisiondz.techyplayer.ads
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -118,5 +119,46 @@ class InterstitialGateTest {
     @Test
     fun blocksWhenClockMovedBackwards() {
         assertFalse(allowed(lastImpressionAtMs = now + 1_000L).allowsDisplay())
+    }
+
+    @Test
+    fun blockingReasonsIsEmptyWhenDisplayIsAllowed() {
+        assertTrue(allowed().blockingReasons().isEmpty())
+    }
+
+    @Test
+    fun blockingReasonsIdentifyEveryCondition() {
+        assertEquals(
+            listOf(
+                InterstitialBlockReason.AUDIO_PLAYBACK_ACTIVE,
+                InterstitialBlockReason.VIDEO_PLAYER_OPEN,
+                InterstitialBlockReason.VIDEO_PLAYING,
+                InterstitialBlockReason.ACTIVITY_NOT_RESUMED,
+                InterstitialBlockReason.SDK_NOT_INITIALIZED,
+                InterstitialBlockReason.CONSENT_NOT_GRANTED_OR_UNKNOWN,
+                InterstitialBlockReason.INTERSTITIAL_NOT_LOADED,
+                InterstitialBlockReason.ANOTHER_AD_SHOWING,
+                InterstitialBlockReason.COOLDOWN_NOT_ELAPSED
+            ),
+            allowed(
+                audioPlaybackActive = true,
+                videoPlayerOpen = true,
+                videoPlaying = true,
+                appResumed = false,
+                initialized = false,
+                consentAllowsAds = false,
+                loaded = false,
+                showing = true,
+                lastImpressionAtMs = now - InterstitialGate.DEFAULT_COOLDOWN_MS + 1
+            ).blockingReasons()
+        )
+    }
+
+    @Test
+    fun blockingReasonsDistinguishBackwardsClock() {
+        assertEquals(
+            listOf(InterstitialBlockReason.COOLDOWN_CLOCK_MOVED_BACKWARDS),
+            allowed(lastImpressionAtMs = now + 1_000L).blockingReasons()
+        )
     }
 }

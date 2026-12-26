@@ -328,7 +328,7 @@
     <string name="privacy_internet_title">استخدام الإنترنت</string>
     <string name="privacy_internet_body">يتصل Techy Player بالإنترنت لسببين: البحث عن الكلمات عبر الإنترنت عندما تطلب ذلك (LRCLIB، lrclib.net)، وطلب الإعلانات البينية وعرضها عبر Appodeal. عند طلب الإعلانات، قد تعالج Appodeal بيانات الجهاز والإعلانات كما هو موضح في قسم الإعلانات أدناه. لا يرسل Techy Player بيانات مكتبة الوسائط أو سجل الاستماع.</string>
     <string name="privacy_advertising_title">الإعلانات</string>
-    <string name="privacy_advertising_body">يستخدم Techy Player مجموعة تطوير الإعلانات Appodeal (الإصدار 4.4.0) مع وساطة Appodeal ومحولات شبكات إعلانية مختارة (AppLovin وBigo Ads وDT Exchange وMintegral وMobileFuse وUnity Ads وVungle) لعرض إعلانات بينية أحيانًا بعد مغادرتك صراحةً مشغّل الفيديو أو بعد إيقاف التشغيل مؤقتًا والخروج من شاشة «قيد التشغيل». لا تظهر الإعلانات أبدًا أثناء تشغيل الموسيقى أو الفيديو. لتقديم الإعلانات وقياسها، قد تجمع Appodeal وشركاؤها الإعلانيون عبر الوساطة معرّفات الجهاز بما في ذلك معرّف الإعلانات وعنوان IP والموقع التقريبي المستنتج من عنوان IP ومعلومات الجهاز والتطبيق وبيانات التفاعل مع الإعلانات وقد تعالجها. تطلب إدارة الموافقة في Appodeal، التي تستخدم مكوّنات الموافقة بما في ذلك Google User Messaging Platform (UMP)، موافقتك قبل عرض الإعلانات حيثما يقتضي القانون ذلك. يمكنك مراجعة اختياراتك أو تغييرها عبر خيار «خيارات الخصوصية» في الإعدادات عند توفره ومن إعدادات الإعلانات في جهازك. تعالج Appodeal هذه البيانات وفق سياسة الخصوصية الخاصة بها: https://www.appodeal.com/privacy-policy</string>
+    <string name="privacy_advertising_body">يستخدم Techy Player مجموعة تطوير الإعلانات Appodeal (الإصدار 4.4.1) مع وساطة Appodeal ومحولات شبكات إعلانية مختارة (AppLovin وBidMachine وBigo Ads وDT Exchange وMintegral وMobileFuse وUnity Ads وVungle) لعرض إعلانات بينية أحيانًا بعد مغادرتك صراحةً مشغّل الفيديو أو بعد إيقاف التشغيل مؤقتًا والخروج من شاشة «قيد التشغيل». لا تظهر الإعلانات أبدًا أثناء تشغيل الموسيقى أو الفيديو. لتقديم الإعلانات وقياسها، قد تجمع Appodeal وشركاؤها الإعلانيون عبر الوساطة معرّفات الجهاز بما في ذلك معرّف الإعلانات وعنوان IP والموقع التقريبي المستنتج من عنوان IP ومعلومات الجهاز والتطبيق وبيانات التفاعل مع الإعلانات وقد تعالجها. تطلب إدارة الموافقة في Appodeal، التي تستخدم مكوّنات الموافقة بما في ذلك Google User Messaging Platform (UMP)، موافقتك قبل عرض الإعلانات حيثما يقتضي القانون ذلك. يمكنك مراجعة اختياراتك أو تغييرها عبر خيار «خيارات الخصوصية» في الإعدادات عند توفره ومن إعدادات الإعلانات في جهازك. تعالج Appodeal هذه البيانات وفق سياسة الخصوصية الخاصة بها: https://www.appodeal.com/privacy-policy</string>
     <string name="privacy_lyrics_title">الكلمات</string>
     <string name="privacy_lyrics_body">يبحث التطبيق أولًا عن الكلمات المضمّنة في ملفات الصوت. إذا لم يجدها، يمكنك اختيار البحث عبر الإنترنت. عند بدء بحث عبر الإنترنت، يُرسَل عنوان الأغنية والفنان الذي أدخلته إلى LRCLIB (lrclib.net) لجلب الكلمات المطابقة. لا تُشارَك أي بيانات أخرى، ولا تُجرى عمليات البحث إلا عندما تطلبها.</string>
     <string name="privacy_notifications_title">إشعارات التشغيل</string>
@@ -336,7 +336,7 @@
     <string name="privacy_widgets_title">أدوات الشاشة الرئيسية</string>
     <string name="privacy_widgets_body">تعرض أداة الموسيقى الاختيارية الأغنية الحالية وتوفر عناصر التحكم السابق والتشغيل/الإيقاف والتالي. وتقرأ حالة التشغيل الحالية من التطبيق على جهازك ولا ترسل أي معلومات إلى أي مكان آخر.</string>
     <string name="privacy_third_party_title">خدمات الطرف الثالث</string>
-    <string name="privacy_third_party_body">يعتمد Techy Player على LRCLIB (lrclib.net) للكلمات التي تبحث عنها صراحةً، وعلى Appodeal للإعلانات البينية كما هو موضح أعلاه. تستخدم وساطة Appodeal محولات شبكات إعلانية مختارة (AppLovin وBigo Ads وDT Exchange وMintegral وMobileFuse وUnity Ads وVungle) ومجموعات تطوير الإعلانات الأساسية الخاصة بها. تتضمن Appodeal أيضًا مكوّنات Google Play services (معرّف الإعلانات وApp Set) وGoogle User Messaging Platform (UMP) لإدارة الموافقة. لا يتضمن التطبيق محولات AdMob أو Meta Audience Network. تتضمن Appodeal وحدة تحليلات داخلية خاصة بها، وتحتوي مجموعة تطوير AppLovin على مُبلّغ أعطال أصلي؛ ولا يضيف التطبيق مجموعات تطوير منفصلة للتحليلات أو الإبلاغ عن الأعطال من طرف ثالث.</string>
+    <string name="privacy_third_party_body">يعتمد Techy Player على LRCLIB (lrclib.net) للكلمات التي تبحث عنها صراحةً، وعلى Appodeal للإعلانات البينية كما هو موضح أعلاه. تستخدم وساطة Appodeal محولات شبكات إعلانية مختارة (AppLovin وBidMachine وBigo Ads وDT Exchange وMintegral وMobileFuse وUnity Ads وVungle) ومجموعات تطوير الإعلانات الأساسية الخاصة بها. تتضمن Appodeal أيضًا مكوّنات Google Play services (معرّف الإعلانات وApp Set) وGoogle User Messaging Platform (UMP) لإدارة الموافقة. لا يتضمن التطبيق محولات AdMob أو Meta Audience Network. تتضمن Appodeal وحدة تحليلات داخلية خاصة بها، وتحتوي مجموعة تطوير AppLovin على مُبلّغ أعطال أصلي؛ ولا يضيف التطبيق مجموعات تطوير منفصلة للتحليلات أو الإبلاغ عن الأعطال من طرف ثالث.</string>
     <string name="privacy_control_title">خياراتك</string>
     <string name="privacy_control_body">يمكن تغيير الأذونات وقت التشغيل مثل التخزين والصوت والفيديو والإشعارات أو إلغاؤها من إعدادات Android. أما الإنترنت والأذونات العادية الأخرى التي تُمنح عند التثبيت فلا يمكن عادةً إلغاؤها بشكل فردي هناك. يمكنك إعادة تعيين معرّف الإعلانات أو حذفه من إعدادات الخصوصية في جهازك. حيثما يقتضي القانون ذلك، يتيح نموذج الموافقة في Appodeal قبول الموافقة على الإعلانات أو رفضها، ويتيح خيار «خيارات الخصوصية» في الإعدادات إعادة النظر في اختياراتك عند توفره. يمكنك مسح قوائم التشغيل والمفضلة والبيانات المحلية الأخرى بمسح تخزين التطبيق أو إلغاء تثبيته. البحث عن الكلمات عبر الإنترنت اختياري دائمًا.</string>
     <string name="privacy_options_title">خيارات الخصوصية</string>
@@ -378,23 +378,43 @@
     <string name="video_playlists_empty_body">أنشئ قائمة تشغيل لتجميع فيديوهاتك.</string>
 
     <plurals name="delete_media_body">
+        <item quantity="zero">لن يتم حذف أي ملف نهائيًا. لا يمكن التراجع.</item>
         <item quantity="one">سيتم حذف %1$d ملف نهائيًا. لا يمكن التراجع.</item>
+        <item quantity="two">سيتم حذف %1$d ملفين نهائيًا. لا يمكن التراجع.</item>
+        <item quantity="few">سيتم حذف %1$d ملفات نهائيًا. لا يمكن التراجع.</item>
+        <item quantity="many">سيتم حذف %1$d ملفًا نهائيًا. لا يمكن التراجع.</item>
         <item quantity="other">سيتم حذف %1$d ملفات نهائيًا. لا يمكن التراجع.</item>
     </plurals>
     <plurals name="delete_media_success">
+        <item quantity="zero">لم يتم حذف أي ملف.</item>
         <item quantity="one">تم حذف %1$d ملف.</item>
+        <item quantity="two">تم حذف %1$d ملفين.</item>
+        <item quantity="few">تم حذف %1$d ملفات.</item>
+        <item quantity="many">تم حذف %1$d ملفًا.</item>
         <item quantity="other">تم حذف %1$d ملفات.</item>
     </plurals>
     <plurals name="playlist_items_count">
+        <item quantity="zero">%1$d %2$s</item>
         <item quantity="one">%1$d %2$s</item>
+        <item quantity="two">%1$d %2$s</item>
+        <item quantity="few">%1$d %2$s</item>
+        <item quantity="many">%1$d %2$s</item>
         <item quantity="other">%1$d %2$s</item>
     </plurals>
     <plurals name="playlist_added_count">
+        <item quantity="zero">لم تتم إضافة أي أغنية إلى القائمة.</item>
         <item quantity="one">تمت إضافة %1$d أغنية إلى القائمة.</item>
+        <item quantity="two">تمت إضافة %1$d أغنيتين إلى القائمة.</item>
+        <item quantity="few">تمت إضافة %1$d أغانٍ إلى القائمة.</item>
+        <item quantity="many">تمت إضافة %1$d أغنية إلى القائمة.</item>
         <item quantity="other">تمت إضافة %1$d أغنية إلى القائمة.</item>
     </plurals>
     <plurals name="playlist_count">
+        <item quantity="zero">لا توجد قوائم تشغيل (%1$d)</item>
         <item quantity="one">%1$d قائمة تشغيل</item>
+        <item quantity="two">%1$d قائمتا تشغيل</item>
+        <item quantity="few">%1$d قوائم تشغيل</item>
+        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">%1$d قوائم تشغيل</item>
     </plurals>
     <string name="settings_appearance">المظهر</string>
